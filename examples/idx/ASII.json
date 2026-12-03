@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "1.0",
+  "unit": 1000000000,
+  "company": {
+    "name": "Astra International Tbk",
+    "ticker": "ASII",
+    "exchange": "IDX",
+    "sector": "industrial",
+    "currency": "IDR",
+    "fiscalYearEndMonth": 12
+  },
+  "periods": [
+    {
+      "label": "FY2024",
+      "type": "FY",
+      "months": 12,
+      "endDate": "2024-12-31",
+      "audited": true,
+      "source": "ASII-2025-FY.xlsx (kolom pembanding)",
+      "incomeStatement": {
+        "revenue": 328480,
+        "costOfRevenue": 255421,
+        "operatingExpenses": 30659,
+        "operatingIncome": 42400,
+        "interestExpense": 3808,
+        "interestIncome": 3289,
+        "pretaxIncome": 53001,
+        "incomeTax": 9728,
+        "netIncome": 43273,
+        "netIncomeParent": 33901,
+        "eps": 837
+      },
+      "cashFlow": {
+        "operatingCashFlow": 45029,
+        "capitalExpenditure": 14709,
+        "dividendsPaid": 21011
+      },
+      "balanceSheet": {
+        "cash": 48439,
+        "shortTermInvestments": 808,
+        "receivables": 74076,
+        "inventory": 35508,
+        "totalCurrentAssets": 176261,
+        "totalCurrentLiabilities": 130497,
+        "shortTermDebt": 11824,
+        "currentPortionLongTermDebt": 36802,
+        "longTermDebt": 50192,
+        "leaseLiabilities": 1855,
+        "netFixedAssets": 78734,
+        "intangibleAssets": 8775,
+        "deferredCharges": 3989,
+        "totalAssets": 471449,
+        "totalLiabilities": 199445,
+        "minorityInterest": 58328,
+        "retainedEarnings": 202627,
+        "equityParent": 213676,
+        "totalEquity": 272004
+      },
+      "sharesOutstanding": 40503000000
+    },
+    {
+      "label": "9M2025",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2025-09-30",
+      "audited": false,
+      "source": "ASII-2026-III.xlsx (kolom pembanding)",
+      "incomeStatement": {
+        "revenue": 243608,
+        "costOfRevenue": 191361,
+        "operatingExpenses": 23857,
+        "operatingIncome": 28390,
+        "interestExpense": 2818,
+        "interestIncome": 2774,
+        "pretaxIncome": 36822,
+        "incomeTax": 6710,
+        "netIncome": 30112,
+        "netIncomeParent": 24473,
+        "eps": 605
+      },
+      "cashFlow": {
+        "operatingCashFlow": 35071,
+        "capitalExpenditure": 11056,
+        "dividendsPaid": 12469
+      },
+      "sharesOutstanding": 40451000000
+    },
+    {
+      "label": "FY2025",
+      "type": "FY",
+      "months": 12,
+      "endDate": "2025-12-31",
+      "audited": true,
+      "source": "ASII-2025-FY.xlsx",
+      "incomeStatement": {
+        "revenue": 323392,
+        "costOfRevenue": 251948,
+        "operatingExpenses": 32779,
+        "operatingIncome": 38665,
+        "interestExpense": 3734,
+        "interestIncome": 3655,
+        "pretaxIncome": 49288,
+        "incomeTax": 9083,
+        "netIncome": 40205,
+        "netIncomeParent": 32769,
+        "eps": 810
+      },
+      "cashFlow": {
+        "operatingCashFlow": 44694,
+        "capitalExpenditure": 15973,
+        "dividendsPaid": 16436
+      },
+      "balanceSheet": {
+        "cash": 52621,
+        "shortTermInvestments": 1365,
+        "receivables": 81930,
+        "inventory": 33839,
+        "totalCurrentAssets": 188555,
+        "totalCurrentLiabilities": 152078,
+        "shortTermDebt": 20851,
+        "currentPortionLongTermDebt": 47489,
+        "longTermDebt": 39851,
+        "leaseLiabilities": 1960,
+        "netFixedAssets": 83766,
+        "intangibleAssets": 8801,
+        "deferredCharges": 4102,
+        "totalAssets": 507366,
+        "totalLiabilities": 216554,
+        "minorityInterest": 61906,
+        "retainedEarnings": 218937,
+        "equityParent": 228906,
+        "totalEquity": 290812
+      },
+      "sharesOutstanding": 40456000000
+    },
+    {
+      "label": "9M2026",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2026-09-30",
+      "audited": false,
+      "source": "ASII-2026-III.xlsx",
+      "incomeStatement": {
+        "revenue": 243869,
+        "costOfRevenue": 191861,
+        "operatingExpenses": 27353,
+        "operatingIncome": 24655,
+        "interestExpense": 2845,
+        "interestIncome": 2555,
+        "pretaxIncome": 30013,
+        "incomeTax": 5940,
+        "netIncome": 24073,
+        "netIncomeParent": 21602,
+        "eps": 541
+      },
+      "cashFlow": {
+        "operatingCashFlow": 28608,
+        "capitalExpenditure": 5772,
+        "dividendsPaid": 11693
+      },
+      "balanceSheet": {
+        "cash": 52688,
+        "shortTermInvestments": 1876,
+        "receivables": 86025,
+        "inventory": 33673,
+        "totalCurrentAssets": 192284,
+        "totalCurrentLiabilities": 156525,
+        "shortTermDebt": 22963,
+        "currentPortionLongTermDebt": 47403,
+        "longTermDebt": 45420,
+        "leaseLiabilities": 1796,
+        "netFixedAssets": 83151,
+        "intangibleAssets": 8845,
+        "deferredCharges": 12360,
+        "totalAssets": 525718,
+        "totalLiabilities": 227826,
+        "minorityInterest": 59789,
+        "retainedEarnings": 228881,
+        "equityParent": 238103,
+        "totalEquity": 297892
+      },
+      "sharesOutstanding": 39930000000
+    }
+  ]
+}
