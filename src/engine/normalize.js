@@ -126,22 +126,9 @@ export function normalizeDocument(input, sourceName = 'input') {
     .map((h, i) => scaleSection(h, HISTORY_FIELDS, unit, `${sourceName}.historicalSummary[${i}]`, warnings))
     .filter((h) => isNum(h.year));
 
-  const SENT = ['positif', 'netral', 'negatif'];
-  const newsNotes = (Array.isArray(input.newsNotes) ? input.newsNotes : [])
-    .filter((n) => n && typeof n.summary === 'string' && n.summary.trim())
-    .map((n) => ({
-      date: n.date || null,
-      source: n.source || null,
-      url: n.url || null,
-      summary: n.summary.trim(),
-      sentiment: SENT.includes(n.sentiment) ? n.sentiment : 'netral',
-      riskFlag: Boolean(n.riskFlag),
-    }));
-
   return {
     doc: {
       company,
-      newsNotes,
       periods,
       history,
       market: input.market ? { ...input.market } : {},
@@ -160,7 +147,7 @@ export function normalizeDocument(input, sourceName = 'input') {
 export function mergeDocuments(inputs) {
   const errors = [];
   const warnings = [];
-  const merged = { company: {}, periods: [], history: [], market: {}, assumptions: {}, newsNotes: [] };
+  const merged = { company: {}, periods: [], history: [], market: {}, assumptions: {} };
   const byKey = new Map();
   const histByYear = new Map();
   inputs.forEach(({ data, name }, idx) => {
@@ -171,7 +158,6 @@ export function mergeDocuments(inputs) {
     for (const [k, v] of Object.entries(r.doc.company)) if (v != null && v !== '') merged.company[k] = v;
     Object.assign(merged.market, r.doc.market);
     Object.assign(merged.assumptions, r.doc.assumptions);
-    merged.newsNotes.push(...r.doc.newsNotes);
     for (const p of r.doc.periods) {
       const key = `${p.endDate}|${p.months}`;
       if (byKey.has(key)) warnings.push(`Periode ${p.label} muncul lebih dari sekali; dipakai versi dari ${p.source}.`);

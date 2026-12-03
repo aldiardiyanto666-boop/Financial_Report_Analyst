@@ -1,0 +1,47 @@
+name: harga-saham
+# Mengambil harga saham IDX secara terjadwal dan menyimpannya di branch `price-data`
+# (satu commit, ditimpa setiap kali, supaya riwayat branch main tetap bersih).
+# Halaman web membaca https://raw.githubusercontent.com/<repo>/price-data/prices/latest.json
+on:
+  schedule:
+    # Hari bursa Senin-Jumat, tiap 30 menit pukul 09.00-16.30 WIB (02.00-09.30 UTC).
+    # GitHub bisa menunda jadwal beberapa menit saat sibuk.
+    - cron: '*/30 2-9 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: 'Kode tambahan (pisahkan koma), mis. BBRI,ADRO'
+        required: false
+  push:
+    branches: [main]
+    paths: [prices/tickers.json, scripts/update-prices.js]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: harga-saham
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ambil harga
+        env:
+          EXTRA_TICKERS: ${{ github.event.inputs.tickers }}
+        run: node scripts/update-prices.js --out out/prices/latest.json
+      - name: Simpan ke branch price-data
+        run: |
+          cd out
+          git init -q -b price-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          printf 'Data harga otomatis. Dibuat oleh workflow harga-saham; jangan diedit.\n' > README.md
+          git add -A
+          git commit -q -m "Harga saham $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" price-data

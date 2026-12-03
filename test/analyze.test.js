@@ -66,11 +66,9 @@ test('harga dari opsi menimpa harga di file', () => {
   assert.equal(r3.price.date, null); // tanggal harga dari file tidak ikut terbawa
 });
 
-test('catatan berita ikut ke laporan dan riwayat', () => {
-  assert.equal(r.newsNotes.length, 2);
+test('ringkasan riwayat', () => {
   const s = summarizeForHistory(r);
   assert.equal(s.ticker, 'ZZZZ');
-  assert.equal(s.newsNotes, 2);
   const list = addToHistory(addToHistory([], s), s);
   assert.equal(list.length, 1);
 });

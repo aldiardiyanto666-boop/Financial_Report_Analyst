@@ -509,7 +509,6 @@ export function analyze(doc, opts = {}) {
     valuation,
     checks: { graham1937: g1937, defensive: def, enterprising: ent, bondSafetyII: bondTests },
     risk,
-    newsNotes: doc.newsNotes || [],
     series,
     periods: doc.periods.map((p) => {
       const b = annualBasis(doc.periods, p);

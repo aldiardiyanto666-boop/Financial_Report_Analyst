@@ -1,11 +1,28 @@
 // Antarmuka halaman web. Semua perhitungan ada di src/engine (juga dipakai CLI dan test).
-import { runAnalysis, fetchPriceFromCsvUrl, googleFinanceSymbol, priceChanges, summarizeForHistory, addToHistory } from './src/engine/index.js';
+import {
+  runAnalysis,
+  mergeDocuments as mergeNormalized,
+  uploadAdvice,
+  autoPriceFor,
+  autoPriceUrl,
+  fetchAutoPrices,
+  summarizeForHistory,
+  addToHistory,
+} from './src/engine/index.js';
+import { idxXlsxToDocument, mergeDocuments as mergeIdxDocs } from './src/importers/idx-financial-statement.js';
 import { fmt, VALUATION_LABELS, CHECK_GROUPS, METHOD_LABELS } from './src/format.js';
 import { renderText } from './src/render-text.js';
+import { lineChart, columnChart, valuationChart, sparkline } from './src/ui/charts.js';
+
+// Repo GitHub tempat workflow harga berjalan. Di GitHub Pages diturunkan dari alamat situs.
+const REPO = (() => {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const path = location.pathname.split('/').filter(Boolean)[0];
+  return m && path ? `${m[1]}/${path}` : 'aldiardiyanto666-boop/Financial_Report_Analyst';
+})();
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
 const store = {
   get(key, fallback) {
     try {
@@ -24,259 +41,429 @@ const store = {
   },
 };
 
-const state = { files: [], news: [], report: null, priceHistory: null };
+const state = {
+  companies: new Map(), // ticker -> { name, files: [{ name, kind: 'xlsx'|'json', doc }] }
+  active: null,
+  prices: null, // isi prices/latest.json
+  priceError: null,
+  report: null,
+  tab: store.get('graham.tab', 'ringkasan'),
+};
 
-// ---------- File ----------
-function renderFiles() {
-  $('fileList').innerHTML = state.files
-    .map((f, i) => {
-      const ps = (f.data.periods || []).map((p) => p.label || `${p.type} ${p.endDate}`).join(', ');
-      return `<li><span><b>${esc(f.name)}</b> · ${esc(f.data.company?.ticker || '')} · ${esc(ps)}</span><button type="button" data-rm="${i}" class="ghost">hapus</button></li>`;
-    })
-    .join('');
-  const t = state.files.map((f) => f.data.company?.ticker).find(Boolean);
-  if (t && !$('ticker').value) $('ticker').value = t;
-  updateFormula();
-}
-$('fileList').addEventListener('click', (e) => {
-  const i = e.target.dataset.rm;
-  if (i != null) {
-    state.files.splice(Number(i), 1);
-    renderFiles();
+// ---------- Unggah ----------
+async function readFile(file) {
+  if (/\.xlsx$/i.test(file.name)) {
+    const { doc } = await idxXlsxToDocument(await file.arrayBuffer(), { fileName: file.name });
+    return { name: file.name, kind: 'xlsx', doc };
   }
-});
-function addFile(name, text) {
-  try {
-    const data = JSON.parse(text);
-    state.files.push({ name, data });
-    (data.newsNotes || []).forEach((n) => state.news.push(n));
-    renderFiles();
-    renderNews();
-  } catch (e) {
-    showErrors([`${name}: JSON tidak valid (${e.message}). Pastikan AI hanya mengeluarkan JSON, tanpa teks lain.`]);
-  }
+  const text = (await file.text()).trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+  return { name: file.name, kind: 'json', doc: JSON.parse(text) };
 }
-$('files').addEventListener('change', async (e) => {
-  for (const f of e.target.files) addFile(f.name, await f.text());
+
+async function addFiles(fileList) {
+  const msgs = [];
+  for (const f of fileList) {
+    try {
+      const item = await readFile(f);
+      const t = String(item.doc.company?.ticker || 'TANPA-KODE').toUpperCase();
+      if (!state.companies.has(t)) state.companies.set(t, { name: item.doc.company?.name || t, files: [] });
+      const c = state.companies.get(t);
+      c.files = c.files.filter((x) => x.name !== item.name).concat(item);
+      state.active = t;
+      msgs.push(`✓ ${f.name}`);
+    } catch (e) {
+      msgs.push(`✗ ${f.name}: ${e.message}`);
+    }
+  }
+  $('loadMsg').textContent = msgs.join('  ·  ');
+  refresh();
+}
+
+const drop = $('drop');
+$('files').addEventListener('change', (e) => {
+  addFiles([...e.target.files]);
   e.target.value = '';
 });
-$('addPaste').addEventListener('click', () => {
-  const t = $('paste').value.trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
-  if (!t) return;
-  addFile(`tempel-${state.files.length + 1}.json`, t);
-  $('paste').value = '';
+['dragenter', 'dragover'].forEach((ev) =>
+  drop.addEventListener(ev, (e) => {
+    e.preventDefault();
+    drop.classList.add('over');
+  }),
+);
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
+drop.addEventListener('drop', (e) => {
+  e.preventDefault();
+  addFiles([...e.dataTransfer.files]);
 });
-async function loadExample(path) {
-  const res = await fetch(path);
-  addFile(path.split('/').pop(), await res.text());
-}
-$('loadExample').addEventListener('click', () => loadExample('examples/contoh-tbk-fiktif.json'));
-$('loadBethlehem').addEventListener('click', () => loadExample('examples/bethlehem-steel-1928.json'));
-$('clearFiles').addEventListener('click', () => {
-  state.files = [];
-  state.news = [];
-  renderFiles();
-  renderNews();
-});
-
-// ---------- Prompt ----------
-async function copyPromptFrom(path, button) {
-  try {
-    const md = await (await fetch(path)).text();
-    const m = md.match(/```text\n([\s\S]*?)```/);
-    await navigator.clipboard.writeText(m ? m[1] : md);
-    flash(button, 'tersalin');
-  } catch {
-    window.open(path, '_blank');
-  }
-}
-function flash(el, text) {
-  const old = el.textContent;
-  el.textContent = text;
-  setTimeout(() => (el.textContent = old), 1500);
-}
-$('copyPdfPrompt').addEventListener('click', (e) => copyPromptFrom('docs/PROMPT_PDF_KE_JSON.md', e.target));
-$('copyNewsPrompt').addEventListener('click', (e) => copyPromptFrom('docs/PROMPT_BERITA.md', e.target));
-
-// ---------- Harga ----------
-const settings = store.get('graham.settings', {});
-for (const id of ['csvUrl', 'bond', 'aaa', 'minRev']) if (settings[id]) $(id).value = settings[id];
-function saveSettings() {
-  store.set('graham.settings', { csvUrl: $('csvUrl').value, bond: $('bond').value, aaa: $('aaa').value, minRev: $('minRev').value });
-}
-function updateFormula() {
-  const sym = googleFinanceSymbol($('ticker').value) || 'IDX:BBCA';
-  $('gfFormula').textContent = `=GOOGLEFINANCE("${sym}","price")`;
-}
-$('ticker').addEventListener('input', updateFormula);
-$('fetchPrice').addEventListener('click', async () => {
-  saveSettings();
-  $('priceMsg').textContent = 'Mengambil...';
-  const r = await fetchPriceFromCsvUrl($('csvUrl').value.trim(), $('ticker').value.trim());
-  if (r.price != null) {
-    $('price').value = r.price;
-    $('priceDate').value = new Date().toISOString().slice(0, 10);
-    state.priceHistory = r.history.length > 1 ? priceChanges(r.history) : null;
-    const h = state.priceHistory;
-    $('priceMsg').textContent =
-      `Harga ${fmt(r.price, 'perShare')} dari Google Sheets.` +
-      (h ? ` Riwayat ${h.from} s.d. ${h.to}: ${fmt(h.changeOverRange, 'pct')}, tertinggi ${fmt(h.high, 'perShare')}, terendah ${fmt(h.low, 'perShare')}.` : '') +
-      (r.errors.length ? ` Catatan: ${r.errors.join(' ')}` : '');
-  } else {
-    $('priceMsg').textContent = `${r.errors.join(' ')} Isi harga secara manual.`;
+drop.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    $('files').click();
   }
 });
+$('loadExample').addEventListener('click', async () => {
+  const res = await fetch('examples/idx/TLKM.json');
+  const blob = new File([await res.text()], 'TLKM.json');
+  addFiles([blob]);
+});
+$('clearAll').addEventListener('click', () => {
+  state.companies.clear();
+  state.active = null;
+  $('loadMsg').textContent = '';
+  refresh();
+});
 
-// ---------- Berita ----------
-function renderNews() {
-  $('newsList').innerHTML = state.news
-    .map((n, i) => `<li><span>${esc(n.date || '?')} · ${esc(n.source || '')} · <span class="pill ${n.sentiment === 'negatif' ? 'gagal' : n.sentiment === 'positif' ? 'lulus' : 'na'}">${esc(n.sentiment || 'netral')}</span>${n.riskFlag ? ' <b>risiko</b>' : ''}<br>${esc(n.summary)}</span><button type="button" data-rmn="${i}" class="ghost">hapus</button></li>`)
+// Dokumen siap analisis untuk satu emiten: file Excel IDX digabung dulu (mengutamakan kolom periode berjalan).
+function filesFor(ticker) {
+  const c = state.companies.get(ticker);
+  if (!c) return [];
+  const xlsx = c.files.filter((f) => f.kind === 'xlsx').map((f) => f.doc);
+  const json = c.files.filter((f) => f.kind === 'json').map((f) => ({ name: f.name, data: f.doc }));
+  let merged = [];
+  if (xlsx.length) {
+    try {
+      merged = [{ name: `${ticker}-excel`, data: mergeIdxDocs(xlsx) }];
+    } catch {
+      merged = xlsx.map((d, i) => ({ name: `${ticker}-excel-${i + 1}`, data: d }));
+    }
+  }
+  const files = [...json, ...merged];
+  const dy = $('divYears').value;
+  if (dy !== '' && files.length) {
+    const last = files[files.length - 1];
+    files[files.length - 1] = { ...last, data: { ...last.data, company: { ...last.data.company, consecutiveDividendYears: Number(dy) } } };
+  }
+  return files;
+}
+
+// ---------- Kelengkapan data ----------
+function renderCompanyTabs() {
+  const tabs = $('companyTabs');
+  tabs.hidden = state.companies.size < 2;
+  tabs.innerHTML = [...state.companies.entries()]
+    .map(([t, c]) => `<button type="button" role="tab" class="chip" aria-selected="${t === state.active}" data-co="${esc(t)}" title="${esc(c.name)}">${esc(t)} <small>${c.files.length} file</small></button>`)
     .join('');
 }
-$('newsList').addEventListener('click', (e) => {
-  const i = e.target.dataset.rmn;
-  if (i != null) {
-    state.news.splice(Number(i), 1);
-    renderNews();
-  }
-});
-$('addNews').addEventListener('click', () => {
-  const summary = $('newsSummary').value.trim();
-  if (!summary) return;
-  state.news.push({ date: $('newsDate').value || null, source: $('newsSource').value.trim() || null, summary, sentiment: $('newsSent').value, riskFlag: $('newsRisk').checked });
-  $('newsSummary').value = '';
-  $('newsRisk').checked = false;
-  renderNews();
+$('companyTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-co]');
+  if (!b) return;
+  state.active = b.dataset.co;
+  refresh();
 });
 
-// ---------- Analisis ----------
-function showErrors(list) {
-  const el = $('errors');
-  el.hidden = !list.length;
-  el.textContent = list.join('\n');
+function renderCoverage(doc) {
+  const a = uploadAdvice(doc);
+  const have = new Set(a.yearsAvailable);
+  const [y0, y1] = a.yearRange;
+  const years = [];
+  for (let y = y0; y <= y1; y++) years.push(y);
+  const interim = [...doc.periods].filter((p) => p.months < 12).sort((x, y) => y.endYm - x.endYm)[0];
+  const files = state.companies.get(state.active).files;
+  const statusPill = (s) => `<span class="pill ${s === 'ada' ? 'lulus' : s === 'kurang' ? 'gagal' : 'na'}">${s === 'ada' ? 'ada' : s === 'kurang' ? 'perlu' : 'disarankan'}</span>`;
+  $('coverage').hidden = false;
+  $('coverage').innerHTML = `
+    <div class="cov-head">
+      <div><b>${esc(doc.company.name || a.ticker)}</b> <span class="muted">${esc(a.ticker || '')} · sektor ${esc(doc.company.sector)}</span></div>
+      <div class="muted">${files.map((f) => esc(f.name)).join(', ')}</div>
+    </div>
+    <div class="timeline" aria-label="Tahun laporan tahunan yang sudah ada">
+      ${years.map((y) => `<div class="yr ${have.has(y) ? 'on' : ''}" title="${have.has(y) ? 'ada' : 'belum ada'}"><span>${y}</span></div>`).join('')}
+      <div class="yr q ${interim ? 'on' : ''}" title="laporan kuartal terbaru"><span>${interim ? esc(interim.label) : 'kuartal'}</span></div>
+    </div>
+    <div class="cov-grid">
+      <ul class="advice">
+        ${a.items.map((i) => `<li>${statusPill(i.status)} <div><b>${esc(i.label)}</b>${i.detail ? `<div class="muted">${esc(i.detail)}</div>` : ''}</div></li>`).join('')}
+      </ul>
+      <div class="downloads">
+        ${
+          a.downloads.length
+            ? `<b>File yang disarankan untuk diunduh</b>
+               <p class="muted">Satu file Tahunan memuat 2 tahun (tahun itu dan tahun sebelumnya), jadi cukup berselang satu tahun.</p>
+               <ol>${a.downloads.map((d) => `<li><code>${esc(d.file)}</code><div class="muted">${esc([...new Set(d.reasons)].join(', '))}</div></li>`).join('')}</ol>
+               <a class="button" href="${a.idxUrl}" target="_blank" rel="noopener">Buka halaman laporan keuangan IDX ↗</a>`
+            : '<b>Data sudah lengkap untuk semua kriteria yang bisa diambil dari file IDX.</b>'
+        }
+      </div>
+    </div>`;
 }
 
-$('run').addEventListener('click', () => {
-  showErrors([]);
-  saveSettings();
-  if (!state.files.length) return showErrors(['Belum ada file JSON. Unggah file atau muat contoh dulu.']);
-  // Catatan berita dari daftar di halaman menggantikan yang ada di file (sudah dimuat ke daftar saat file dibaca)
-  const files = state.files.map((f) => ({ name: f.name, data: { ...f.data, newsNotes: [] } }));
-  const n = (id) => ($(id).value === '' ? undefined : Number($(id).value));
+// ---------- Harga ----------
+async function loadPrices() {
+  const { data, error } = await fetchAutoPrices(autoPriceUrl(REPO));
+  state.prices = data;
+  state.priceError = error;
+  refresh();
+}
+
+function currentPrice() {
+  const manual = $('priceManual').value;
+  if (manual !== '' && Number(manual) > 0) return { value: Number(manual), date: new Date().toISOString().slice(0, 10), source: 'input manual', auto: null };
+  const auto = state.active ? autoPriceFor(state.prices, state.active) : null;
+  if (auto) return { value: auto.price, date: (auto.time || '').slice(0, 10), source: auto.source, auto };
+  return { value: null, auto: null };
+}
+
+function renderPrice() {
+  const p = currentPrice();
+  const auto = p.auto || (state.active ? autoPriceFor(state.prices, state.active) : null);
+  $('priceNow').textContent = p.value != null ? fmt(p.value, 'perShare') : '—';
+  $('priceChange').textContent = '';
+  $('priceChange').className = 'chg';
+  $('spark').innerHTML = '';
+  if (auto && p.auto) {
+    if (auto.change != null) {
+      $('priceChange').textContent = `${auto.change >= 0 ? '▲' : '▼'} ${fmt(Math.abs(auto.change), 'pct')}`;
+      $('priceChange').classList.add(auto.change >= 0 ? 'up' : 'down');
+    }
+    sparkline($('spark'), auto.history.slice(-60).map((h) => h.close));
+    const t = auto.time ? new Date(auto.time) : null;
+    $('priceInfo').textContent = `Otomatis${t ? `, ${t.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}. Sumber: ${auto.source}.`;
+  } else if (p.source === 'input manual') {
+    $('priceInfo').textContent = 'Memakai harga manual.';
+  } else if (state.prices && state.active) {
+    $('priceInfo').innerHTML = `Harga otomatis belum tersedia untuk ${esc(state.active)}. Tambahkan kodenya di <a href="https://github.com/${REPO}/edit/main/prices/tickers.json" target="_blank" rel="noopener">prices/tickers.json</a> (diperbarui dalam ±30 menit di jam bursa), atau isi harga manual.`;
+  } else {
+    $('priceInfo').textContent = state.priceError ? `${state.priceError} Isi harga manual.` : 'Memuat harga otomatis…';
+  }
+}
+let timer;
+const recalcSoon = () => {
+  clearTimeout(timer);
+  timer = setTimeout(refresh, 200);
+};
+$('priceManual').addEventListener('input', recalcSoon);
+$('divYears').addEventListener('input', () => {
+  if (state.active) store.set(`graham.div.${state.active}`, $('divYears').value);
+  recalcSoon();
+});
+$('bond').addEventListener('input', () => {
+  store.set('graham.bond', $('bond').value);
+  recalcSoon();
+});
+$('g').addEventListener('input', () => {
+  $('gVal').textContent = String($('g').value).replace('.', ',');
+  recalcSoon();
+});
+if (store.get('graham.bond', null)) $('bond').value = store.get('graham.bond');
+
+// ---------- Analisis ----------
+function refresh() {
+  renderCompanyTabs();
+  if (state.active && document.activeElement !== $('divYears')) $('divYears').value = store.get(`graham.div.${state.active}`, '');
+  const has = state.active && state.companies.has(state.active);
+  $('priceCard').hidden = !has;
+  $('result').hidden = !has;
+  if (!has) {
+    $('coverage').hidden = true;
+    return;
+  }
+  const files = filesFor(state.active);
+  const { doc, errors } = mergeNormalized(files);
+  if (errors.length) {
+    showErrors(errors);
+    return;
+  }
+  renderCoverage(doc);
+  renderPrice();
+  const p = currentPrice();
   try {
     const report = runAnalysis(files, {
-      price: n('price'),
-      priceDate: $('priceDate').value || undefined,
-      priceSource: n('price') != null ? ($('csvUrl').value && $('priceMsg').textContent.startsWith('Harga') ? 'Google Sheets (GOOGLEFINANCE)' : 'input manual') : undefined,
-      growthRatePct: n('g'),
-      bondYieldPct: n('bond'),
-      aaaYieldPct: n('aaa'),
-      minRevenueForSize: n('minRev'),
+      price: p.value ?? undefined,
+      priceDate: p.date,
+      priceSource: p.source,
+      growthRatePct: Number($('g').value),
+      bondYieldPct: $('bond').value === '' ? undefined : Number($('bond').value),
     });
-    report.newsNotes = state.news.map((x) => ({ sentiment: 'netral', riskFlag: false, ...x }));
-    if ($('ticker').value && !report.company.ticker) report.company.ticker = $('ticker').value.toUpperCase();
-    report.priceHistory = state.priceHistory;
+    report.priceHistory = p.auto ? p.auto.history : null;
     state.report = report;
+    showErrors([]);
     renderReport(report);
   } catch (e) {
     showErrors([e.message]);
   }
-});
-
-function tile(k, v, s) {
-  return `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
 }
+
+function showErrors(list) {
+  $('errors').hidden = !list.length;
+  $('errors').textContent = list.join('\n');
+}
+
+const pillClass = (s) => (s === 'lulus' ? 'lulus' : s === 'gagal' ? 'gagal' : 'na');
+const short = (v) => {
+  const a = Math.abs(v);
+  if (a >= 1e12) return `${(v / 1e12).toLocaleString('id-ID', { maximumFractionDigits: 1 })} T`;
+  if (a >= 1e9) return `${(v / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 })} M`;
+  if (a >= 1e6) return `${(v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} jt`;
+  return v.toLocaleString('id-ID', { maximumFractionDigits: a < 100 ? 2 : 0 });
+};
 
 function renderReport(r) {
   const cur = r.company.currency || 'IDR';
+  const c = r.conclusion;
+  const verdictBadge = (label, value, cls) => `<div class="badge ${cls}"><span>${label}</span><b>${value}</b></div>`;
+  const vb = c.verdicts;
+  const strength = vb.strength === true ? ['kuat', 'lulus'] : vb.strength === false ? ['belum memenuhi', 'gagal'] : ['tidak berlaku', 'na'];
+  const priceV = vb.price === 'murah' ? ['di bawah patokan', 'lulus'] : vb.price === 'mahal' ? ['di atas patokan', 'gagal'] : vb.price === 'campuran' ? ['campuran', 'na'] : ['belum ada harga', 'na'];
+  const word = (s) => (s === 'lulus' ? ['memenuhi', 'lulus'] : s === 'gagal' ? ['belum memenuhi', 'gagal'] : ['data kurang', 'na']);
+  const riskCls = r.risk.level === 'rendah' ? 'lulus' : r.risk.level === 'tinggi' ? 'gagal' : 'na';
+  $('conclusion').innerHTML = `
+    <div class="eyebrow">Kesimpulan · neraca ${esc(r.asOf)} · laba ${esc(METHOD_LABELS[r.basis.method])}</div>
+    <h2 class="headline">${esc(c.headline)}</h2>
+    <div class="badges">
+      ${verdictBadge('Kekuatan keuangan', strength[0], strength[1])}
+      ${verdictBadge('Harga vs nilai', priceV[0], priceV[1])}
+      ${verdictBadge('Investor defensive', ...word(vb.defensive))}
+      ${verdictBadge('Investor enterprising', ...word(vb.enterprising))}
+      ${verdictBadge('Skor risiko', r.risk.score == null ? '—' : `${r.risk.score}/100 ${r.risk.level}`, riskCls)}
+    </div>
+    <div class="paras">
+      <p><b>Keuangan.</b> ${esc(c.paragraphs.financial)}</p>
+      <p><b>Valuasi.</b> ${esc(c.paragraphs.valuation)}</p>
+      <p><b>Kriteria investor.</b> ${esc(c.paragraphs.defensive)} ${esc(c.paragraphs.enterprising)}</p>
+      <p><b>Risiko.</b> ${esc(c.paragraphs.risk)}</p>
+      ${c.missing.length ? `<p class="muted"><b>Agar kesimpulan lebih kuat, lengkapi:</b> ${esc(c.missing.join('; '))}.</p>` : ''}
+    </div>
+    ${r.warnings.length ? `<details class="warn"><summary>${r.warnings.length} catatan perhitungan</summary><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></details>` : ''}
+    <p class="fine">${esc(c.disclaimer)}</p>`;
+
+  // Ringkasan
   const m = Object.fromEntries(r.metrics.map((x) => [x.id, x]));
   const v = r.valuation;
-  const parts = [];
-  parts.push(`<section class="card"><h2>${esc(r.company.name || r.company.ticker || 'Hasil analisis')} ${r.company.ticker ? `(${esc(r.company.ticker)})` : ''}</h2>
-    <p class="hint">Neraca per ${esc(r.asOf)} (${esc(r.latestPeriod)}). Basis laba: <b>${esc(METHOD_LABELS[r.basis.method])}</b> [${esc(r.basis.components.join('; '))}]. Sektor: ${esc(r.company.sector)}.</p>`);
-  if (r.warnings.length) parts.push(`<div class="warn"><b>Perhatikan</b><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`);
-  parts.push(`<div class="tiles">
-    ${tile('Harga', fmt(r.price.value, 'perShare', cur), esc(r.price.date || ''))}
-    ${tile(`EPS (${r.basis.method})`, fmt(m.eps.value, 'perShare', cur))}
-    ${tile('P/E', fmt(m.pe.value, 'x'))}
-    ${tile('P/B', fmt(m.pb.value, 'x'))}
-    ${tile('Nilai V = EPS×(8,5+2g)', fmt(v.growthValue.value, 'perShare', cur), v.growthValue.g == null ? 'isi g' : `g = ${v.growthValue.g}%`)}
-    ${tile('Batas P/E×P/B 22,5', fmt(v.grahamNumber.value, 'perShare', cur))}
-    ${tile('NCAV per saham', fmt(m.ncavps.value, 'perShare', cur))}
-    ${tile('Skor risiko (aturan)', `${r.risk.score ?? '—'} <span class="pill ${esc(r.risk.level === 'data kurang' ? 'na' : r.risk.level)}">${esc(r.risk.level)}</span>`, esc(r.risk.coverage))}
-  </div>`);
-  parts.push(`<div class="row" style="margin-top:12px">
-    <button type="button" id="saveHistory">Simpan ke riwayat</button>
-    <button type="button" id="downloadReport">Unduh laporan (JSON)</button>
-    <button type="button" id="copyForAI">Salin teks + prompt untuk analisa AI</button>
-  </div></section>`);
+  const tile = (k, val, s) => `<div class="tile"><div class="k">${k}</div><div class="v">${val}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+  panel('ringkasan').innerHTML = `
+    <div class="tiles">
+      ${tile(`EPS (${esc(r.basis.method)})`, fmt(m.eps.value, 'perShare', cur))}
+      ${tile('P/E', fmt(m.pe.value, 'x'), 'Graham: ≤ 15 (defensive)')}
+      ${tile('P/B', fmt(m.pb.value, 'x'), 'Graham: ≤ 1,5')}
+      ${tile('Earnings yield', fmt(m.ey.value, 'pct'), v.earningsYieldSpread.bondYield != null ? `obligasi ${fmt(v.earningsYieldSpread.bondYield, 'pct')}` : '')}
+      ${tile('Dividend yield', fmt(m.dy.value, 'pct'))}
+      ${tile('Current ratio', fmt(m.currentRatio.value, 'x'), 'Graham: ≥ 2')}
+    </div>
+    <h3>Harga dibanding patokan nilai Graham</h3>
+    <p class="muted">Batang biru: patokan di atas harga (ada ruang). Batang pucat: patokan di bawah harga. Arahkan kursor untuk selisihnya.</p>
+    <div id="valChart"></div>`;
+  valuationChart(
+    $('valChart'),
+    [
+      { label: `V = EPS×(8,5+2g), g ${v.growthValue.g ?? '-'}%`, value: v.growthValue.value, note: VALUATION_LABELS.growthValue[0] },
+      { label: 'Batas P/E×P/B 22,5', value: v.grahamNumber.value, note: 'Harga maksimum defensive (Bab 14)' },
+      { label: 'Tanpa pertumbuhan (8,5×EPS)', value: v.noGrowthValue.value },
+      { label: '120% nilai buku berwujud', value: v.tangibleBook120.value, note: 'Batas enterprising (Bab 15)' },
+      { label: 'Nilai buku per saham', value: m.bvps.value },
+      { label: 'NCAV per saham', value: m.ncavps.value, note: 'Nilai aset lancar bersih (1937 hlm. 55-56)' },
+    ],
+    r.price.value,
+    { format: (x) => fmt(x, 'perShare', cur), short },
+  );
+
+  // Grafik
+  const series = r.series.filter((s) => typeof s.eps === 'number');
+  const fyRevenue = r.periods.filter((p) => p.months === 12 && typeof p.revenue === 'number');
+  const latest = r.periods.find((p) => p.label === r.latestPeriod);
+  const revItems = fyRevenue.map((p) => ({ x: p.label, y: p.revenue }));
+  if (latest && latest.months < 12 && typeof latest.revenue === 'number') revItems.push({ x: `${latest.label} ${latest.basis}`, y: latest.revenue, muted: true, note: 'TTM / disetahunkan' });
+  const epsItems = series.map((s) => ({ x: String(s.year), y: s.eps }));
+  if (latest && latest.months < 12 && typeof latest.eps === 'number') epsItems.push({ x: `${latest.label} ${latest.basis}`, y: latest.eps, muted: true, note: 'TTM / disetahunkan' });
+  panel('grafik').innerHTML = `
+    <h3>Harga saham 1 tahun</h3><div id="chPrice"></div>
+    <div class="two">
+      <div><h3>Pendapatan per tahun</h3><div id="chRev"></div></div>
+      <div><h3>Laba per saham (EPS)</h3><div id="chEps"></div></div>
+    </div>
+    <p class="muted">Batang pucat = 12 bulan terakhir (TTM) atau disetahunkan dari laporan kuartal.</p>`;
+  const hist = r.priceHistory || [];
+  if (hist.length > 1) lineChart($('chPrice'), hist.map((h) => ({ x: h.date, y: h.close })), { format: (x) => fmt(x, 'perShare', cur), short, label: 'Harga penutupan harian' });
+  else $('chPrice').innerHTML = '<p class="hint">Riwayat harga muncul bila harga otomatis tersedia untuk kode ini.</p>';
+  columnChart($('chRev'), revItems, { format: (x) => fmt(x, 'money', cur), short, label: 'Pendapatan per tahun' });
+  columnChart($('chEps'), epsItems, { format: (x) => fmt(x, 'perShare', cur), short, label: 'EPS per tahun' });
 
   // Kriteria
-  parts.push('<section class="card"><h2>Kriteria Graham</h2>');
-  for (const [g, items] of Object.entries(r.checks)) {
-    const pass = items.filter((c) => c.status === 'lulus').length;
-    parts.push(`<h3>${esc(CHECK_GROUPS[g])} · ${pass}/${items.length} lulus</h3><div class="tablewrap"><table><thead><tr><th>Status</th><th>Uji</th><th>Nilai</th><th>Syarat</th><th>Sumber</th></tr></thead><tbody>`);
-    for (const c of items) {
-      parts.push(`<tr><td><span class="pill ${c.status === 'data kurang' ? 'na' : c.status}">${esc(c.status)}</span></td><td>${esc(c.label)}${c.note ? `<div class="hint">${esc(c.note)}</div>` : ''}</td><td class="num">${esc(fmt(c.value, c.format, cur))}</td><td>${esc(c.threshold)}</td><td class="src">${esc(c.source)}</td></tr>`);
-    }
-    parts.push('</tbody></table></div>');
-  }
-  parts.push('</section>');
-
-  // Valuasi
-  parts.push('<section class="card"><h2>Valuasi</h2><div class="tablewrap"><table><tbody>');
-  for (const [k, x] of Object.entries(v)) {
-    const [label, f] = VALUATION_LABELS[k] || [k, ''];
-    parts.push(`<tr><td>${esc(label)}${x.note ? `<div class="hint">${esc(x.note)}</div>` : ''}</td><td class="num">${esc(fmt(x.value, f, cur))}</td><td class="src">${esc(x.source || '')}</td></tr>`);
-  }
-  parts.push('</tbody></table></div></section>');
+  const filter = store.get('graham.filter', 'semua');
+  const groups = Object.entries(r.checks)
+    .map(([g, items]) => {
+      const count = (s) => items.filter((x) => x.status === s).length;
+      const rows = items
+        .map(
+          (x) => `<tr data-st="${x.status}"><td><span class="pill ${pillClass(x.status)}">${esc(x.status)}</span></td><td>${esc(x.label)}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ''}</td><td class="num">${esc(fmt(x.value, x.format, cur))}</td><td>${esc(x.threshold)}</td><td class="src">${esc(x.source)}</td></tr>`,
+        )
+        .join('');
+      return `<h3>${esc(CHECK_GROUPS[g])}</h3>
+        <div class="meter" title="${count('lulus')} lulus, ${count('gagal')} gagal, ${count('data kurang')} data kurang">
+          <span class="seg lulus" style="flex:${count('lulus')}"></span><span class="seg gagal" style="flex:${count('gagal')}"></span><span class="seg na" style="flex:${count('data kurang')}"></span>
+        </div>
+        <div class="muted small">${count('lulus')} lulus · ${count('gagal')} gagal · ${count('data kurang')} data kurang</div>
+        <div class="tablewrap"><table><thead><tr><th>Status</th><th>Uji</th><th>Nilai</th><th>Syarat</th><th>Sumber</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    })
+    .join('');
+  panel('kriteria').innerHTML = `
+    <div class="chips filter" role="group" aria-label="Saring status">
+      ${['semua', 'lulus', 'gagal', 'data kurang'].map((f) => `<button type="button" class="chip" data-filter="${f}" aria-pressed="${f === filter}">${f}</button>`).join('')}
+    </div>${groups}`;
+  applyFilter(filter);
 
   // Risiko
-  parts.push(`<section class="card"><h2>Skor risiko berbasis aturan</h2><p class="hint">${esc(r.risk.note)}</p><div class="tablewrap"><table><thead><tr><th>Komponen</th><th>Poin</th><th>Rincian</th><th>Sumber</th></tr></thead><tbody>`);
-  for (const c of r.risk.components) parts.push(`<tr><td>${esc(c.label)}</td><td class="num">${c.points == null ? '—' : `${c.points}/${c.max}`}</td><td>${esc(c.detail)}</td><td class="src">${esc(c.source)}</td></tr>`);
-  parts.push('</tbody></table></div></section>');
+  panel('risiko').innerHTML = `
+    <div class="risk-head"><div class="gauge"><div class="gauge-fill ${riskCls}" style="width:${r.risk.score ?? 0}%"></div></div>
+    <div><b>${r.risk.score ?? '—'}/100</b> <span class="pill ${riskCls}">${esc(r.risk.level)}</span> <span class="muted">${esc(r.risk.coverage)}</span></div></div>
+    <p class="muted">${esc(r.risk.note)}</p>
+    <div class="tablewrap"><table><thead><tr><th>Komponen</th><th>Poin</th><th>Rincian</th><th>Sumber</th></tr></thead><tbody>
+    ${r.risk.components.map((x) => `<tr><td>${esc(x.label)}</td><td class="num">${x.points == null ? '—' : `${x.points}/${x.max}`}</td><td>${esc(x.detail)}</td><td class="src">${esc(x.source)}</td></tr>`).join('')}
+    </tbody></table></div>`;
 
-  // Metrik
-  parts.push('<section class="card"><h2>Semua metrik</h2><div class="tablewrap"><table><tbody>');
-  for (const x of r.metrics) parts.push(`<tr><td>${esc(x.label)}${x.note ? `<div class="hint">${esc(x.note)}</div>` : ''}</td><td class="num">${esc(fmt(x.value, x.format, cur))}</td><td class="src">${esc(x.source || '')}</td></tr>`);
-  parts.push('</tbody></table></div></section>');
-
-  // Per periode
-  parts.push('<section class="card"><h2>Per periode</h2><div class="tablewrap"><table><thead><tr><th>Periode</th><th>Basis</th><th>Pendapatan</th><th>Laba induk</th><th>EPS</th><th>CR</th><th>QR</th><th>BVPS</th><th>Utang/ekuitas</th></tr></thead><tbody>');
-  for (const p of r.periods) {
-    parts.push(`<tr><td>${esc(p.label)}</td><td>${esc(p.basis)}</td><td class="num">${fmt(p.revenue, 'money', cur)}</td><td class="num">${fmt(p.netParent, 'money', cur)}</td><td class="num">${fmt(p.eps, 'perShare', cur)}</td><td class="num">${fmt(p.currentRatio, 'x')}</td><td class="num">${fmt(p.quickRatio, 'x')}</td><td class="num">${fmt(p.bvps, 'perShare', cur)}</td><td class="num">${fmt(p.debtToEquity, 'x')}</td></tr>`);
-  }
-  parts.push('</tbody></table></div>');
-  if (r.series.length) {
-    parts.push(`<h3>Deret tahunan</h3><div class="tablewrap"><table><thead><tr><th>Tahun</th><th>EPS</th><th>DPS</th><th>Asal</th></tr></thead><tbody>${r.series
-      .map((s) => `<tr><td>${s.year}</td><td class="num">${fmt(s.eps)}</td><td class="num">${fmt(s.dividendsPerShare)}</td><td>${esc(s.origin)}</td></tr>`)
-      .join('')}</tbody></table></div>`);
-  }
-  parts.push('</section>');
-
-  $('result').innerHTML = parts.join('');
-  $('result').hidden = false;
-  $('saveHistory').addEventListener('click', (e) => {
-    const list = addToHistory(store.get('graham.history', []), { ...summarizeForHistory(r), report: r });
-    store.set('graham.history', list);
-    renderHistory();
-    flash(e.target, 'tersimpan');
-  });
-  $('downloadReport').addEventListener('click', () => download(`analisis_${r.company.ticker || 'saham'}_${r.asOf}.json`, r));
-  $('copyForAI').addEventListener('click', async (e) => {
-    let prompt = '';
-    try {
-      const md = await (await fetch('docs/PROMPT_ANALISA.md')).text();
-      prompt = (md.match(/```text\n([\s\S]*?)```/) || [, ''])[1];
-    } catch {
-      /* tanpa prompt */
-    }
-    await navigator.clipboard.writeText(`${prompt}\n${renderText(r)}`);
-    flash(e.target, 'tersalin');
-  });
-  $('result').scrollIntoView({ behavior: 'smooth' });
+  // Semua angka
+  panel('metrik').innerHTML = `
+    <h3>Metrik</h3><div class="tablewrap"><table><tbody>
+    ${r.metrics.map((x) => `<tr><td>${esc(x.label)}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ''}</td><td class="num">${esc(fmt(x.value, x.format, cur))}</td><td class="src">${esc(x.source || '')}</td></tr>`).join('')}
+    </tbody></table></div>
+    <h3>Valuasi</h3><div class="tablewrap"><table><tbody>
+    ${Object.entries(v)
+      .map(([k, x]) => {
+        const [label, f] = VALUATION_LABELS[k] || [k, ''];
+        return `<tr><td>${esc(label)}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ''}</td><td class="num">${esc(fmt(x.value, f, cur))}</td><td class="src">${esc(x.source || '')}</td></tr>`;
+      })
+      .join('')}
+    </tbody></table></div>
+    <h3>Per periode</h3><div class="tablewrap"><table><thead><tr><th>Periode</th><th>Basis</th><th>Pendapatan</th><th>Laba induk</th><th>EPS</th><th>CR</th><th>QR</th><th>BVPS</th><th>Utang/ekuitas</th></tr></thead><tbody>
+    ${r.periods
+      .map(
+        (p) =>
+          `<tr><td>${esc(p.label)}</td><td>${esc(p.basis)}</td><td class="num">${fmt(p.revenue, 'money', cur)}</td><td class="num">${fmt(p.netParent, 'money', cur)}</td><td class="num">${fmt(p.eps, 'perShare', cur)}</td><td class="num">${fmt(p.currentRatio, 'x')}</td><td class="num">${fmt(p.quickRatio, 'x')}</td><td class="num">${fmt(p.bvps, 'perShare', cur)}</td><td class="num">${fmt(p.debtToEquity, 'x')}</td></tr>`,
+      )
+      .join('')}
+    </tbody></table></div>`;
+  showTab(state.tab, false);
 }
 
+const panel = (name) => document.querySelector(`[data-panel="${name}"]`);
+function showTab(name, redraw = true) {
+  state.tab = name;
+  store.set('graham.tab', name);
+  document.querySelectorAll('#tabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  document.querySelectorAll('.tabpanel').forEach((p) => (p.hidden = p.dataset.panel !== name));
+  // Grafik digambar ulang saat tabnya terlihat supaya lebarnya pas.
+  if (redraw && state.report && (name === 'grafik' || name === 'ringkasan')) renderReport(state.report);
+}
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]');
+  if (b) showTab(b.dataset.tab);
+});
+function applyFilter(f) {
+  store.set('graham.filter', f);
+  document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+  document.querySelectorAll('[data-panel="kriteria"] tr[data-st]').forEach((tr) => (tr.hidden = f !== 'semua' && tr.dataset.st !== f));
+}
+panel('kriteria').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-filter]');
+  if (b) applyFilter(b.dataset.filter);
+});
+let lastW = window.innerWidth;
+window.addEventListener('resize', () => {
+  if (Math.abs(window.innerWidth - lastW) > 40 && state.report) {
+    lastW = window.innerWidth;
+    renderReport(state.report);
+  }
+});
+// ---------- Aksi ----------
 function download(name, obj) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
@@ -284,18 +471,51 @@ function download(name, obj) {
   a.click();
   URL.revokeObjectURL(a.href);
 }
+function flash(el, text) {
+  const old = el.textContent;
+  el.textContent = text;
+  setTimeout(() => (el.textContent = old), 1500);
+}
+$('saveHistory').addEventListener('click', (e) => {
+  if (!state.report) return;
+  store.set('graham.history', addToHistory(store.get('graham.history', []), { ...summarizeForHistory(state.report), headline: state.report.conclusion.headline, report: state.report }));
+  renderHistory();
+  flash(e.target, 'Tersimpan ✓');
+});
+$('downloadReport').addEventListener('click', () => state.report && download(`analisis_${state.report.company.ticker || 'saham'}_${state.report.asOf}.json`, state.report));
+$('copyForAI').addEventListener('click', async (e) => {
+  if (!state.report) return;
+  let prompt = '';
+  try {
+    const md = await (await fetch('docs/PROMPT_ANALISA.md')).text();
+    prompt = (md.match(/```text\n([\s\S]*?)```/) || [, ''])[1];
+  } catch {
+    /* tanpa prompt */
+  }
+  await navigator.clipboard.writeText(`${prompt}\n${renderText(state.report)}`);
+  flash(e.target, 'Tersalin ✓');
+});
+$('copyPdfPrompt').addEventListener('click', async (e) => {
+  try {
+    const md = await (await fetch('docs/PROMPT_PDF_KE_JSON.md')).text();
+    await navigator.clipboard.writeText((md.match(/```text\n([\s\S]*?)```/) || [, md])[1]);
+    flash(e.target, 'tersalin');
+  } catch {
+    window.open('docs/PROMPT_PDF_KE_JSON.md', '_blank');
+  }
+});
 
 // ---------- Riwayat ----------
 function renderHistory() {
   const list = store.get('graham.history', []);
   if (!list.length) {
-    $('history').innerHTML = '<p class="hint">Belum ada riwayat.</p>';
+    $('history').innerHTML = '<p class="hint">Belum ada riwayat. Klik "Simpan ke riwayat" setelah analisis.</p>';
     return;
   }
-  $('history').innerHTML = `<div class="tablewrap"><table><thead><tr><th>Dianalisis</th><th>Kode</th><th>Per</th><th>Harga</th><th>EPS</th><th>P/E</th><th>P/B</th><th>Nilai V</th><th>Defensive</th><th>Enterprising</th><th>Risiko</th><th></th></tr></thead><tbody>${list
+  $('history').innerHTML = `<div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Kode</th><th>Neraca</th><th>Harga</th><th>P/E</th><th>P/B</th><th>Kesimpulan</th><th>Risiko</th><th></th></tr></thead><tbody>${list
     .map(
       (h, i) =>
-        `<tr><td>${esc(h.generatedAt.slice(0, 16).replace('T', ' '))}</td><td>${esc(h.ticker || '')}</td><td>${esc(h.asOf)} (${esc(h.basis)})</td><td class="num">${fmt(h.price, 'perShare')}</td><td class="num">${fmt(h.eps)}</td><td class="num">${fmt(h.pe, 'x')}</td><td class="num">${fmt(h.pb, 'x')}</td><td class="num">${fmt(h.growthValue)}</td><td>${esc(h.defensivePass)}</td><td>${esc(h.enterprisingPass)}</td><td>${h.riskScore ?? '—'} ${esc(h.riskLevel)}</td><td><button type="button" class="ghost" data-open="${i}">buka</button></td></tr>`,
+        `<tr><td>${esc(new Date(h.generatedAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }))}</td><td>${esc(h.ticker || '')}</td><td>${esc(h.asOf)}</td><td class="num">${fmt(h.price, 'perShare')}</td><td class="num">${fmt(h.pe, 'x')}</td><td class="num">${fmt(h.pb, 'x')}</td><td>${esc(h.headline || '')}</td><td>${h.riskScore ?? '—'}</td><td><button type="button" class="ghost small" data-open="${i}">buka</button></td></tr>`,
     )
     .join('')}</tbody></table></div>`;
 }
@@ -304,8 +524,10 @@ $('history').addEventListener('click', (e) => {
   if (i == null) return;
   const h = store.get('graham.history', [])[Number(i)];
   if (h?.report) {
+    $('result').hidden = false;
     state.report = h.report;
     renderReport(h.report);
+    $('conclusion').scrollIntoView({ behavior: 'smooth' });
   }
 });
 $('exportHistory').addEventListener('click', () => download(`riwayat-graham-${new Date().toISOString().slice(0, 10)}.json`, store.get('graham.history', [])));
@@ -319,7 +541,7 @@ $('importHistory').addEventListener('change', async (e) => {
     store.set('graham.history', list);
     renderHistory();
   } catch (err) {
-    showErrors([`Gagal impor riwayat: ${err.message}`]);
+    $('loadMsg').textContent = `Gagal impor riwayat: ${err.message}`;
   }
   e.target.value = '';
 });
@@ -331,4 +553,4 @@ $('clearHistory').addEventListener('click', () => {
 });
 
 renderHistory();
-updateFormula();
+loadPrices();

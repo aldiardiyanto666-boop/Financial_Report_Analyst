@@ -7,6 +7,13 @@ export function renderText(r) {
   L.push(`ANALISIS GRAHAM: ${r.company.name || '-'} (${r.company.ticker || '-'}), sektor ${r.company.sector}`);
   L.push(`Neraca per ${r.asOf} (${r.latestPeriod}). Basis laba: ${METHOD_LABELS[r.basis.method]} [${r.basis.components.join('; ')}]`);
   L.push(`Harga: ${fmt(r.price.value, 'perShare', cur)}${r.price.date ? ` per ${r.price.date}` : ''}${r.price.source ? ` (${r.price.source})` : ''}`);
+  if (r.conclusion) {
+    const c = r.conclusion;
+    L.push('', 'KESIMPULAN', c.headline);
+    Object.values(c.paragraphs).forEach((p) => L.push(`- ${p}`));
+    if (c.missing.length) L.push(`- Data yang sebaiknya dilengkapi: ${c.missing.join('; ')}.`);
+    L.push(c.disclaimer);
+  }
   if (r.warnings.length) {
     L.push('', 'PERINGATAN');
     r.warnings.forEach((w) => L.push(`! ${w}`));
@@ -27,10 +34,6 @@ export function renderText(r) {
   }
   L.push('', `SKOR RISIKO (aturan, bukan prediksi): ${r.risk.score ?? '—'} / 100, ${r.risk.level} (${r.risk.coverage})`);
   r.risk.components.forEach((c) => L.push(`- ${c.label}: ${c.points == null ? 'data kurang' : `${c.points}/${c.max} poin`}; ${c.detail} [${c.source}]`));
-  if (r.newsNotes.length) {
-    L.push('', 'CATATAN BERITA');
-    r.newsNotes.forEach((n) => L.push(`- ${n.date || '?'} ${n.source ? `(${n.source}) ` : ''}[${n.sentiment}${n.riskFlag ? ', RISIKO' : ''}] ${n.summary}`));
-  }
   L.push('', 'PER PERIODE');
   r.periods.forEach((p) =>
     L.push(

@@ -1,39 +1,24 @@
-# Harga saham: manual atau otomatis gratis lewat Google Sheets
+# Harga saham otomatis
 
-Default-nya harga diisi manual di halaman web (atau `market.price` di JSON / `--price` di CLI). Lihat harga di aplikasi broker (Bibit, IPOT, dll.) atau di Google Finance.
+Halaman web mengambil harga terkini dan riwayat 1 tahun secara otomatis. Bila tidak tersedia, isi harga manual.
 
-## Mengapa tidak membaca situs Google Finance / broker langsung?
+## Cara kerjanya
 
-- Halaman web statis (GitHub Pages) berjalan di browser. Browser memblokir permintaan ke situs lain yang tidak mengizinkannya (aturan CORS); google.com/finance, Bibit, dan IPOT tidak mengizinkan.
-- Mengambil isi halaman secara otomatis (scraping) melanggar ketentuan layanan dan mudah rusak saat tampilan situs berubah.
-- Bibit dan IPOT tidak menyediakan API harga publik.
+1. Workflow GitHub Actions [`harga-saham`](../.github/workflows/prices.yml) berjalan **setiap 30 menit pada jam bursa** (Senin-Jumat, 09.00-16.30 WIB).
+2. Workflow menjalankan [`scripts/update-prices.js`](../scripts/update-prices.js) untuk setiap kode di [`prices/tickers.json`](../prices/tickers.json), lalu menyimpan hasilnya ke `prices/latest.json` di branch **`price-data`** (selalu satu commit yang ditimpa, jadi riwayat `main` tetap bersih).
+3. Halaman web membaca `https://raw.githubusercontent.com/<repo>/price-data/prices/latest.json`. GitHub mengizinkan file ini dibaca dari situs lain, jadi tidak terkena blokir CORS.
 
-## Cara otomatis yang gratis: Google Sheets + GOOGLEFINANCE
+Semuanya gratis untuk repo publik (menit GitHub Actions tidak dibatasi untuk repo publik).
 
-1. Buat Google Sheet baru. Di sel A1 dan B1 tulis judul `Kode` dan `Harga`. Mulai baris 2, satu saham per baris:
+## Yang perlu Anda lakukan
 
-   | A | B |
-   |---|---|
-   | BBCA | `=GOOGLEFINANCE("IDX:BBCA","price")` |
-   | TLKM | `=GOOGLEFINANCE("IDX:TLKM","price")` |
+1. **Merge PR** yang menambahkan fitur ini ke `main`. Workflow langsung berjalan sekali karena `prices/tickers.json` berubah.
+2. Cek tab **Actions** di GitHub: workflow `harga-saham` harus hijau. Bila merah, buka log-nya; pesan `GAGAL` per kode menunjukkan masalahnya.
+3. **Tambah kode saham** yang ingin dipantau: edit [`prices/tickers.json`](../prices/tickers.json) langsung di GitHub (ikon pensil), simpan. Workflow berjalan lagi otomatis. Atau di tab Actions pilih `harga-saham` > **Run workflow** dan isi kode tambahan.
+4. Bila repo tidak ada aktivitas selama 60 hari, GitHub bisa menonaktifkan jadwal otomatis. Aktifkan kembali dari tab Actions (tombol *Enable workflow*).
 
-2. **File > Bagikan > Publikasikan ke web**. Pilih sheet tersebut dan format **Nilai yang dipisahkan koma (.csv)**, lalu Publikasikan. Salin link yang berakhiran `output=csv`.
-3. Di halaman web, buka "Ambil harga otomatis dari Google Sheets", tempel link, isi kode saham, klik **Ambil harga**. Link disimpan di browser Anda untuk berikutnya.
+## Sumber data dan batasannya
 
-Catatan:
-- Harga GOOGLEFINANCE bisa tertunda hingga sekitar 20 menit, dan CSV publikasi diperbarui Google secara berkala (bisa beberapa menit).
-- Bila browser menolak mengambil CSV (pesan error jaringan/CORS), isi harga manual. Ini bergantung pada kebijakan Google dan belum bisa dijamin.
-
-## Riwayat harian, mingguan, bulanan
-
-Di Google Sheets:
-
-```
-=GOOGLEFINANCE("IDX:BBCA","close",TODAY()-365,TODAY(),"WEEKLY")
-```
-
-Ganti `"WEEKLY"` dengan `"DAILY"`. Untuk bulanan, ambil `"DAILY"` lalu pilih akhir bulan, atau pakai rentang yang lebih panjang dengan `"WEEKLY"`.
-
-**Batasan dari Google:** sejak 2016 data *riwayat* GOOGLEFINANCE tidak bisa diakses di luar Google Sheets (lewat API, Apps Script, maupun ekspor), jadi di CSV publikasi biasanya muncul `#N/A`. Solusinya: salin hasil rumus riwayat, lalu **Tempel khusus > Hanya nilai** (Ctrl+Shift+V) di tab lain, dan publikasikan tab itu. Halaman web membaca tabel `Date,Close` dan menampilkan perubahan, tertinggi, dan terendah dalam rentang itu. Harga terkini (`"price"`) tidak terkena batasan ini.
-
-Sumber: [GOOGLEFINANCE (Bantuan Google Docs Editors)](https://support.google.com/docs/answer/3093281), [Historical GOOGLEFINANCE data no longer accessible outside of Google Sheets (Google Workspace Updates, 2016)](https://workspaceupdates.googleblog.com/2016/09/historical-googlefinance-data-no-longer.html).
+- Sumber: endpoint grafik **Yahoo Finance** dengan kode `KODE.JK` (mis. `BBCA.JK`). Gratis dan tanpa kunci API, tetapi **tidak resmi**: Yahoo bisa mengubah atau membatasinya sewaktu-waktu. Harga bisa tertunda sekitar 10-20 menit.
+- Situs Google Finance, Bibit, dan IPOT tidak menyediakan API publik, dan halaman web statis tidak bisa membaca situs mereka langsung (diblokir browser). Rumus `GOOGLEFINANCE` hanya bisa dipakai di dalam Google Sheets, dan Google tidak mengizinkan data riwayatnya diekspor ([Google Workspace Updates, 2016](https://workspaceupdates.googleblog.com/2016/09/historical-googlefinance-data-no-longer.html)).
+- Bila sumber gagal, halaman menampilkan pesannya dan Anda tetap bisa mengisi **harga manual** (mis. dari aplikasi broker). Harga manual selalu menimpa harga otomatis.

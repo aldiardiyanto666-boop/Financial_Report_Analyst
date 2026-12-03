@@ -11,3 +11,6 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Uji ambil harga (sumber eksternal, tidak memblokir)
+        continue-on-error: true
+        run: node scripts/update-prices.js --check --tickers BBCA
