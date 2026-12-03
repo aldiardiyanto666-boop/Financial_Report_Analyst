@@ -81,7 +81,9 @@ export function parseChart(json) {
   if (typeof price !== 'number') throw new Error('harga tidak ada');
   return {
     price,
-    previousClose: meta.chartPreviousClose ?? meta.previousClose ?? (history.length > 1 ? history.at(-2)[1] : null),
+    // Penutupan hari bursa sebelumnya. JANGAN chartPreviousClose: itu penutupan sebelum awal rentang grafik
+    // (untuk range=1y = harga setahun lalu), yang dulu membuat perubahan harian tampak ratusan persen.
+    previousClose: meta.previousClose ?? prevClose(history, meta.regularMarketTime ? day(meta.regularMarketTime, gmt) : null),
     currency: meta.currency || 'IDR',
     time: meta.regularMarketTime ? new Date(meta.regularMarketTime * 1000).toISOString() : null,
     name: meta.longName || meta.shortName || null,
@@ -89,6 +91,16 @@ export function parseChart(json) {
     history,
     dividends,
   };
+}
+
+/** Penutupan terakhir sebelum tanggal perdagangan terkini. history: [[YYYY-MM-DD, close], ...] */
+export function prevClose(history, tradeDay) {
+  if (!history.length) return null;
+  if (tradeDay) {
+    for (let i = history.length - 1; i >= 0; i--) if (history[i][0] < tradeDay) return history[i][1];
+    return null;
+  }
+  return history.length > 1 ? history.at(-2)[1] : null;
 }
 
 /** Respons spark Yahoo (v7 atau v8) -> { KODE: { price, previousClose, time } } */
@@ -102,7 +114,7 @@ export function parseSpark(json) {
     const lastTs = meta.regularMarketTime ?? valid.at(-1)?.[1];
     out[t] = {
       price: r2(price),
-      previousClose: prev ?? (valid.length > 1 ? r2(valid.at(-2)[0]) : null),
+      previousClose: valid.length > 1 ? r2(valid.at(-2)[0]) : prev ?? null,
       time: lastTs ? new Date(lastTs * 1000).toISOString() : null,
     };
   };
@@ -110,10 +122,10 @@ export function parseSpark(json) {
     for (const res of json.spark.result) {
       const r = res.response?.[0];
       if (!r) continue;
-      put(res.symbol, r.indicators?.quote?.[0]?.close, r.timestamp, r.meta?.chartPreviousClose ?? r.meta?.previousClose, r.meta);
+      put(res.symbol, r.indicators?.quote?.[0]?.close, r.timestamp, r.meta?.previousClose, r.meta);
     }
   } else if (json && typeof json === 'object') {
-    for (const [sym, r] of Object.entries(json)) if (r && Array.isArray(r.close)) put(sym, r.close, r.timestamp, r.chartPreviousClose ?? r.previousClose);
+    for (const [sym, r] of Object.entries(json)) if (r && Array.isArray(r.close)) put(sym, r.close, r.timestamp, r.previousClose);
   }
   return out;
 }
