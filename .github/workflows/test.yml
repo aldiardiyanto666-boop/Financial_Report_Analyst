@@ -16,3 +16,6 @@ jobs:
         run: |
           node scripts/update-prices.js --check --mode full --limit 6 --tickers BBCA,TLKM,UNVR,ASII,ADRO,BBRI
           node scripts/update-prices.js --check --mode quick --outdir /tmp/none --limit 3
+      - name: Uji sumber fundamental (sementara)
+        continue-on-error: true
+        run: node scripts/probe-fundamentals.js
