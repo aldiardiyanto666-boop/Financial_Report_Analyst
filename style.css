@@ -299,6 +299,8 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 .guide .fine { color: var(--muted); font-size: 13px; text-align: center; margin: 8px 0 24px; }
 
 /* Kualitas bisnis */
+.masthead .install { margin-top: 10px; background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.55); }
+.masthead .install:hover { background: rgba(255, 255, 255, 0.24); }
 .sector-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
 .sector-box h3 { margin-top: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0 18px; }

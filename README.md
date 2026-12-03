@@ -95,6 +95,16 @@ Uji neraca Graham (current ratio, modal kerja, NCAV) dirancang untuk perusahaan 
 
 Jenis usaha diambil dari `company.subsector` (pembaca Excel IDX mengisinya dari kode subsektor: 2 properti, 4 bank, 5 pembiayaan, 6 sekuritas, 8 asuransi), atau ditebak dari isi neraca. CAR dan NPL resmi memakai aset tertimbang risiko dan klasifikasi kolektibilitas yang tidak ada di laporan keuangan, jadi diisi sendiri bila ingin dinilai.
 
+## Aplikasi yang bisa di-install (PWA)
+
+Halaman web bisa dipasang sebagai aplikasi di Android, iPhone, dan komputer (tombol **Pasang aplikasi** di atas, atau menu browser). [`manifest.webmanifest`](manifest.webmanifest) memberi nama, warna, dan ikon ([`assets/icons/`](assets/icons/), dibuat dari `assets/logo.svg`). [`sw.js`](sw.js) menyimpan halaman agar tetap terbuka tanpa internet:
+
+- `index.html`: jaringan dulu, salinan terakhir bila offline. Jadi aplikasi selalu memakai versi terbaru saat online.
+- File ber-penanda versi (`?v=hash` dari `scripts/cache-bust.js`): cache dulu, karena isi untuk penanda yang sama tidak berubah. Versi lama dibuang otomatis.
+- Data harga dan fundamental: jaringan dulu, salinan terakhir bila offline.
+
+Laporan yang diunggah tetap di IndexedDB browser, tidak lewat service worker.
+
 ## Identitas tampilan
 
 Nama **Finance Advisor**, logo perisai merah bata dengan batang emas ([assets/logo.svg](assets/logo.svg)), dan palet kalem merah bata + emas lembut yang terinspirasi sampul klasik *The Intelligent Investor*. Warna diatur lewat token di awal `style.css` (`--accent`, `--gold`).
@@ -137,6 +147,7 @@ Situs (GitHub Pages) ikut berubah sekitar 10 menit setelah PR pembatalan digabun
 | `src/engine/history.js` | Ringkasan untuk riwayat analisis |
 | `src/cli.js` | Perintah terminal |
 | `index.html`, `app.js`, `style.css` | Halaman web |
+| `manifest.webmanifest`, `sw.js`, `assets/icons/` | Aplikasi yang bisa di-install dan dibuka offline |
 | `scripts/cache-bust.js` | Penanda versi (`?v=hash`) untuk app.js, style.css, dan semua modul lewat import map. Jalankan setelah mengubah file web; test gagal bila lupa |
 | `src/ui/saved-files.js` | Menyimpan angka laporan yang sudah dibaca di IndexedDB agar refresh tidak perlu unggah ulang |
 | `examples/` | Contoh: Bethlehem Steel 1928 (dari buku) dan emiten fiktif multi-periode |

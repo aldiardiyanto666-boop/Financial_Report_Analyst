@@ -901,3 +901,25 @@ function showPage() {
 }
 window.addEventListener('hashchange', showPage);
 showPage();
+
+// ---------- Aplikasi yang bisa di-install (PWA) ----------
+// sw.js menyimpan halaman untuk dipakai offline; tombol "Pasang aplikasi" muncul bila browser mendukung.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  $('installApp').hidden = false;
+});
+$('installApp').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice.catch(() => null);
+  installPrompt = null;
+  $('installApp').hidden = true;
+});
+window.addEventListener('appinstalled', () => {
+  $('installApp').hidden = true;
+});
