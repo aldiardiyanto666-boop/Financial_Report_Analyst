@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dividendStreak, dividendsByYear, marketHistoryRows, supplementWithMarketData } from '../src/engine/market-data.js';
-import { parseSpark, parseFundamentals, parseWikiTickers, parseFredCsv, parseChart } from '../scripts/update-prices.js';
+import { parseSpark, parseWikiTickers, parseChart } from '../scripts/update-prices.js';
 import { runAnalysis } from '../src/engine/index.js';
 import { readFileSync } from 'node:fs';
 
@@ -47,18 +47,15 @@ test('data pasar melengkapi, laporan tetap menang', () => {
   assert.equal(supplementWithMarketData(manual, market, { today }).files[0].data.company.consecutiveDividendYears, 3);
 });
 
-test('parser respons Yahoo, Wikipedia, FRED', () => {
+test('parser respons Yahoo dan Wikipedia', () => {
   const v8 = { 'BBCA.JK': { symbol: 'BBCA.JK', timestamp: [1764720000, 1764806400], close: [9000, 9100], chartPreviousClose: 8900 } };
   assert.deepEqual(parseSpark(v8).BBCA.price, 9100);
   const v7 = { spark: { result: [{ symbol: 'TLKM.JK', response: [{ meta: { regularMarketPrice: 3000, chartPreviousClose: 2950, regularMarketTime: 1764806400 }, timestamp: [1], indicators: { quote: [{ close: [2990] }] } }] }] } };
   assert.deepEqual([parseSpark(v7).TLKM.price, parseSpark(v7).TLKM.previousClose], [3000, 2950]);
-  const f = parseFundamentals({ timeseries: { result: [{ meta: { type: ['annualDilutedEPS'] }, annualDilutedEPS: [{ asOfDate: '2024-12-31', currencyCode: 'IDR', reportedValue: { raw: 400.123 } }, null] }] } });
-  assert.deepEqual(f, { currency: 'IDR', annual: [{ year: 2024, eps: 400.12 }] });
   const wiki = `{| class="wikitable"\n! No !! Kode !! Nama\n|-\n| 1 || [[AALI]] || [[Astra Agro Lestari]]\n|-\n| 2 || '''BBCA''' || Bank Central Asia\n|-\n| 3 || PT || bukan\n|}\nLihat {{IDX|TLKM}}`;
   const m = parseWikiTickers(wiki);
   assert.deepEqual([...m.keys()].sort(), ['AALI', 'BBCA', 'TLKM']);
   assert.equal(m.get('AALI'), 'Astra Agro Lestari');
-  assert.deepEqual(parseFredCsv('DATE,VALUE\n2026-09-01,6.4\n2026-10-01,.\n'), { date: '2026-09-01', value: 6.4 });
   const ch = parseChart({ chart: { result: [{ meta: { regularMarketPrice: 10, currency: 'IDR', gmtoffset: 25200 }, timestamp: [1717200000], indicators: { quote: [{ close: [10] }] }, events: { dividends: { 1717200000: { amount: 5, date: 1717200000 } } } }] } });
   assert.deepEqual(ch.dividends, [['2024-06-01', 5]]);
 });

@@ -4,17 +4,16 @@
 // Mode:
 //   --mode quick  (tiap 15 menit di jam bursa) harga terkini semua saham       -> prices/latest.json
 //   --mode full   (sekali sehari setelah bursa tutup) daftar saham, riwayat harga
-//                 harian 1 tahun + bulanan, dividen, EPS tahunan, yield SBN     -> prices/universe.json,
-//                 prices/history/<KODE>.json, prices/macro.json, prices/latest.json
+//                 harian 1 tahun + bulanan, dividen                            -> prices/universe.json,
+//                 prices/history/<KODE>.json, prices/latest.json
 //
 // Sumber (gratis, tanpa kunci API, TIDAK resmi; bisa berubah sewaktu-waktu):
-//   - harga, dividen, EPS : Yahoo Finance (kode IDX + ".JK")
+//   - harga, dividen      : Yahoo Finance (kode IDX + ".JK")
 //   - daftar saham        : Wikipedia (daftar emiten BEI), digabung prices/tickers.json, lalu disaring Yahoo
 //                           (kode yang tidak punya harga dibuang). Situs IDX memblokir akses otomatis.
-//   - yield obligasi      : FRED (St. Louis Fed), seri OECD imbal hasil obligasi pemerintah 10 tahun Indonesia
 //
 // Opsi: --outdir out  --tickers BBCA,TLKM (tambahan)  --limit N (uji coba)  --check (uji, tanpa menulis)
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -119,26 +118,6 @@ export function parseSpark(json) {
   return out;
 }
 
-/** Respons fundamentals-timeseries Yahoo -> { currency, annual: [{ year, eps }] } */
-export function parseFundamentals(json) {
-  const annual = new Map();
-  let currency = null;
-  for (const res of json?.timeseries?.result || []) {
-    const type = res.meta?.type?.[0];
-    const key = type === 'annualDilutedEPS' ? 'eps' : type === 'annualBasicEPS' ? 'basicEps' : null;
-    if (!key) continue;
-    for (const v of res[type] || []) {
-      const val = v?.reportedValue?.raw;
-      if (!v?.asOfDate || typeof val !== 'number') continue;
-      const year = Number(v.asOfDate.slice(0, 4));
-      currency = currency || v.currencyCode || null;
-      annual.set(year, { ...(annual.get(year) || { year }), [key]: r2(val) });
-    }
-  }
-  const rows = [...annual.values()].map((a) => ({ year: a.year, eps: a.eps ?? a.basicEps })).filter((a) => typeof a.eps === 'number');
-  return { currency, annual: rows.sort((a, b) => a.year - b.year) };
-}
-
 /** Wikitext daftar emiten -> Map kode -> nama (heuristik; kode tanpa harga dibuang belakangan). */
 export function parseWikiTickers(wikitext) {
   const out = new Map();
@@ -159,18 +138,6 @@ export function parseWikiTickers(wikitext) {
     }
   }
   return out;
-}
-
-/** CSV FRED (DATE,VALUE) -> { date, value } terakhir */
-export function parseFredCsv(text) {
-  const rows = String(text)
-    .trim()
-    .split(/\r?\n/)
-    .slice(1)
-    .map((l) => l.split(','))
-    .filter(([, v]) => v && v !== '.' && Number.isFinite(Number(v)));
-  const last = rows.at(-1);
-  return last ? { date: last[0], value: Number(last[1]) } : null;
 }
 
 // ---------- Pengambil ----------
@@ -200,12 +167,6 @@ async function fetchChart(t, range, interval, events = '') {
   return parseChart(await getJson(`${Y}/v8/finance/chart/${t}.JK?range=${range}&interval=${interval}&includePrePost=false${events ? `&events=${events}` : ''}`));
 }
 
-async function fetchFundamentals(t) {
-  const now = Math.floor(Date.now() / 1000);
-  const url = `${Y}/ws/fundamentals-timeseries/v1/finance/timeseries/${t}.JK?symbol=${t}.JK&type=annualDilutedEPS,annualBasicEPS&period1=946684800&period2=${now}`;
-  return parseFundamentals(await getJson(url, { tries: 2 }));
-}
-
 async function discoverUniverse() {
   const pages = [
     ['id', 'Daftar_perusahaan_yang_tercatat_di_Bursa_Efek_Indonesia'],
@@ -224,24 +185,6 @@ async function discoverUniverse() {
     }
   }
   return { found, notes };
-}
-
-// Seri FRED untuk imbal hasil obligasi pemerintah Indonesia (dicoba berurutan).
-const FRED_SERIES = [
-  ['INTGSBIDM193N', 'FRED/IMF INTGSBIDM193N: imbal hasil obligasi pemerintah Indonesia (bulanan)'],
-  ['IRLTLT01IDM156N', 'FRED/OECD IRLTLT01IDM156N: imbal hasil obligasi pemerintah 10 tahun Indonesia (bulanan)'],
-];
-
-async function fetchMacro() {
-  for (const [id, source] of FRED_SERIES) {
-    try {
-      const last = parseFredCsv(await getJson(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, { text: true, tries: 2 }));
-      if (last) return { bondYield10y: { value: last.value, date: last.date, source } };
-    } catch (e) {
-      console.error(`yield obligasi ${id} gagal: ${e.message}`);
-    }
-  }
-  return null;
 }
 
 // ---------- Utama ----------
@@ -287,23 +230,14 @@ async function main() {
 
   const universe = { updatedAt: now, sources: notes, tickers: {} };
   const history = {};
-  const macro = mode === 'full' ? await fetchMacro() : null;
 
   if (mode === 'full') {
     // Riwayat + dividen untuk kode yang punya harga (atau semua bila spark gagal total).
     const targets = Object.keys(latest.tickers).length ? Object.keys(latest.tickers) : tickers;
-    let fundOk = 0;
     await pool(targets, 6, async (t) => {
       try {
         const daily = await fetchChart(t, '1y', '1d');
         const monthly = await fetchChart(t, 'max', '1mo', 'div');
-        let fundamentals = null;
-        try {
-          fundamentals = await fetchFundamentals(t);
-          if (fundamentals.annual.length) fundOk++;
-        } catch {
-          /* fundamental opsional */
-        }
         latest.tickers[t] = { price: daily.price, previousClose: daily.previousClose, time: daily.time, currency: daily.currency };
         history[t] = {
           ticker: t,
@@ -315,25 +249,15 @@ async function main() {
           monthly: monthly.history,
           dividends: monthly.dividends,
           dividendDataFrom: monthly.history[0] ? Number(monthly.history[0][0].slice(0, 4)) : null,
-          fundamentals: fundamentals?.annual.length ? { ...fundamentals, source: 'Yahoo Finance (tidak resmi)' } : null,
         };
         names.set(t, history[t].name);
       } catch (e) {
         if (!latest.tickers[t]) latest.errors[t] = String(e.message || e);
       }
     });
-    console.log(`Riwayat: ${Object.keys(history).length}/${targets.length}; EPS tahunan: ${fundOk}; yield obligasi: ${macro ? `${macro.bondYield10y.value}% (${macro.bondYield10y.date})` : 'gagal'}`);
+    console.log(`Riwayat: ${Object.keys(history).length}/${targets.length}`);
     const sample = history.BBCA || Object.values(history)[0];
-    if (check && sample) {
-      try {
-        const now2 = Math.floor(Date.now() / 1000);
-        const res = await fetch(`${Y}/ws/fundamentals-timeseries/v1/finance/timeseries/${sample.ticker}.JK?symbol=${sample.ticker}.JK&type=annualDilutedEPS&period1=946684800&period2=${now2}`, { headers: UA });
-        console.log(`Diagnosa EPS: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
-      } catch (e) {
-        console.log(`Diagnosa EPS: ${e.message}`);
-      }
-    }
-    if (sample) console.log(`Contoh ${sample.ticker}: ${sample.daily.length} hari, ${sample.monthly.length} bulan, ${sample.dividends.length} dividen sejak ${sample.dividendDataFrom}, EPS ${JSON.stringify(sample.fundamentals?.annual?.slice(-3) || [])}`);
+    if (sample) console.log(`Contoh ${sample.ticker}: ${sample.daily.length} hari, ${sample.monthly.length} bulan, ${sample.dividends.length} dividen sejak ${sample.dividendDataFrom}`);
   }
 
   for (const t of Object.keys(latest.tickers).sort()) universe.tickers[t] = { name: names.get(t) || null };
@@ -352,8 +276,6 @@ async function main() {
     universe.count = Object.keys(universe.tickers).length;
     writeFileSync(join(dir, 'universe.json'), JSON.stringify(universe) + '\n');
     for (const [t, h] of Object.entries(history)) writeFileSync(join(dir, 'history', `${t}.json`), JSON.stringify(h) + '\n');
-    if (macro) writeFileSync(join(dir, 'macro.json'), JSON.stringify({ updatedAt: now, ...macro }) + '\n');
-    else if (!existsSync(join(dir, 'macro.json'))) writeFileSync(join(dir, 'macro.json'), JSON.stringify({ updatedAt: now }) + '\n');
   }
   console.log(`Ditulis ${dir}: ${ok} harga${mode === 'full' ? `, ${Object.keys(history).length} riwayat, ${Object.keys(universe.tickers).length} kode di daftar` : ''}.`);
 }

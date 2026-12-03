@@ -11,7 +11,6 @@ import {
   supplementWithMarketData,
   marketHistoryUrl,
   universeUrl,
-  macroUrl,
   dividendsByYear,
 } from './src/engine/index.js';
 import { idxXlsxToDocument, mergeDocuments as mergeIdxDocs } from './src/importers/idx-financial-statement.js';
@@ -53,7 +52,6 @@ const state = {
   priceError: null,
   market: new Map(), // ticker -> isi prices/history/<KODE>.json (null bila tidak ada)
   universe: null, // isi prices/universe.json
-  macro: null, // isi prices/macro.json
   marketSort: store.get('fa.marketSort', 'up'),
   marketUsed: null,
   report: null,
@@ -231,11 +229,10 @@ async function loadPrices() {
       return null;
     }
   };
-  const [{ data, error }, universe, macro] = await Promise.all([fetchAutoPrices(autoPriceUrl(REPO)), getJson(universeUrl(REPO)), getJson(macroUrl(REPO))]);
+  const [{ data, error }, universe] = await Promise.all([fetchAutoPrices(autoPriceUrl(REPO)), getJson(universeUrl(REPO))]);
   state.prices = data;
   state.priceError = error;
   state.universe = universe;
-  state.macro = macro;
   renderMarket();
   refresh();
 }
@@ -245,9 +242,7 @@ setInterval(() => document.visibilityState === 'visible' && loadPrices(), 5 * 60
 function bondYield() {
   const v = $('bond').value;
   if (v !== '') return { value: Number(v), source: 'isian Anda' };
-  const m = state.macro?.bondYield10y;
-  if (m && Number.isFinite(m.value)) return { value: m.value, source: `otomatis, ${m.date.slice(0, 7)}`, auto: m };
-  return { value: 6.5, source: 'perkiraan bawaan (data otomatis belum tersedia)' };
+  return { value: 6.5, source: 'perkiraan bawaan; ganti di pengaturan lanjutan' };
 }
 
 // ---------- Pantau pasar ----------
@@ -357,8 +352,6 @@ function renderAutoFacts() {
   } else facts.push(`Dividen berturut-turut: <span class="muted">${m === undefined || m === null ? 'data internet belum tersedia untuk kode ini' : 'tidak ada data'}</span>`);
   if (u?.years?.length) facts.push(`Data tahunan tambahan (EPS/dividen): <b>${u.years[0]}-${u.years.at(-1)}</b> <span class="muted">(hanya mengisi tahun yang tidak ada di file Anda)</span>`);
   $('autoFacts').innerHTML = facts.map((f) => `<div>${f}</div>`).join('');
-  const a = state.macro?.bondYield10y;
-  $('bondInfo').textContent = a ? `Otomatis: ${String(a.value).replace('.', ',')}% (${a.date.slice(0, 7)}, sumber FRED/OECD). Kosongkan untuk memakai angka ini.` : 'Kosongkan untuk memakai perkiraan bawaan 6,5%.';
 }
 
 let timer;

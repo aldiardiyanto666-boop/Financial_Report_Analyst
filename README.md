@@ -1,21 +1,20 @@
-# Financial Report Analyst: mesin perhitungan rumus Graham
+# Finance Advisor: analisis saham IDX dengan rumus Graham
 
 Alat pribadi untuk menganalisis laporan keuangan emiten (IDX) dengan rumus Benjamin Graham:
 
 - **The Interpretation of Financial Statements** (Graham & Meredith, 1937): modal kerja, current/quick ratio, nilai buku berwujud, NCAV, coverage beban tetap metode over-all, rasio kapitalisasi, penyusutan, metode rasio Bethlehem Steel.
 - **The Intelligent Investor** (edisi revisi ke-4): V = EPS × (8,5 + 2g), batas P/E × P/B ≤ 22,5, kriteria defensive (Bab 14) dan enterprising (Bab 15), coverage Bab 11, margin of safety Bab 20, net-net ≤ 2/3 NCAV.
 
-Setiap angka di laporan mencantumkan rumus dan halaman sumbernya. Hasilnya diringkas menjadi **kesimpulan dalam bahasa sehari-hari** (kekuatan keuangan, harga vs nilai, kelayakan untuk investor defensive/enterprising, risiko). Ditambah **skor risiko berbasis aturan** (Altman Z/Z'', tren utang, pinjaman bank vs penjualan, konsistensi laba, kualitas arus kas), **harga saham otomatis**, grafik, dan **riwayat analisis**.
+Setiap angka di laporan mencantumkan rumus dan halaman sumbernya. Hasilnya diringkas menjadi **kesimpulan dalam bahasa sehari-hari** (kekuatan keuangan, harga vs nilai, kelayakan untuk investor defensive/enterprising, risiko). Ditambah **skor risiko berbasis aturan** (Altman Z/Z'', tren utang, pinjaman bank vs penjualan, konsistensi laba, kualitas arus kas), **pemantauan harga semua saham IDX**, **riwayat dividen otomatis**, grafik, dan **riwayat analisis**.
 
 > Alat bantu hitung, bukan saran investasi.
 
 ## Cara pakai
 
-1. **Unduh file Excel laporan keuangan** emiten dari [halaman laporan keuangan IDX](https://www.idx.co.id/id/perusahaan-tercatat/laporan-keuangan-dan-tahunan) (`FinancialStatement-<tahun>-<Tahunan|I|II|III>-<KODE>.xlsx`).
-2. **Tarik semua file ke halaman web** (bisa banyak sekaligus, bisa beberapa emiten). Halaman menunjukkan tahun mana yang sudah ada dan **file mana yang sebaiknya diunduh berikutnya**:
-   - minimal laporan **Tahunan terbaru** + **kuartal terbaru** (untuk laba 12 bulan terakhir/TTM);
-   - untuk kriteria Graham yang lengkap, riwayat **10 tahun**. Satu file Tahunan memuat 2 tahun, jadi cukup 5 file berselang satu tahun (mis. 2025, 2023, 2021, 2019, 2017).
-3. **Harga** terisi otomatis (lihat [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md)); bisa diganti manual. Geser **g** (perkiraan pertumbuhan) dan isi imbal hasil obligasi; hasil langsung dihitung ulang.
+1. **Pantau pasar**: halaman menampilkan harga semua saham IDX (diperbarui tiap 15 menit di jam bursa), bisa dicari dan diurutkan.
+2. **Unggah laporan keuangan** yang Anda punya: Excel dari [IDX](https://www.idx.co.id/id/perusahaan-tercatat/laporan-keuangan-dan-tahunan) (`FinancialStatement-<tahun>-<Tahunan|I|II|III>-<KODE>.xlsx`) atau JSON hasil AI dari PDF. Satu file pun cukup; analisis langsung berjalan.
+3. **Data lain diambil otomatis**: harga dan riwayat dividen (tahun dividen berturut-turut) (lihat [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md)). Semua bisa diganti manual di "Pengaturan lanjutan". Geser **g** (perkiraan pertumbuhan); hasil langsung dihitung ulang.
+   - Ingin hasil lebih lengkap? Halaman menunjukkan file IDX tambahan yang menambah tahun data (opsional). Situs IDX memblokir unduhan otomatis, jadi file itu hanya bisa diunduh manual.
 4. Baca **kesimpulan**, lalu telusuri tab Ringkasan, Grafik, Kriteria Graham, Risiko, dan Semua angka. Simpan ke riwayat bila perlu.
 
 Tidak ada file Excel? Ubah PDF laporan ke JSON dengan AI memakai [template prompt](docs/PROMPT_PDF_KE_JSON.md), lalu unggah file JSON-nya. Terminal juga bisa: `node src/cli.js data/*.json --price 9875 --g 5 --bond 6.5`.
@@ -42,24 +41,17 @@ Catatan: file JSON yang Anda unggah di halaman web tidak ikut tersimpan di repo.
 
 Menjalankan secara lokal (tanpa internet): `npm run serve` lalu buka `http://localhost:8000`. (Membuka `index.html` langsung dengan klik dua kali tidak bisa karena browser memblokir modul JavaScript dari `file://`.)
 
-## Harga saham
+## Data pasar otomatis
 
-Diambil otomatis oleh workflow GitHub Actions terjadwal (gratis) untuk kode di `prices/tickers.json`, disimpan di branch `price-data`, dan dibaca halaman web. Sumbernya Yahoo Finance (tidak resmi); bila gagal, isi harga manual. Detail dan langkah pengaturan: [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md).
+Workflow GitHub Actions terjadwal (gratis) mengambil harga semua saham IDX tiap 15 menit di jam bursa, serta daftar saham, riwayat harga, dan dividen sekali sehari. Hasilnya disimpan di branch `price-data` dan dibaca halaman web. Harga per detik tidak tersedia gratis (Yahoo tertunda ±15 menit). Detail: [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md).
 
-## Bahan dari Anda
+### Kenapa yield obligasi pemerintah (SBN) dipakai?
 
-Tampilan sudah bisa dipakai dengan logo dan warna sementara. Untuk menyesuaikan:
+Graham selalu membandingkan saham dengan alternatif paling aman. *The Intelligent Investor* Bab 20: earnings yield saham (laba / harga) harus jauh di atas bunga obligasi berkualitas; kalau selisihnya tipis, obligasi memberi hasil serupa dengan risiko lebih kecil, jadi saham itu tidak punya margin of safety. Bab 14 memakai bunga obligasi untuk batas P/E wajar. Yield SBN tidak dipakai untuk menghitung nilai perusahaan, hanya sebagai pembanding. Pengaruhnya kecil, jadi halaman memakai bawaan 6,5% tanpa perlu diisi; bila ingin lebih tepat, isi yield SBN 10 tahun terbaru di pengaturan lanjutan. (Belum ada sumber gratis dan andal yang bisa diambil otomatis: seri FRED untuk Indonesia tidak lagi tersedia.)
 
-| Bahan | Untuk | Cara pasang |
-|---|---|---|
-| Logo (SVG, atau PNG persegi minimal 256 px) | Header dan ikon tab browser | Ganti `assets/logo.svg` |
-| Nama aplikasi | Judul halaman | `<title>` dan `<h1>` di `index.html` |
-| Warna utama (1-2 kode hex) | Tombol, tab, aksen | Token `--accent` di `style.css` |
-| Daftar kode saham yang dipantau | Harga otomatis | `prices/tickers.json` |
-| Imbal hasil SBN 10 tahun terbaru | Margin of safety Bab 20 | Isian di halaman (tersimpan di browser) |
-| Perkiraan pertumbuhan laba per emiten | Nilai V = EPS × (8,5 + 2g) | Penggeser g di halaman |
-| Jumlah tahun dividen berturut-turut | Kriteria defensive 20 tahun | Isian di halaman (dari laporan tahunan) |
-| File Excel IDX Tahunan 10 tahun terakhir + kuartal terbaru | Kriteria multi-tahun | Unggah di halaman |
+## Identitas tampilan
+
+Nama **Finance Advisor**, logo perisai merah dengan batang emas ([assets/logo.svg](assets/logo.svg)), dan warna merah tua + kuning emas yang terinspirasi sampul klasik *The Intelligent Investor*. Warna diatur lewat token di awal `style.css` (`--accent`, `--gold`).
 
 ## Struktur kode
 
@@ -72,11 +64,12 @@ Tampilan sudah bisa dipakai dengan logo dan warna sementara. Untuk menyesuaikan:
 | `src/engine/analyze.js` | Menyusun metrik, valuasi, dan kriteria |
 | `src/engine/risk.js` | Skor risiko berbasis aturan |
 | `src/engine/price.js` | Membaca data harga otomatis |
+| `src/engine/market-data.js` | Dividen berturut-turut dan data tahunan pelengkap dari data pasar |
 | `src/engine/advice.js` | Rekomendasi file yang perlu diunggah |
 | `src/engine/conclusion.js` | Kesimpulan dalam bahasa sehari-hari |
 | `src/importers/` | Pembaca file Excel IDX (tanpa dependensi) |
 | `src/ui/charts.js` | Grafik SVG |
-| `scripts/update-prices.js`, `.github/workflows/prices.yml` | Pengambil harga terjadwal |
+| `scripts/update-prices.js`, `.github/workflows/prices.yml` | Pengambil data pasar terjadwal (semua saham IDX) |
 | `src/engine/history.js` | Ringkasan untuk riwayat analisis |
 | `src/cli.js` | Perintah terminal |
 | `index.html`, `app.js`, `style.css` | Halaman web |

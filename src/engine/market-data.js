@@ -6,8 +6,6 @@
 export const marketHistoryUrl = (repo, ticker) => `https://raw.githubusercontent.com/${repo}/price-data/prices/history/${String(ticker).toUpperCase()}.json`;
 /** URL daftar semua saham yang dipantau. */
 export const universeUrl = (repo) => `https://raw.githubusercontent.com/${repo}/price-data/prices/universe.json`;
-/** URL data makro (imbal hasil obligasi pemerintah). */
-export const macroUrl = (repo) => `https://raw.githubusercontent.com/${repo}/price-data/prices/macro.json`;
 
 /** Jumlah dividen per tahun kalender. dividends: [[YYYY-MM-DD, jumlah], ...] */
 export function dividendsByYear(dividends) {
