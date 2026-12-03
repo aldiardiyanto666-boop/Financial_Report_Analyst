@@ -67,7 +67,8 @@ const state = {
 
 // ---------- Unggah ----------
 async function readFile(file) {
-  if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+  const head = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
+  if (head.startsWith('%PDF') || /\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
     $('loadMsg').textContent = `Membaca ${file.name}…`;
     const pages = await pdfToLines(await file.arrayBuffer(), {
       onProgress: (i, n) => ($('loadMsg').textContent = `Membaca ${file.name}: halaman ${i} dari ${n}…`),
@@ -81,8 +82,13 @@ async function readFile(file) {
     const { doc } = await idxXlsxToDocument(await file.arrayBuffer(), { fileName: file.name });
     return { name: file.name, kind: 'xlsx', doc };
   }
+  if (head.startsWith('PK')) throw new Error('file Excel harus berakhiran .xlsx');
   const text = (await file.text()).trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
-  return { name: file.name, kind: 'json', doc: JSON.parse(text) };
+  try {
+    return { name: file.name, kind: 'json', doc: JSON.parse(text) };
+  } catch {
+    throw new Error('jenis file tidak dikenali. Yang diterima: PDF, Excel IDX (.xlsx), atau JSON.');
+  }
 }
 
 async function addFiles(fileList) {
