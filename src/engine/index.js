@@ -1,0 +1,24 @@
+// Titik masuk mesin perhitungan. Dipakai oleh halaman web (app.js) dan CLI (src/cli.js).
+export { normalizeDocument, mergeDocuments } from './normalize.js';
+export { annualBasis, annualizeFactor } from './periods.js';
+export { analyze, annualSeries, derive } from './analyze.js';
+export { parsePriceCsv, fetchPriceFromCsvUrl, googleFinanceSymbol, priceChanges } from './price.js';
+export * as formulas from './formulas.js';
+export { riskScore, altmanZ, altmanZDoublePrime, earningsConsistency } from './risk.js';
+export { summarizeForHistory, addToHistory } from './history.js';
+
+import { mergeDocuments } from './normalize.js';
+import { analyze } from './analyze.js';
+
+/** Satu langkah: daftar { name, data } JSON -> laporan. Melempar Error bila ada kesalahan input. */
+export function runAnalysis(files, opts = {}) {
+  const { doc, errors, warnings } = mergeDocuments(files);
+  if (errors.length) {
+    const err = new Error(`Input tidak valid:\n- ${errors.join('\n- ')}`);
+    err.errors = errors;
+    throw err;
+  }
+  const report = analyze(doc, opts);
+  report.warnings = [...warnings, ...report.warnings];
+  return report;
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analis Graham</title>
+  <meta name="description" content="Mesin perhitungan rumus Benjamin Graham untuk laporan keuangan. Semua perhitungan berjalan di browser Anda; data tidak dikirim ke server.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Analis Graham</h1>
+  <p class="sub">Rumus Graham &amp; Meredith (1937) dan <i>The Intelligent Investor</i>. Data diproses di browser Anda dan tidak dikirim ke mana pun.</p>
+</header>
+
+<main>
+  <section class="card" id="step1">
+    <h2>1. Data laporan keuangan (JSON)</h2>
+    <p class="hint">Ubah PDF laporan keuangan menjadi JSON dengan AI (Claude, Gemini, ChatGPT versi gratis) memakai
+      <button type="button" class="link" id="copyPdfPrompt">template prompt ini</button>
+      (<a href="docs/PROMPT_PDF_KE_JSON.md">lihat</a>, <a href="docs/SKEMA_JSON.md">skema</a>). Satu file JSON per PDF; boleh unggah beberapa periode sekaligus.</p>
+    <div class="row">
+      <label class="file">Pilih file JSON<input type="file" id="files" accept=".json,application/json" multiple></label>
+      <button type="button" id="loadExample">Muat contoh fiktif</button>
+      <button type="button" id="loadBethlehem">Muat contoh buku (Bethlehem 1928)</button>
+      <button type="button" id="clearFiles" class="ghost">Kosongkan</button>
+    </div>
+    <details>
+      <summary>Atau tempel JSON</summary>
+      <textarea id="paste" rows="8" placeholder='{"unit": 1000000, "company": {...}, "periods": [...]}'></textarea>
+      <button type="button" id="addPaste">Tambahkan</button>
+    </details>
+    <ul id="fileList" class="files"></ul>
+  </section>
+
+  <section class="card" id="step2">
+    <h2>2. Harga saham dan asumsi</h2>
+    <div class="grid">
+      <label>Kode saham (IDX)<input id="ticker" placeholder="BBCA"></label>
+      <label>Harga per saham<input id="price" type="number" step="any" placeholder="mis. 9875"></label>
+      <label>Tanggal harga<input id="priceDate" type="date"></label>
+      <label>Pertumbuhan laba g (%/tahun, 7-10 thn)<input id="g" type="number" step="any" placeholder="mis. 5"></label>
+      <label>Imbal hasil obligasi (%; mis. SBN 10 thn)<input id="bond" type="number" step="any" placeholder="mis. 6,5"></label>
+      <label>Imbal hasil obligasi AAA (%; opsional)<input id="aaa" type="number" step="any"></label>
+      <label>Batas ukuran: pendapatan minimum (Rp; opsional)<input id="minRev" type="number" step="any" placeholder="mis. 1000000000000"></label>
+    </div>
+    <details>
+      <summary>Ambil harga otomatis dari Google Sheets (GOOGLEFINANCE)</summary>
+      <p class="hint">Buat Google Sheet berisi <code id="gfFormula">=GOOGLEFINANCE("IDX:BBCA","price")</code>, lalu File &gt; Bagikan &gt; Publikasikan ke web &gt; format CSV. Tempel link CSV di sini. Panduan: <a href="docs/HARGA_SAHAM.md">docs/HARGA_SAHAM.md</a>.</p>
+      <div class="row">
+        <input id="csvUrl" class="grow" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv">
+        <button type="button" id="fetchPrice">Ambil harga</button>
+      </div>
+      <p id="priceMsg" class="hint"></p>
+    </details>
+  </section>
+
+  <section class="card" id="step3">
+    <h2>3. Catatan berita (opsional)</h2>
+    <p class="hint">Ringkas berita penting dengan AI memakai <button type="button" class="link" id="copyNewsPrompt">prompt ringkasan berita</button>, lalu catat di sini. Catatan ikut ke laporan dan prompt analisa AI.</p>
+    <div class="grid news">
+      <label>Tanggal<input id="newsDate" type="date"></label>
+      <label>Sumber<input id="newsSource" placeholder="Kontan, Bisnis, keterbukaan IDX..."></label>
+      <label>Sentimen<select id="newsSent"><option value="netral">netral</option><option value="positif">positif</option><option value="negatif">negatif</option></select></label>
+      <label class="check"><input id="newsRisk" type="checkbox"> Tandai sebagai risiko</label>
+      <label class="wide">Ringkasan<textarea id="newsSummary" rows="2"></textarea></label>
+    </div>
+    <button type="button" id="addNews">Tambah catatan</button>
+    <ul id="newsList" class="files"></ul>
+  </section>
+
+  <div class="actions">
+    <button type="button" id="run" class="primary">Hitung analisis</button>
+  </div>
+
+  <section id="errors" class="card error" hidden></section>
+  <section id="result" hidden></section>
+
+  <section class="card" id="historyCard">
+    <h2>Riwayat analisis</h2>
+    <p class="hint">Tersimpan di browser ini. Ekspor ke file JSON untuk cadangan atau untuk disimpan di repo (folder <code>history/</code>).</p>
+    <div class="row">
+      <button type="button" id="exportHistory">Ekspor riwayat</button>
+      <label class="file ghost">Impor riwayat<input type="file" id="importHistory" accept=".json"></label>
+      <button type="button" id="clearHistory" class="ghost">Hapus riwayat</button>
+    </div>
+    <div id="history"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Alat bantu hitung, bukan saran investasi. Sumber rumus dan halaman buku dicantumkan di setiap baris. Kode: <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">GitHub</a>.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
