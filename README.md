@@ -100,6 +100,8 @@ Nama **Finance Advisor**, logo perisai merah bata dengan batang emas ([assets/lo
 | `src/engine/history.js` | Ringkasan untuk riwayat analisis |
 | `src/cli.js` | Perintah terminal |
 | `index.html`, `app.js`, `style.css` | Halaman web |
+| `scripts/cache-bust.js` | Penanda versi (`?v=hash`) untuk app.js, style.css, dan semua modul lewat import map. Jalankan setelah mengubah file web; test gagal bila lupa |
+| `src/ui/saved-files.js` | Menyimpan angka laporan yang sudah dibaca di IndexedDB agar refresh tidak perlu unggah ulang |
 | `examples/` | Contoh: Bethlehem Steel 1928 (dari buku) dan emiten fiktif multi-periode |
 | `schema/financial-report.schema.json` | JSON Schema (dibuat oleh `node scripts/build-schema.js`) |
 | `test/` | Test dengan contoh angka dari buku |

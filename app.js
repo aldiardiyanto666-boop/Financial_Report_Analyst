@@ -20,6 +20,7 @@ import { idxXlsxToDocument, mergeDocuments as mergeIdxDocs } from './src/importe
 import { pdfToLines } from './src/importers/pdf-text.js';
 import { parseStatementPages } from './src/importers/pdf-statement.js';
 import { openReview, emptyParsed } from './src/ui/review.js';
+import { saveCompanies, loadCompanies } from './src/ui/saved-files.js';
 import { fmt, VALUATION_LABELS, CHECK_GROUPS, METHOD_LABELS } from './src/format.js';
 import { renderText } from './src/render-text.js';
 import { lineChart, columnChart, valuationChart, sparkline } from './src/ui/charts.js';
@@ -107,6 +108,22 @@ async function addFiles(fileList) {
     }
   }
   $('loadMsg').textContent = msgs.join('  ·  ');
+  persist();
+  refresh();
+}
+
+// Angka laporan disimpan di browser ini supaya refresh tidak perlu unggah ulang.
+function persist() {
+  saveCompanies(state.companies, state.active);
+}
+async function restoreSaved() {
+  const saved = await loadCompanies();
+  if (!saved || state.companies.size) return;
+  state.companies = saved.companies;
+  state.active = saved.active;
+  const n = [...saved.companies.values()].reduce((s, c) => s + c.files.length, 0);
+  const when = saved.savedAt ? new Date(saved.savedAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  $('loadMsg').textContent = `↺ ${n} file dipulihkan dari kunjungan sebelumnya${when ? ` (${when})` : ''}. Klik "Kosongkan" untuk menghapusnya dari browser ini.`;
   refresh();
 }
 
@@ -147,12 +164,14 @@ $('manualEntry').addEventListener('click', async () => {
   c.files = c.files.filter((x) => x.name !== name).concat({ name, kind: 'manual', doc });
   state.active = t;
   $('loadMsg').textContent = `✓ ${name}`;
+  persist();
   refresh();
 });
 $('clearAll').addEventListener('click', () => {
   state.companies.clear();
   state.active = null;
   $('loadMsg').textContent = '';
+  persist();
   refresh();
 });
 
@@ -213,6 +232,7 @@ $('companyTabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-co]');
   if (!b) return;
   state.active = b.dataset.co;
+  persist();
   refresh();
 });
 
@@ -341,6 +361,7 @@ $('marketList').addEventListener('click', (e) => {
   const c = r.dataset.code;
   if (state.companies.has(c)) {
     state.active = c;
+    persist();
     refresh();
     $('priceCard').scrollIntoView({ behavior: 'smooth' });
   } else {
@@ -519,7 +540,7 @@ function renderReport(r) {
       ${verdictBadge('Harga vs nilai', priceV[0], priceV[1])}
       ${verdictBadge('Investor defensive', ...word(vb.defensive))}
       ${verdictBadge('Investor enterprising', ...word(vb.enterprising))}
-      ${verdictBadge('Kualitas bisnis', r.quality.piotroski.score == null ? 'data kurang' : `F-score ${r.quality.piotroski.score}/${r.quality.piotroski.available}`, pillClass(r.quality.piotroski.level))}
+      ${r.quality ? verdictBadge('Kualitas bisnis', r.quality.piotroski.score == null ? 'data kurang' : `F-score ${r.quality.piotroski.score}/${r.quality.piotroski.available}`, pillClass(r.quality.piotroski.level)) : ''}
       ${verdictBadge('Skor risiko', r.risk.score == null ? '—' : `${r.risk.score}/100 ${r.risk.level}`, riskCls)}
     </div>
     <div class="paras">
@@ -527,7 +548,7 @@ function renderReport(r) {
       <p><b>Valuasi.</b> ${esc(c.paragraphs.valuation)}</p>
       <p><b>Kriteria investor.</b> ${esc(c.paragraphs.defensive)} ${esc(c.paragraphs.enterprising)}</p>
       <p><b>Risiko.</b> ${esc(c.paragraphs.risk)}</p>
-      <p><b>Kualitas bisnis.</b> ${esc(c.paragraphs.quality)}</p>
+      ${c.paragraphs.quality ? `<p><b>Kualitas bisnis.</b> ${esc(c.paragraphs.quality)}</p>` : ''}
       ${c.missing.length ? `<p class="muted"><b>Agar kesimpulan lebih kuat, lengkapi:</b> ${esc(c.missing.join('; '))}.</p>` : ''}
     </div>
     ${r.warnings.length ? `<details class="warn"><summary>${r.warnings.length} catatan perhitungan</summary><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></details>` : ''}
@@ -545,7 +566,7 @@ function renderReport(r) {
       ${tile('Earnings yield', fmt(m.ey.value, 'pct'), v.earningsYieldSpread.bondYield != null ? `obligasi ${fmt(v.earningsYieldSpread.bondYield, 'pct')}` : '')}
       ${tile('Dividend yield', fmt(m.dy.value, 'pct'))}
       ${tile('Current ratio', fmt(m.currentRatio.value, 'x'), 'Graham: ≥ 2')}
-      ${tile('ROE', fmt(m.roe.value, 'pct'), 'baik ≥ 15%')}
+      ${m.roe ? tile('ROE', fmt(m.roe.value, 'pct'), 'baik ≥ 15%') : ''}
     </div>
     <h3>Harga dibanding patokan nilai Graham</h3>
     <p class="muted">Batang tegas: patokan di atas harga (ada ruang). Batang pucat: patokan di bawah harga. Arahkan kursor untuk selisihnya.</p>
@@ -625,6 +646,10 @@ function renderReport(r) {
 
   // Kualitas bisnis
   const q = r.quality;
+  if (!q) {
+    // Hasil dari riwayat lama, atau modul mesin lama dari cache browser.
+    panel('kualitas').innerHTML = '<p class="hint">Rasio kualitas belum ada di hasil ini. Bila ini hasil dari riwayat lama, unggah ulang laporannya. Bila baru saja dianalisis, tekan Ctrl+Shift+R (di HP: tutup tab lalu buka lagi) agar browser memakai versi terbaru.</p>';
+  } else {
   const qCard = (title, item, valueText, extra = '') => `
     <div class="q-card">
       <div class="q-top"><h3>${title}</h3><span class="pill ${pillClass(item.level)}">${esc(item.level)}</span></div>
@@ -654,6 +679,7 @@ function renderReport(r) {
     </div>
     ${f.tests.length ? `<h3>Rincian Piotroski F-score (${f.years[0]} vs ${f.years[1]})</h3>
     <div class="tablewrap"><table><thead><tr><th>Poin</th><th>Uji</th><th>Angka</th></tr></thead><tbody>${fRows}</tbody></table></div>` : ''}`;
+  }
 
   // Semua angka
   panel('metrik').innerHTML = `
@@ -799,6 +825,7 @@ $('clearHistory').addEventListener('click', () => {
 
 renderHistory();
 loadPrices();
+restoreSaved();
 
 // ---------- Halaman: Analisis / Panduan ----------
 function showPage() {
