@@ -11,7 +11,7 @@ Setiap angka di laporan mencantumkan rumus dan halaman sumbernya. Hasilnya dirin
 
 ## Cara pakai
 
-1. **Pantau pasar**: halaman menampilkan harga semua saham IDX (diperbarui tiap 15 menit di jam bursa), bisa dicari dan diurutkan.
+1. **Pantau pasar**: halaman menampilkan harga semua saham IDX (diperbarui tiap 5 menit di jam bursa), bisa dicari dan diurutkan.
 2. **Unggah laporan keuangan** yang Anda punya: Excel dari [IDX](https://www.idx.co.id/id/perusahaan-tercatat/laporan-keuangan-dan-tahunan) (`FinancialStatement-<tahun>-<Tahunan|I|II|III>-<KODE>.xlsx`) atau JSON hasil AI dari PDF. Satu file pun cukup; analisis langsung berjalan.
 3. **Data lain diambil otomatis**: harga dan riwayat dividen (tahun dividen berturut-turut) (lihat [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md)). Semua bisa diganti manual di "Pengaturan lanjutan". Geser **g** (perkiraan pertumbuhan); hasil langsung dihitung ulang.
    - Ingin hasil lebih lengkap? Halaman menunjukkan file IDX tambahan yang menambah tahun data (opsional). Situs IDX memblokir unduhan otomatis, jadi file itu hanya bisa diunduh manual.
@@ -43,11 +43,11 @@ Menjalankan secara lokal (tanpa internet): `npm run serve` lalu buka `http://loc
 
 ## Data pasar otomatis
 
-Workflow GitHub Actions terjadwal (gratis) mengambil harga semua saham IDX tiap 15 menit di jam bursa, serta daftar saham, riwayat harga, dan dividen sekali sehari. Hasilnya disimpan di branch `price-data` dan dibaca halaman web. Harga per detik tidak tersedia gratis (Yahoo tertunda ±15 menit). Detail: [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md).
+Workflow GitHub Actions terjadwal (gratis) mengambil harga semua saham IDX dan yield SBN 10 tahun tiap 5 menit di jam bursa, serta daftar saham, riwayat harga, dan dividen sekali sehari. Hasilnya disimpan di branch `price-data` dan dibaca halaman web. Halaman memuat ulang data saat dibuka dan tiap 2 menit. Harga per detik tidak tersedia gratis (Yahoo tertunda ±15 menit). Detail: [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md).
 
 ### Kenapa yield obligasi pemerintah (SBN) dipakai?
 
-Graham selalu membandingkan saham dengan alternatif paling aman. *The Intelligent Investor* Bab 20: earnings yield saham (laba / harga) harus jauh di atas bunga obligasi berkualitas; kalau selisihnya tipis, obligasi memberi hasil serupa dengan risiko lebih kecil, jadi saham itu tidak punya margin of safety. Bab 14 memakai bunga obligasi untuk batas P/E wajar. Yield SBN tidak dipakai untuk menghitung nilai perusahaan, hanya sebagai pembanding. Angkanya disimpan di [`prices/sbn10y.json`](prices/sbn10y.json) (yield SBN 10 tahun dari [Trading Economics](https://id.tradingeconomics.com/indonesia/government-bond-yield); 7,79% per 2 Desember 2026). Perbarui sesekali dengan mengedit file itu di GitHub; pengaruhnya ke hasil kecil karena yield bergerak lambat. Bisa juga diganti sementara di pengaturan lanjutan.
+Graham selalu membandingkan saham dengan alternatif paling aman. *The Intelligent Investor* Bab 20: earnings yield saham (laba / harga) harus jauh di atas bunga obligasi berkualitas; kalau selisihnya tipis, obligasi memberi hasil serupa dengan risiko lebih kecil, jadi saham itu tidak punya margin of safety. Bab 14 memakai bunga obligasi untuk batas P/E wajar. Yield SBN tidak dipakai untuk menghitung nilai perusahaan, hanya sebagai pembanding. Angkanya diambil otomatis tiap 5 menit di jam bursa (endpoint quote publik CNBC, gratis); cadangannya [`prices/sbn10y.json`](prices/sbn10y.json) (Trading Economics, 7,79% per 2 Desember 2026). Bisa diganti sementara di pengaturan lanjutan.
 
 ## Identitas tampilan
 
