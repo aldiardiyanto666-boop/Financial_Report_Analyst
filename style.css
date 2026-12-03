@@ -306,3 +306,19 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 .q-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .q-val { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
 .q-val small { font-size: 12px; font-weight: 500; color: var(--muted); }
+
+/* Screener */
+.scr-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; margin: 12px 0; align-items: end; }
+.scr-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.scr-filters label.check { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 13px; }
+.scr-filters label.check input { width: auto; margin: 0; }
+.scr-filters input[type="number"], .scr-filters select { width: 100%; }
+.scr-table td, .scr-table th { white-space: nowrap; }
+.scr-table td.nm { white-space: normal; min-width: 140px; }
+.scr-table tbody tr.scr-row { cursor: pointer; }
+.scr-table tbody tr.scr-row:hover { background: var(--gold-soft); }
+.scr-table tr.detail td { white-space: normal; background: var(--bg); }
+.scr-tests { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.scr-tests .pill { white-space: normal; }
+.scr-score { font-variant-numeric: tabular-nums; }
+.scr-table tr.detail td > * { position: sticky; left: 8px; max-width: min(100%, calc(100vw - 72px)); }

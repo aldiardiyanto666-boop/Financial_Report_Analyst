@@ -6,7 +6,7 @@
   <title>Finance Advisor</title>
   <meta name="description" content="Analisis laporan keuangan emiten IDX dengan rumus Benjamin Graham. Semua perhitungan berjalan di browser Anda.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=3e68c44c">
+  <link rel="stylesheet" href="style.css?v=3b0a1812">
 <script type="importmap">
 {
   "imports": {
@@ -24,6 +24,7 @@
     "./src/engine/price.js": "./src/engine/price.js?v=1170b651",
     "./src/engine/quality.js": "./src/engine/quality.js?v=20be9e07",
     "./src/engine/risk.js": "./src/engine/risk.js?v=14df9d7d",
+    "./src/engine/screener.js": "./src/engine/screener.js?v=1c05739d",
     "./src/format.js": "./src/format.js?v=04a6b813",
     "./src/importers/idx-financial-statement.js": "./src/importers/idx-financial-statement.js?v=4ba8e65f",
     "./src/importers/pdf-statement.js": "./src/importers/pdf-statement.js?v=71295962",
@@ -32,7 +33,8 @@
     "./src/render-text.js": "./src/render-text.js?v=170fb8bf",
     "./src/ui/charts.js": "./src/ui/charts.js?v=163a2dc1",
     "./src/ui/review.js": "./src/ui/review.js?v=06be59fa",
-    "./src/ui/saved-files.js": "./src/ui/saved-files.js?v=0bee404f"
+    "./src/ui/saved-files.js": "./src/ui/saved-files.js?v=0bee404f",
+    "./src/ui/screener.js": "./src/ui/screener.js?v=a7f11a25"
   }
 }
 </script>
@@ -48,6 +50,7 @@
   </div>
   <nav class="pagenav top" aria-label="Halaman">
     <a href="#" data-page="analisis" aria-current="page">Analisis</a>
+    <a href="#screener" data-page="screener">Screener</a>
     <a href="#panduan" data-page="panduan">Panduan</a>
   </nav>
 </header>
@@ -181,6 +184,34 @@
   </details>
 </div>
 
+<!-- Screener -->
+<div id="pageScreener" hidden>
+  <section class="card">
+    <div class="card-head">
+      <h2>Screener Graham: saring semua saham IDX</h2>
+      <span class="muted small" id="scrInfo">Memuat data…</span>
+    </div>
+    <p class="muted">Saringan awal dari data ringkas Yahoo Finance (harga terkini + laporan tahunan ±4 tahun terakhir). Saham yang lolos belum tentu layak beli: analisis lengkap tetap butuh laporan keuangannya di tab Analisis.</p>
+    <div class="chips" id="scrPreset" role="group" aria-label="Jenis saringan">
+      <button type="button" class="chip" data-preset="defensive" aria-pressed="true">Investor defensive</button>
+      <button type="button" class="chip" data-preset="enterprising" aria-pressed="false">Investor enterprising</button>
+      <button type="button" class="chip" data-preset="netnet" aria-pressed="false">Net-net</button>
+      <button type="button" class="chip" data-preset="grahamNumber" aria-pressed="false">Di bawah Graham Number</button>
+    </div>
+    <p class="muted small" id="scrPresetNote"></p>
+    <div class="scr-filters">
+      <label>Sektor<select id="scrSector"><option value="">Semua sektor</option></select></label>
+      <label>P/E maks.<input id="scrMaxPe" type="number" min="0" step="0.5" inputmode="decimal" placeholder="bebas"></label>
+      <label>P/B maks.<input id="scrMaxPb" type="number" min="0" step="0.1" inputmode="decimal" placeholder="bebas"></label>
+      <label>Dividend yield min. (%)<input id="scrMinDy" type="number" min="0" step="0.5" inputmode="decimal" placeholder="bebas"></label>
+      <label>ROE min. (%)<input id="scrMinRoe" type="number" step="1" inputmode="decimal" placeholder="bebas"></label>
+      <label class="check"><input id="scrOnlyPass" type="checkbox" checked> Hanya yang tidak gagal satu uji pun</label>
+      <label class="check"><input id="scrNoFin" type="checkbox"> Tanpa sektor keuangan</label>
+    </div>
+    <div id="scrResult"></div>
+  </section>
+</div>
+
 <!-- Panduan -->
 <article id="pagePanduan" class="guide" hidden>
   <section class="card">
@@ -242,6 +273,7 @@
           <li><b>Piotroski F-score</b> 0-9: sembilan uji sederhana yang membandingkan tahun buku terakhir dengan tahun sebelumnya (laba, arus kas, utang, likuiditas, saham baru, margin, perputaran aset). 7-9 fundamental membaik, 0-3 memburuk. Butuh 2 laporan tahunan berurutan.</li>
         </ul>
       </li>
+      <li><b>Screener</b> (menu atas): menyaring semua saham IDX dengan kriteria Graham memakai data ringkas Yahoo Finance yang diperbarui setiap hari bursa. Pilih jenis saringan (defensive, enterprising, net-net, Graham Number), lalu persempit dengan sektor, P/E, P/B, dividend yield, atau ROE. Klik baris untuk melihat uji yang lulus dan gagal. Data hanya ±4 tahun, jadi pakai sebagai daftar calon, lalu analisis lengkap dengan laporan keuangannya.</li>
       <li>Setiap angka di tab <b>Semua angka</b> mencantumkan rumus dan halaman sumbernya di buku Graham.</li>
     </ul>
   </section>
@@ -272,6 +304,6 @@
   <p>Alat bantu hitung, bukan saran investasi. Rumus dan halaman sumber dicantumkan di setiap angka. Data pasar dari Yahoo Finance dan Wikipedia (tidak resmi, tertunda ±15 menit). <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">Kode di GitHub</a>.</p>
 </footer>
 
-<script type="module" src="app.js?v=93242e88"></script>
+<script type="module" src="app.js?v=0e01b817"></script>
 </body>
 </html>
