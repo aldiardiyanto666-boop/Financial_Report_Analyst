@@ -764,3 +764,17 @@ $('clearHistory').addEventListener('click', () => {
 
 renderHistory();
 loadPrices();
+
+// ---------- Halaman: Analisis / Panduan ----------
+function showPage() {
+  const page = location.hash === '#panduan' ? 'panduan' : 'analisis';
+  $('pageAnalisis').hidden = page !== 'analisis';
+  $('pagePanduan').hidden = page !== 'panduan';
+  for (const a of document.querySelectorAll('.pagenav [data-page]')) {
+    if (a.dataset.page === page) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  if (page === 'panduan') window.scrollTo({ top: 0 });
+}
+window.addEventListener('hashchange', showPage);
+showPage();

@@ -6,7 +6,7 @@
   <title>Finance Advisor</title>
   <meta name="description" content="Analisis laporan keuangan emiten IDX dengan rumus Benjamin Graham. Semua perhitungan berjalan di browser Anda.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261203c">
+  <link rel="stylesheet" href="style.css?v=20261203d">
 </head>
 <body>
 <header class="masthead">
@@ -17,9 +17,14 @@
       <p class="sub">Analisis saham IDX dengan rumus Benjamin Graham. Laporan yang Anda unggah diproses di browser dan tidak dikirim ke mana pun.</p>
     </div>
   </div>
+  <nav class="pagenav top" aria-label="Halaman">
+    <a href="#" data-page="analisis" aria-current="page">Analisis</a>
+    <a href="#panduan" data-page="panduan">Panduan</a>
+  </nav>
 </header>
 
 <main>
+<div id="pageAnalisis">
   <!-- Pantau pasar -->
   <section class="card" id="marketCard">
     <div class="card-head">
@@ -143,12 +148,87 @@
     </ol>
     <p class="muted">Tips: satu laporan tahunan memuat 2 tahun (tahun itu dan pembanding), jadi untuk 10 tahun cukup 5 PDF berselang satu tahun.</p>
   </details>
+</div>
+
+<!-- Panduan -->
+<article id="pagePanduan" class="guide" hidden>
+  <section class="card">
+    <h2>Mulai dalam 3 langkah</h2>
+    <ol class="steps">
+      <li><b>Unggah laporan keuangan</b> emiten di tab Analisis, langkah 1. Tarik file ke kotak unggah, bisa banyak sekaligus.</li>
+      <li><b>Periksa harga dan asumsi</b> di langkah 2. Harga, yield SBN, tahun dividen, dan g sudah terisi otomatis; ganti hanya bila perlu.</li>
+      <li><b>Baca kesimpulan</b>, lalu telusuri tab Ringkasan, Grafik, Kriteria Graham, Risiko, dan Semua angka. Klik "Simpan ke riwayat" untuk membandingkan nanti.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>File apa yang sebaiknya diunggah</h2>
+    <table class="guide-table">
+      <thead><tr><th>Tujuan</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td>Analisis dasar (cukup untuk mulai)</td><td>Laporan tahunan terbaru</td></tr>
+        <tr><td>Laba 12 bulan terakhir yang paling baru (TTM)</td><td>Tambah laporan kuartal terbaru (Q1, semester, atau 9 bulan)</td></tr>
+        <tr><td>Semua kriteria Graham (laba 10 tahun, pertumbuhan EPS, g yang andal)</td><td>Laporan tahunan 10 tahun terakhir. Satu laporan memuat 2 tahun, jadi cukup 5 file berselang satu tahun, mis. 2025, 2023, 2021, 2019, 2017</td></tr>
+      </tbody>
+    </table>
+    <h3>Format yang diterima</h3>
+    <ul>
+      <li><b>Excel IDX</b> (<code>FinancialStatement-…xlsx</code>): paling akurat, tersedia sejak 2022 di <a href="https://www.idx.co.id/id/perusahaan-tercatat/laporan-keuangan-dan-tahunan" target="_blank" rel="noopener">situs IDX</a>. Pakai ini bila ada.</li>
+      <li><b>PDF</b> laporan keuangan atau laporan tahunan (tahun berapa pun). Angka dibaca otomatis lalu ditampilkan untuk diperiksa.</li>
+      <li><b>JSON</b> hasil AI, untuk PDF hasil scan (lihat bagian "Bila ada masalah").</li>
+      <li><b>Isi angka manual</b>: tombol di langkah 1, untuk data yang hanya ada di kertas atau ringkasan.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Saran agar hasilnya paling baik</h2>
+    <ol class="tips">
+      <li><b>Kumpulkan 10 tahun data.</b> Kriteria investor defensive Graham menilai laba 10 tahun dan pertumbuhan EPS 10 tahun. Dengan data 2-3 tahun, banyak kriteria tertulis "data kurang".</li>
+      <li><b>Selalu periksa tabel PDF.</b> Cocokkan minimal jumlah aset, aset lancar, liabilitas jangka pendek, penjualan, laba induk, dan EPS dengan laporan aslinya. Arahkan kursor ke angka untuk melihat baris asalnya. Pastikan <b>satuan</b> (jutaan/miliaran) dan <b>kode saham</b> benar.</li>
+      <li><b>Utamakan Excel IDX untuk tahun 2022 ke atas</b>, PDF untuk tahun sebelumnya. Bila tahun yang sama ada di keduanya, angka Excel yang dipakai.</li>
+      <li><b>Biarkan g otomatis</b> kecuali Anda punya alasan kuat. g otomatis sudah konservatif (75% dari pertumbuhan masa lalu, maksimal 7%). Bila penggeser tergeser tanpa sengaja, klik "Kembali ke g otomatis".</li>
+      <li><b>Pakai laporan konsolidasian</b>, bukan laporan entitas induk saja.</li>
+      <li><b>Bandingkan beberapa emiten.</b> Unggah file emiten lain; masing-masing muncul sebagai tombol di atas langkah 1.</li>
+      <li><b>Sektor keuangan</b> (bank, asuransi): rasio lancar, NCAV, dan Altman tidak berlaku. Fokus pada laba, P/E, P/B, dan dividen.</li>
+      <li><b>Simpan ke riwayat</b> setiap kali ada laporan baru, supaya terlihat perubahan dari kuartal ke kuartal.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Cara membaca hasil</h2>
+    <ul>
+      <li><b>Kesimpulan</b>: ringkasan dalam bahasa sehari-hari: kekuatan keuangan, harga dibanding patokan nilai Graham, kelayakan untuk investor defensive dan enterprising, dan skor risiko.</li>
+      <li><span class="pill lulus">lulus</span> memenuhi kriteria, <span class="pill gagal">gagal</span> tidak memenuhi, <span class="pill na">data kurang</span> datanya belum cukup untuk menilai (bukan berarti buruk).</li>
+      <li><b>Harga vs nilai</b>: patokan Graham meliputi V = EPS × (8,5 + 2g), batas P/E × P/B ≤ 22,5, dan 2/3 NCAV. Harga di bawah patokan berarti ada margin of safety.</li>
+      <li><b>Skor risiko</b> 0-100 (makin rendah makin aman): Altman Z, tren utang, pinjaman bank vs penjualan, konsistensi laba, dan kualitas arus kas.</li>
+      <li>Setiap angka di tab <b>Semua angka</b> mencantumkan rumus dan halaman sumbernya di buku Graham.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Bila ada masalah</h2>
+    <dl class="faq">
+      <dt>Muncul error setelah situs diperbarui</dt>
+      <dd>Browser masih memakai versi lama. Tekan Ctrl+Shift+R (di HP: tutup tab lalu buka lagi).</dd>
+      <dt>"PDF ini tidak berisi teks"</dt>
+      <dd>PDF hasil scan (gambar). Lampirkan ke AI (Claude, Gemini, ChatGPT) dengan template prompt di bagian bawah tab Analisis, simpan jawabannya sebagai .json, lalu unggah. Atau isi angka manual.</dd>
+      <dt>Banyak pos kosong di tabel PDF</dt>
+      <dd>Tata letak PDF emiten itu tidak biasa. Isi pos utama secara manual di tabel yang sama, atau pakai opsi AI.</dd>
+      <dt>Harga tidak muncul</dt>
+      <dd>Harga diperbarui tiap 5 menit di jam bursa dan tertunda ±15 menit dari bursa. Untuk saham baru atau bila sumber gagal, isi harga manual dari aplikasi broker.</dd>
+      <dt>Data saya hilang setelah halaman ditutup</dt>
+      <dd>File yang diunggah tidak disimpan di mana pun demi privasi. Yang tersimpan di browser hanya riwayat analisis dan pengaturan; pakai tombol Ekspor riwayat untuk cadangan.</dd>
+    </dl>
+  </section>
+
+  <p class="fine">Finance Advisor adalah alat bantu hitung berdasarkan rumus Benjamin Graham, bukan saran investasi. Keputusan membeli atau menjual tetap di tangan Anda.</p>
+</article>
 </main>
 
 <footer>
   <p>Alat bantu hitung, bukan saran investasi. Rumus dan halaman sumber dicantumkan di setiap angka. Data pasar dari Yahoo Finance dan Wikipedia (tidak resmi, tertunda ±15 menit). <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">Kode di GitHub</a>.</p>
 </footer>
 
-<script type="module" src="app.js?v=20261203c"></script>
+<script type="module" src="app.js?v=20261203d"></script>
 </body>
 </html>
