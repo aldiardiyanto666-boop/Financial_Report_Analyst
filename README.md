@@ -76,6 +76,17 @@ Ringkasannya masuk ke kesimpulan (paragraf "Kualitas bisnis") dan tab Semua angk
 
 Nama **Finance Advisor**, logo perisai merah bata dengan batang emas ([assets/logo.svg](assets/logo.svg)), dan palet kalem merah bata + emas lembut yang terinspirasi sampul klasik *The Intelligent Investor*. Warna diatur lewat token di awal `style.css` (`--accent`, `--gold`).
 
+## Checkpoint dan membatalkan perubahan
+
+Setiap kali PR digabung ke `main`, workflow [`checkpoint`](.github/workflows/checkpoint.yml) membuat titik kembali bernomor (**v1.0, v1.1, v1.2, …**) di halaman [Releases](../../releases), lengkap dengan PR asalnya. Branch PR yang sudah digabung lalu dihapus otomatis supaya repository tetap rapi. Branch yang masih punya commit di luar `main` atau PR terbuka tidak disentuh.
+
+Cara membatalkan:
+
+1. **Satu PR saja** (paling mudah): buka PR yang sudah digabung di GitHub, klik **Revert**, lalu gabungkan PR pembalik yang dibuat GitHub. Perubahan PR lain tetap ada.
+2. **Kembali ke checkpoint tertentu**: minta Claude, misalnya *"kembalikan situs ke v1.3"*. Claude membuat PR yang mengembalikan semua file ke keadaan v1.3. Riwayat tidak dihapus, jadi pembatalan ini juga bisa dibatalkan lagi.
+
+Situs (GitHub Pages) ikut berubah sekitar 10 menit setelah PR pembatalan digabung.
+
 ## Struktur kode
 
 | Path | Isi |
@@ -100,6 +111,7 @@ Nama **Finance Advisor**, logo perisai merah bata dengan batang emas ([assets/lo
 | `src/engine/history.js` | Ringkasan untuk riwayat analisis |
 | `src/cli.js` | Perintah terminal |
 | `index.html`, `app.js`, `style.css` | Halaman web |
+| `.github/workflows/checkpoint.yml` | Tag + rilis checkpoint setelah setiap merge, hapus branch PR yang sudah digabung |
 | `scripts/cache-bust.js` | Penanda versi (`?v=hash`) untuk app.js, style.css, dan semua modul lewat import map. Jalankan setelah mengubah file web; test gagal bila lupa |
 | `src/ui/saved-files.js` | Menyimpan angka laporan yang sudah dibaca di IndexedDB agar refresh tidak perlu unggah ulang |
 | `examples/` | Contoh: Bethlehem Steel 1928 (dari buku) dan emiten fiktif multi-periode |
