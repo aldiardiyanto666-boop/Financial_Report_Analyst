@@ -1,0 +1,107 @@
+ANALISIS GRAHAM: PT Bank Central Asia Tbk. (BBCA), sektor financial
+Neraca per 2026-09-30 (9M2026). Basis laba: TTM (FY lalu + YTD sekarang - YTD tahun lalu) [FY2025 + 9M2026 - 9M2025]
+Harga: —
+
+PERINGATAN
+! Sektor keuangan (bank/asuransi/multifinance): neraca tidak dibagi lancar/tidak lancar seperti industri, jadi current ratio, quick ratio, NCAV, dan kapitalisasi utang Graham tidak bermakna. Fokus pada P/E, P/B, dan dividen.
+! Harga saham belum diisi: P/E, P/B, earnings yield, dan kriteria harga ditandai "data kurang".
+
+METRIK
+- Modal kerja (aset lancar - liabilitas lancar): — [Graham & Meredith 1937, hlm. 31-32]
+- Current ratio: — (Industri minimal 2) [Graham & Meredith 1937, hlm. 34]
+- Quick ratio: — (Sekitar 1 wajar) [Graham & Meredith 1937, hlm. 87]
+- Total utang berbunga (termasuk pinjaman bank & sewa): — [The Intelligent Investor Bab 5, hlm. PDF 123]
+- Porsi utang dalam kapitalisasi: — (Industri <= 25-30%) [Graham & Meredith 1937, hlm. 86-87]
+- Porsi ekuitas biasa dalam kapitalisasi: — (Sekitar 50% atau lebih) [Graham & Meredith 1937, hlm. 86-87]
+- Nilai buku per saham: Rp 2.306,68 [Graham & Meredith 1937, hlm. 48-51]
+- Nilai buku berwujud per saham: Rp 2.292,73 (Tanpa goodwill, takberwujud, biaya ditangguhkan, klaim preferen) [Graham & Meredith 1937, hlm. 50-54]
+- Net current asset value (NCAV): — [Graham & Meredith 1937, hlm. 55-56]
+- NCAV per saham: — [Graham & Meredith 1937, hlm. 55-56]
+- Pendapatan (TTM): Rp 128,81 T
+- Laba diatribusikan ke induk (TTM): Rp 59,36 T
+- EPS (TTM, setelah koreksi pos tidak berulang & dividen preferen): Rp 483,08 [Graham & Meredith 1937, hlm. 84]
+- Dividen per saham (TTM): Rp 381,16
+- Margin laba usaha: 56,88% [Graham & Meredith 1937, hlm. 83]
+- Laba sebelum bunga / modal yang ditanam: — [Graham & Meredith 1937, hlm. 83]
+- Times fixed charges earned (setelah pajak, over-all): 5,13x [Graham & Meredith 1937, hlm. 64-66]
+- Times fixed charges earned (sebelum pajak): 6,09x [The Intelligent Investor Bab 11, hlm. PDF 253]
+- Coverage beban tetap + dividen preferen (over-all): — [Graham & Meredith 1937, hlm. 65-66]
+- Margin of safety bunga (arti 1937) = (coverage-1)/coverage: 80,49% [Graham & Meredith 1937, hlm. 110]
+- Laba ditahan / laba bersih: 21,10% (Industri lazim 30-40%) [Graham & Meredith 1937, hlm. 85]
+- Perputaran persediaan (penjualan / persediaan): — [Graham & Meredith 1937, hlm. 85]
+- Perputaran persediaan fisik (beban pokok / persediaan): — [Graham & Meredith 1937, hlm. 85]
+- Umur piutang (hari): — [Graham & Meredith 1937, hlm. 85-86]
+- Penyusutan / aset tetap bruto: — [Graham & Meredith 1937, hlm. 84]
+- Penyusutan / aset tetap neto: — (Patokan non-ekstraktif sekitar 5%) [Graham & Meredith 1937, hlm. 69]
+- Penyusutan / penjualan: — [Graham & Meredith 1937, hlm. 84]
+- Harga saham: — [input manual]
+- P/E (harga / EPS): — [Graham & Meredith 1937, hlm. 103]
+- P/B (harga / nilai buku): —
+- Harga / nilai buku berwujud: — (Konservatif <= 1,33) [The Intelligent Investor Bab 8, hlm. PDF 185]
+- P/E x P/B: — (Defensive <= 22,5) [The Intelligent Investor Bab 14, hlm. PDF 306-307]
+- Earnings yield (EPS / harga): — [Graham & Meredith 1937, hlm. 102]
+- Dividend yield: — [Graham & Meredith 1937, hlm. 102]
+- Kapitalisasi pasar: —
+
+VALUASI
+- Nilai tanpa pertumbuhan (EPS x 8,5): Rp 4.106,19 (EPS x 8,5 (perusahaan tanpa pertumbuhan)) [The Intelligent Investor Bab 11, hlm. PDF 262]
+- Nilai V = EPS x (8,5 + 2g): — (Isi perkiraan pertumbuhan g (%/tahun, 7-10 tahun ke depan).) [The Intelligent Investor Bab 11, hlm. PDF 262]
+- Nilai revisi 1974 (x 4,4 / Y): — (Isi imbal hasil obligasi AAA/korporat (Y, %) untuk menghitung.) [Graham 1974 (bukan dari buku), x 4,4 / Y]
+- Harga maksimum P/E x P/B <= 22,5: Rp 5.007,20 (Harga maksimum agar P/E x P/B <= 22,5 (EPS & nilai buku)) [The Intelligent Investor Bab 14, hlm. PDF 306-307]
+- Harga beli maksimum net-net (2/3 NCAV): — (2/3 NCAV per saham) [The Intelligent Investor Bab 15, hlm. PDF 333]
+- 120% nilai buku berwujud per saham: Rp 2.751,27 (Enterprising: harga < 120% aset bersih berwujud) [The Intelligent Investor Bab 15, hlm. PDF 336-337]
+- Earnings yield - imbal hasil obligasi: — (Isi imbal hasil obligasi (mis. SBN 10 tahun, %) untuk menghitung.) [The Intelligent Investor Bab 20, hlm. PDF 456-458]
+- P/E maksimum dari imbal hasil obligasi: — [The Intelligent Investor Bab 14, hlm. PDF 307-308]
+- Diskon harga terhadap nilai: — (Selisih nilai dan harga dibanding nilai (ringkasan, bukan rumus persis Graham))
+- Bargain (nilai >= 150% harga): — (Nilai >= 150% harga) [The Intelligent Investor Bab 7, hlm. PDF 160]
+
+STANDAR GRAHAM & MEREDITH 1937
+[DATA KURANG] Current ratio minimal 2 (industri): —; syarat >= 2; Tidak berlaku untuk sektor keuangan [Graham & Meredith 1937, hlm. 34]
+[DATA KURANG] Quick ratio sekitar 1 atau lebih: —; syarat >= 1 [Graham & Meredith 1937, hlm. 87]
+[DATA KURANG] Pinjaman bank tidak melebihi kas + piutang: —; syarat pinjaman bank <= kas + piutang [Graham & Meredith 1937, hlm. 43-44]
+[DATA KURANG] Utang jangka panjang tertutup penuh oleh modal kerja: —; syarat modal kerja >= utang jangka panjang; Nilai = modal kerja / utang jangka panjang [Graham & Meredith 1937, hlm. 32]
+[DATA KURANG] Coverage bunga rata-rata minimal 3x (financial): 5,34x; syarat >= 3x (rata-rata 10 tahun); Hanya 2 tahun data; Graham meminta rata-rata 10 tahun [Graham & Meredith 1937, hlm. 70]
+[DATA KURANG] Porsi utang dalam kapitalisasi tidak lebih dari 30%: —; syarat <= 25-30% [Graham & Meredith 1937, hlm. 86-87]
+[DATA KURANG] Ekuitas biasa sekitar separuh kapitalisasi atau lebih: —; syarat >= ~50% [Graham & Meredith 1937, hlm. 86-87]
+[DATA KURANG] Penyusutan wajar (sekitar 5% aset tetap neto): —; syarat 2,5%-10% (patokan ~5%); Jauh di luar kisaran berarti laba mungkin perlu dikoreksi; industri ekstraktif lebih tinggi (~7%) [Graham & Meredith 1937, hlm. 67-69]
+[DATA KURANG] Harga di bawah NCAV per saham: —; syarat harga < NCAV/saham (menarik untuk diteliti); Nilai = harga / NCAV per saham [Graham & Meredith 1937, hlm. 55-56]
+
+KRITERIA DEFENSIVE INVESTOR (II BAB 14)
+[DATA KURANG] Ukuran memadai: Rp 128,81 T; syarat isi minRevenueForSize (1972: penjualan >= $100 juta) [The Intelligent Investor Bab 14, hlm. PDF 306]
+[DATA KURANG] Current ratio minimal 2: —; syarat >= 2 [The Intelligent Investor Bab 14, hlm. PDF 306]
+[DATA KURANG] Utang jangka panjang <= modal kerja bersih: —; syarat <= modal kerja (?) [The Intelligent Investor Bab 14, hlm. PDF 306]
+[DATA KURANG] Laba positif setiap tahun, 10 tahun terakhir: 2 tahun data; syarat 10 tahun EPS > 0 [The Intelligent Investor Bab 14, hlm. PDF 306]
+[DATA KURANG] Dividen tanpa putus minimal 20 tahun: 2 tahun; syarat >= 20 tahun; Dihitung dari data dividen per saham yang tersedia [The Intelligent Investor Bab 14, hlm. PDF 306]
+[DATA KURANG] EPS naik minimal 1/3 dalam 10 tahun (rata-rata 3 tahun awal vs akhir): —; syarat >= +33,3% [The Intelligent Investor Bab 14, hlm. PDF 306]
+[DATA KURANG] P/E <= 15 terhadap rata-rata laba 3 tahun: —; syarat <= 15; Memakai EPS TTM karena data tahunan < 3 tahun [The Intelligent Investor Bab 14, hlm. PDF 307]
+[DATA KURANG] P/B <= 1,5, atau P/E x P/B <= 22,5: —; syarat P/B <= 1,5 atau P/E x P/B <= 22,5; Nilai = P/E (3 tahun) x P/B [The Intelligent Investor Bab 14, hlm. PDF 307]
+
+KRITERIA ENTERPRISING INVESTOR (II BAB 15)
+[DATA KURANG] Current ratio minimal 1,5: —; syarat >= 1,5 [The Intelligent Investor Bab 15, hlm. PDF 336]
+[DATA KURANG] Utang <= 110% modal kerja bersih: —; syarat <= 110% [The Intelligent Investor Bab 15, hlm. PDF 336]
+[DATA KURANG] Tidak ada rugi dalam 5 tahun terakhir: 2 tahun data; syarat 5 tahun EPS > 0 [The Intelligent Investor Bab 15, hlm. PDF 336]
+[LULUS] Ada dividen saat ini: Rp 381,16; syarat > 0 [The Intelligent Investor Bab 15, hlm. PDF 336]
+[DATA KURANG] Laba tahun terakhir lebih tinggi dari 4 tahun sebelumnya: —; syarat EPS(t) > EPS(t-4) [The Intelligent Investor Bab 15, hlm. PDF 337]
+[DATA KURANG] Harga < 120% aset bersih berwujud: —; syarat < 1,2x [The Intelligent Investor Bab 15, hlm. PDF 336-337]
+[DATA KURANG] Saringan awal P/E <= 9: —; syarat <= 9 [The Intelligent Investor Bab 15, hlm. PDF 336]
+
+KEAMANAN UTANG (II BAB 11)
+[DATA KURANG] Coverage sebelum pajak rata-rata 7 tahun >= 7x: 6,39x; syarat >= 7x; 2 tahun data [The Intelligent Investor Bab 11, hlm. PDF 253]
+[DATA KURANG] Coverage sebelum pajak tahun terburuk >= 5x: 6,33x; syarat >= 5x [The Intelligent Investor Bab 11, hlm. PDF 253]
+
+SKOR RISIKO (aturan, bukan prediksi): 0 / 100, rendah (1 dari 5 komponen terhitung)
+- Altman Z-score: data kurang; Tidak berlaku untuk sektor keuangan [Altman 1968 / 1995]
+- Tren utang berbunga / ekuitas: data kurang; Tidak berlaku untuk sektor keuangan (simpanan nasabah bukan utang berbunga biasa) [Graham & Meredith 1937, hlm. 86-87]
+- Pinjaman bank tumbuh lebih cepat dari penjualan: data kurang; Butuh minimal 2 laporan tahunan [Graham & Meredith 1937, hlm. 43-44]
+- Konsistensi laba (EPS tahunan): data kurang; Butuh minimal 3 tahun EPS [The Intelligent Investor Bab 14-15]
+- Arus kas operasi dibanding laba bersih: 0/10 poin; CFO / laba = 0.88 [Kualitas laba (pelengkap)]
+
+PER PERIODE
+- FY2024 (12 bln, basis FY): pendapatan Rp 119,82 T, laba induk Rp 54,84 T, EPS Rp 445,00, CR —, QR —, BVPS Rp 2.131,34, utang/ekuitas —
+- 9M2025 (9 bln, basis ANNUALIZED): pendapatan Rp 125,63 T, laba induk Rp 57,86 T, EPS Rp 469,33, CR —, QR —, BVPS —, utang/ekuitas —
+- FY2025 (12 bln, basis FY): pendapatan Rp 125,99 T, laba induk Rp 57,54 T, EPS Rp 467,00, CR —, QR —, BVPS Rp 2.284,52, utang/ekuitas —
+- 9M2026 (9 bln, basis TTM): pendapatan Rp 128,81 T, laba induk Rp 59,36 T, EPS Rp 483,08, CR —, QR —, BVPS Rp 2.306,68, utang/ekuitas —
+
+DERET TAHUNAN (EPS / DPS)
+- 2024: EPS 445,00, DPS 277,61 (laporan)
+- 2025: EPS 467,00, DPS 305,14 (laporan)

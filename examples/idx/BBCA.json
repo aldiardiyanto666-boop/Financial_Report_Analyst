@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "1.0",
+  "unit": 1000000,
+  "company": {
+    "name": "PT Bank Central Asia Tbk.",
+    "ticker": "BBCA",
+    "exchange": "IDX",
+    "sector": "financial",
+    "currency": "IDR",
+    "fiscalYearEndMonth": 12
+  },
+  "periods": [
+    {
+      "label": "FY2024",
+      "type": "FY",
+      "months": 12,
+      "endDate": "2024-12-31",
+      "audited": true,
+      "source": "BBCA-2025-FY.xlsx (kolom pembanding)",
+      "incomeStatement": {
+        "revenue": 119821625,
+        "interestExpense": 12532290,
+        "operatingIncome": 68217850,
+        "pretaxIncome": 68217850,
+        "incomeTax": 13366576,
+        "netIncome": 54851274,
+        "netIncomeParent": 54836305,
+        "eps": 445
+      },
+      "cashFlow": {
+        "operatingCashFlow": 53820229,
+        "capitalExpenditure": 4166801,
+        "dividendsPaid": 34208826
+      },
+      "balanceSheet": {
+        "cash": 29315878,
+        "netFixedAssets": 28250624,
+        "intangibleAssets": 1805639,
+        "totalAssets": 1449301328,
+        "totalLiabilities": 1176979424,
+        "minorityInterest": 194466,
+        "retainedEarnings": 239958882,
+        "equityParent": 262640621,
+        "totalEquity": 262835087
+      },
+      "sharesOutstanding": 123228000000
+    },
+    {
+      "label": "9M2025",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2025-09-30",
+      "audited": false,
+      "source": "BBCA-2026-III.xlsx (kolom pembanding)",
+      "incomeStatement": {
+        "revenue": 94222314,
+        "interestExpense": 10039071,
+        "operatingIncome": 53766944,
+        "pretaxIncome": 53766944,
+        "incomeTax": 10353481,
+        "netIncome": 43413463,
+        "netIncomeParent": 43397415,
+        "eps": 352
+      },
+      "cashFlow": {
+        "operatingCashFlow": 65931980,
+        "capitalExpenditure": 1098744,
+        "dividendsPaid": 30818763
+      },
+      "sharesOutstanding": 123288000000
+    },
+    {
+      "label": "FY2025",
+      "type": "FY",
+      "months": 12,
+      "endDate": "2025-12-31",
+      "audited": true,
+      "source": "BBCA-2025-FY.xlsx",
+      "incomeStatement": {
+        "revenue": 125991412,
+        "interestExpense": 13364495,
+        "operatingIncome": 71260876,
+        "pretaxIncome": 71260876,
+        "incomeTax": 13697783,
+        "netIncome": 57563093,
+        "netIncomeParent": 57537287,
+        "eps": 467
+      },
+      "cashFlow": {
+        "operatingCashFlow": 77508785,
+        "capitalExpenditure": 2445295,
+        "dividendsPaid": 37595047
+      },
+      "balanceSheet": {
+        "cash": 25305031,
+        "netFixedAssets": 28473684,
+        "intangibleAssets": 1778772,
+        "totalAssets": 1586828536,
+        "totalLiabilities": 1294508286,
+        "minorityInterest": 221077,
+        "retainedEarnings": 258920057,
+        "equityParent": 281466478,
+        "totalEquity": 281687555
+      },
+      "sharesOutstanding": 123206000000
+    },
+    {
+      "label": "9M2026",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2026-09-30",
+      "audited": false,
+      "source": "BBCA-2026-III.xlsx",
+      "incomeStatement": {
+        "revenue": 97038102,
+        "interestExpense": 11063388,
+        "operatingIncome": 55777065,
+        "pretaxIncome": 55777065,
+        "incomeTax": 10538353,
+        "netIncome": 45238712,
+        "netIncomeParent": 45215827,
+        "eps": 368
+      },
+      "cashFlow": {
+        "operatingCashFlow": 40780546,
+        "capitalExpenditure": 2022657,
+        "dividendsPaid": 40056102
+      },
+      "balanceSheet": {
+        "cash": 19028152,
+        "netFixedAssets": 28490281,
+        "intangibleAssets": 1714266,
+        "totalAssets": 1641511008,
+        "totalLiabilities": 1347068280,
+        "minorityInterest": 241697,
+        "retainedEarnings": 264270923,
+        "equityParent": 283419338,
+        "totalEquity": 283661035
+      },
+      "sharesOutstanding": 122869000000
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "1.0",
+  "unit": 1000000,
+  "company": {
+    "name": "Unilever Indonesia Tbk",
+    "ticker": "UNVR",
+    "exchange": "IDX",
+    "sector": "industrial",
+    "currency": "IDR",
+    "fiscalYearEndMonth": 12
+  },
+  "periods": [
+    {
+      "label": "FY2024",
+      "type": "FY",
+      "months": 12,
+      "endDate": "2024-12-31",
+      "audited": true,
+      "source": "UNVR-2025-FY.xlsx (kolom pembanding)",
+      "incomeStatement": {
+        "revenue": 30622614,
+        "costOfRevenue": 16062942,
+        "operatingExpenses": 10734851,
+        "operatingIncome": 3824821,
+        "interestExpense": 72274,
+        "interestIncome": 16101,
+        "pretaxIncome": 3751144,
+        "incomeTax": 846496,
+        "netIncome": 3368693,
+        "netIncomeParent": 3368693,
+        "nonRecurringItems": 464045,
+        "eps": 88
+      },
+      "cashFlow": {
+        "operatingCashFlow": 3959982,
+        "capitalExpenditure": 1072728,
+        "dividendsPaid": 4501700
+      },
+      "balanceSheet": {
+        "cash": 671180,
+        "receivables": 2064960,
+        "inventory": 2505852,
+        "totalCurrentAssets": 5280548,
+        "totalCurrentLiabilities": 11830201,
+        "shortTermDebt": 1450000,
+        "leaseLiabilities": 530632,
+        "netFixedAssets": 9321605,
+        "intangibleAssets": 399273,
+        "totalAssets": 16046195,
+        "totalLiabilities": 13896928,
+        "retainedEarnings": 1976967,
+        "equityParent": 2149267,
+        "totalEquity": 2149267
+      },
+      "sharesOutstanding": 38281000000
+    },
+    {
+      "label": "9M2025",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2025-09-30",
+      "audited": false,
+      "source": "UNVR-2026-III.xlsx (kolom pembanding)",
+      "incomeStatement": {
+        "revenue": 24030435,
+        "costOfRevenue": 12288547,
+        "operatingExpenses": 7739659,
+        "operatingIncome": 4002229,
+        "interestExpense": 98678,
+        "interestIncome": 6160,
+        "pretaxIncome": 3906797,
+        "incomeTax": 910259,
+        "netIncome": 3335249,
+        "netIncomeParent": 3335249,
+        "nonRecurringItems": 338711,
+        "eps": 88
+      },
+      "cashFlow": {
+        "operatingCashFlow": 3207803,
+        "capitalExpenditure": 385608,
+        "dividendsPaid": 1793050
+      },
+      "sharesOutstanding": 37901000000
+    },
+    {
+      "label": "FY2025",
+      "type": "FY",
+      "months": 12,
+      "endDate": "2025-12-31",
+      "audited": true,
+      "source": "UNVR-2025-FY.xlsx",
+      "incomeStatement": {
+        "revenue": 31943461,
+        "costOfRevenue": 16946367,
+        "operatingExpenses": 10360390,
+        "operatingIncome": 4636704,
+        "interestExpense": 118188,
+        "interestIncome": 24447,
+        "pretaxIncome": 4498280,
+        "incomeTax": 960983,
+        "netIncome": 7641161,
+        "netIncomeParent": 7641161,
+        "nonRecurringItems": 4103864,
+        "eps": 201
+      },
+      "cashFlow": {
+        "operatingCashFlow": 5797496,
+        "capitalExpenditure": 862296,
+        "dividendsPaid": 5097417
+      },
+      "balanceSheet": {
+        "cash": 5705674,
+        "receivables": 2057405,
+        "inventory": 2453106,
+        "totalCurrentAssets": 10544623,
+        "totalCurrentLiabilities": 14222619,
+        "shortTermDebt": 0,
+        "leaseLiabilities": 644841,
+        "netFixedAssets": 7145889,
+        "intangibleAssets": 394144,
+        "totalAssets": 20017339,
+        "totalLiabilities": 15542221,
+        "retainedEarnings": 4587863,
+        "equityParent": 4475118,
+        "totalEquity": 4475118
+      },
+      "sharesOutstanding": 38016000000
+    },
+    {
+      "label": "9M2026",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2026-09-30",
+      "audited": true,
+      "source": "UNVR-2026-III.xlsx",
+      "incomeStatement": {
+        "revenue": 25751517,
+        "costOfRevenue": 14129716,
+        "operatingExpenses": 7692756,
+        "operatingIncome": 3929045,
+        "interestExpense": 23137,
+        "interestIncome": 100199,
+        "pretaxIncome": 4164640,
+        "incomeTax": 851406,
+        "netIncome": 4201089,
+        "netIncomeParent": 4201089,
+        "nonRecurringItems": 887855,
+        "eps": 110
+      },
+      "cashFlow": {
+        "operatingCashFlow": 1863112,
+        "capitalExpenditure": 895526,
+        "dividendsPaid": 4329861
+      },
+      "balanceSheet": {
+        "cash": 2025150,
+        "shortTermInvestments": 875000,
+        "receivables": 2821208,
+        "inventory": 2672446,
+        "totalCurrentAssets": 8503448,
+        "totalCurrentLiabilities": 12473864,
+        "leaseLiabilities": 561508,
+        "netFixedAssets": 7460400,
+        "intangibleAssets": 392680,
+        "totalAssets": 18207959,
+        "totalLiabilities": 14002710,
+        "retainedEarnings": 4317994,
+        "equityParent": 4205249,
+        "totalEquity": 4205249
+      },
+      "sharesOutstanding": 38192000000
+    }
+  ]
+}

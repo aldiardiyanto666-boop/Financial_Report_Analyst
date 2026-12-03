@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "1.0",
+  "unit": 1000000000,
+  "company": {
+    "name": "PT Telkom Indonesia (Persero) Tbk",
+    "ticker": "TLKM",
+    "exchange": "IDX",
+    "sector": "utility",
+    "currency": "IDR",
+    "fiscalYearEndMonth": 12
+  },
+  "periods": [
+    {
+      "label": "FY2024",
+      "type": "FY",
+      "months": 12,
+      "endDate": "2024-12-31",
+      "audited": true,
+      "source": "TLKM-2025-FY.xlsx (kolom pembanding)",
+      "incomeStatement": {
+        "revenue": 149967,
+        "operatingExpenses": 108931,
+        "operatingIncome": 41036,
+        "interestExpense": 5208,
+        "interestIncome": 1367,
+        "depreciationAmortization": 34181,
+        "pretaxIncome": 37615,
+        "incomeTax": 8118,
+        "netIncome": 29497,
+        "netIncomeParent": 22403,
+        "eps": 226.15
+      },
+      "cashFlow": {
+        "operatingCashFlow": 61600,
+        "capitalExpenditure": 26005,
+        "dividendsPaid": 17683
+      },
+      "balanceSheet": {
+        "cash": 33905,
+        "shortTermInvestments": 1285,
+        "receivables": 12193,
+        "inventory": 1096,
+        "totalCurrentAssets": 63080,
+        "totalCurrentLiabilities": 76767,
+        "shortTermDebt": 11525,
+        "currentPortionLongTermDebt": 15866,
+        "longTermDebt": 25518,
+        "leaseLiabilities": 23959,
+        "netFixedAssets": 197245,
+        "intangibleAssets": 9442,
+        "totalAssets": 291389,
+        "totalLiabilities": 137185,
+        "minorityInterest": 20396,
+        "retainedEarnings": 116647,
+        "equityParent": 133808,
+        "totalEquity": 154204
+      },
+      "sharesOutstanding": 99063000000
+    },
+    {
+      "label": "9M2025",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2025-09-30",
+      "audited": false,
+      "source": "TLKM-2026-III.xlsx (kolom pembanding)",
+      "incomeStatement": {
+        "revenue": 109617,
+        "operatingExpenses": 81585,
+        "operatingIncome": 28032,
+        "interestExpense": 4031,
+        "interestIncome": 1285,
+        "depreciationAmortization": 25996,
+        "pretaxIncome": 25493,
+        "incomeTax": 5651,
+        "netIncome": 19842,
+        "netIncomeParent": 15031,
+        "eps": 151.73
+      },
+      "cashFlow": {
+        "operatingCashFlow": 49605,
+        "capitalExpenditure": 16178,
+        "dividendsPaid": 21047
+      },
+      "sharesOutstanding": 99064000000
+    },
+    {
+      "label": "FY2025",
+      "type": "FY",
+      "months": 12,
+      "endDate": "2025-12-31",
+      "audited": true,
+      "source": "TLKM-2025-FY.xlsx",
+      "incomeStatement": {
+        "revenue": 146742,
+        "operatingExpenses": 112393,
+        "operatingIncome": 34349,
+        "interestExpense": 5206,
+        "interestIncome": 1661,
+        "depreciationAmortization": 37649,
+        "pretaxIncome": 31102,
+        "incomeTax": 6644,
+        "netIncome": 24458,
+        "netIncomeParent": 17814,
+        "eps": 179.83
+      },
+      "cashFlow": {
+        "operatingCashFlow": 63842,
+        "capitalExpenditure": 22871,
+        "dividendsPaid": 21047
+      },
+      "balanceSheet": {
+        "cash": 34228,
+        "shortTermInvestments": 1420,
+        "receivables": 11223,
+        "inventory": 901,
+        "totalCurrentAssets": 61766,
+        "totalCurrentLiabilities": 73948,
+        "shortTermDebt": 6929,
+        "currentPortionLongTermDebt": 17746,
+        "longTermDebt": 26099,
+        "leaseLiabilities": 24137,
+        "netFixedAssets": 193414,
+        "intangibleAssets": 9237,
+        "totalAssets": 287759,
+        "totalLiabilities": 137222,
+        "minorityInterest": 19852,
+        "retainedEarnings": 113193,
+        "equityParent": 130685,
+        "totalEquity": 150537
+      },
+      "sharesOutstanding": 99060000000
+    },
+    {
+      "label": "9M2026",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2026-09-30",
+      "audited": false,
+      "source": "TLKM-2026-III.xlsx",
+      "incomeStatement": {
+        "revenue": 113502,
+        "operatingExpenses": 85448,
+        "operatingIncome": 28054,
+        "interestExpense": 3461,
+        "interestIncome": 1189,
+        "depreciationAmortization": 25770,
+        "pretaxIncome": 25726,
+        "incomeTax": 6264,
+        "netIncome": 19462,
+        "netIncomeParent": 14446,
+        "eps": 146.31
+      },
+      "cashFlow": {
+        "operatingCashFlow": 48008,
+        "capitalExpenditure": 14643,
+        "dividendsPaid": 21999
+      },
+      "balanceSheet": {
+        "cash": 33626,
+        "shortTermInvestments": 2389,
+        "receivables": 12230,
+        "inventory": 715,
+        "totalCurrentAssets": 60933,
+        "totalCurrentLiabilities": 75250,
+        "shortTermDebt": 7228,
+        "currentPortionLongTermDebt": 21675,
+        "longTermDebt": 26562,
+        "leaseLiabilities": 23584,
+        "netFixedAssets": 188320,
+        "intangibleAssets": 8943,
+        "totalAssets": 279814,
+        "totalLiabilities": 139352,
+        "minorityInterest": 18166,
+        "retainedEarnings": 105953,
+        "equityParent": 122296,
+        "totalEquity": 140462
+      },
+      "sharesOutstanding": 98736000000
+    }
+  ]
+}
