@@ -76,6 +76,17 @@ Ringkasannya masuk ke kesimpulan (paragraf "Kualitas bisnis") dan tab Semua angk
 
 Nama **Finance Advisor**, logo perisai merah bata dengan batang emas ([assets/logo.svg](assets/logo.svg)), dan palet kalem merah bata + emas lembut yang terinspirasi sampul klasik *The Intelligent Investor*. Warna diatur lewat token di awal `style.css` (`--accent`, `--gold`).
 
+## Membatalkan perubahan
+
+Memakai fitur bawaan GitHub, tanpa workflow tambahan:
+
+- **Setiap PR yang digabung adalah titik kembali.** Daftarnya ada di [Pull requests → Closed](../../pulls?q=is%3Apr+is%3Amerged).
+- **Batalkan satu PR:** buka PR yang sudah digabung, klik **Revert**, lalu gabungkan PR pembalik yang dibuat GitHub. Perubahan PR lain tetap ada, dan pembatalan ini bisa di-revert lagi.
+- **Kembali lebih jauh:** revert beberapa PR mulai dari yang terbaru, atau minta Claude membuat satu PR yang mengembalikan semua file ke keadaan setelah PR tertentu.
+- **Repository tetap rapi:** di Settings → General, aktifkan **Automatically delete head branches** agar branch PR terhapus otomatis setelah digabung (bisa dipulihkan dengan tombol *Restore branch* di PR).
+
+Situs (GitHub Pages) ikut berubah sekitar 10 menit setelah PR pembatalan digabung.
+
 ## Struktur kode
 
 | Path | Isi |
