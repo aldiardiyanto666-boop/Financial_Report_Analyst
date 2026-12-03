@@ -47,7 +47,7 @@ Workflow GitHub Actions terjadwal (gratis) mengambil harga semua saham IDX tiap 
 
 ### Kenapa yield obligasi pemerintah (SBN) dipakai?
 
-Graham selalu membandingkan saham dengan alternatif paling aman. *The Intelligent Investor* Bab 20: earnings yield saham (laba / harga) harus jauh di atas bunga obligasi berkualitas; kalau selisihnya tipis, obligasi memberi hasil serupa dengan risiko lebih kecil, jadi saham itu tidak punya margin of safety. Bab 14 memakai bunga obligasi untuk batas P/E wajar. Yield SBN tidak dipakai untuk menghitung nilai perusahaan, hanya sebagai pembanding. Pengaruhnya kecil, jadi halaman memakai bawaan 6,5% tanpa perlu diisi; bila ingin lebih tepat, isi yield SBN 10 tahun terbaru di pengaturan lanjutan. (Belum ada sumber gratis dan andal yang bisa diambil otomatis: seri FRED untuk Indonesia tidak lagi tersedia.)
+Graham selalu membandingkan saham dengan alternatif paling aman. *The Intelligent Investor* Bab 20: earnings yield saham (laba / harga) harus jauh di atas bunga obligasi berkualitas; kalau selisihnya tipis, obligasi memberi hasil serupa dengan risiko lebih kecil, jadi saham itu tidak punya margin of safety. Bab 14 memakai bunga obligasi untuk batas P/E wajar. Yield SBN tidak dipakai untuk menghitung nilai perusahaan, hanya sebagai pembanding. Angkanya disimpan di [`prices/sbn10y.json`](prices/sbn10y.json) (yield SBN 10 tahun dari [Trading Economics](https://id.tradingeconomics.com/indonesia/government-bond-yield); 7,79% per 2 Desember 2026). Perbarui sesekali dengan mengedit file itu di GitHub; pengaruhnya ke hasil kecil karena yield bergerak lambat. Bisa juga diganti sementara di pengaturan lanjutan.
 
 ## Identitas tampilan
 

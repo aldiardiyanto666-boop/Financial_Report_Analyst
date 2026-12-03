@@ -54,6 +54,7 @@ const state = {
   universe: null, // isi prices/universe.json
   marketSort: store.get('fa.marketSort', 'up'),
   marketUsed: null,
+  sbn: null, // isi prices/sbn10y.json (di repo, diperbarui manual)
   report: null,
   tab: store.get('graham.tab', 'ringkasan'),
 };
@@ -229,7 +230,8 @@ async function loadPrices() {
       return null;
     }
   };
-  const [{ data, error }, universe] = await Promise.all([fetchAutoPrices(autoPriceUrl(REPO)), getJson(universeUrl(REPO))]);
+  const [{ data, error }, universe, sbn] = await Promise.all([fetchAutoPrices(autoPriceUrl(REPO)), getJson(universeUrl(REPO)), getJson('prices/sbn10y.json')]);
+  state.sbn = sbn;
   state.prices = data;
   state.priceError = error;
   state.universe = universe;
@@ -242,6 +244,8 @@ setInterval(() => document.visibilityState === 'visible' && loadPrices(), 5 * 60
 function bondYield() {
   const v = $('bond').value;
   if (v !== '') return { value: Number(v), source: 'isian Anda' };
+  const d = state.sbn;
+  if (d && Number.isFinite(d.value)) return { value: d.value, source: `SBN 10 th per ${new Date(d.date).toLocaleDateString('id-ID', { dateStyle: 'medium' })}, Trading Economics` };
   return { value: 6.5, source: 'perkiraan bawaan; ganti di pengaturan lanjutan' };
 }
 

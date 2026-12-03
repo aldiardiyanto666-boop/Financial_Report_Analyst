@@ -38,6 +38,6 @@ Gratis untuk repo publik.
 - Yahoo Finance dan Wikipedia gratis dan tanpa kunci API, tetapi endpoint Yahoo **tidak resmi**: bisa berubah atau dibatasi sewaktu-waktu.
 - Riwayat dividen Yahoo untuk IDX umumnya mulai sekitar 2004. Bila dividen dibayar terus sejak awal data, halaman menulis "minimal N tahun"; isi angka yang lebih panjang dari laporan tahunan di pengaturan lanjutan bila Anda tahu.
 - Dividen Yahoo dicatat per tanggal ex-date dan disesuaikan dengan stock split.
-- Yield SBN tidak diambil otomatis: seri FRED untuk Indonesia tidak tersedia lagi (diuji dari GitHub Actions, HTTP 404), dan situs data obligasi lain tidak menyediakan API gratis. Halaman memakai bawaan 6,5% yang bisa diganti.
+- Yield SBN tidak diambil otomatis: seri FRED untuk Indonesia tidak tersedia lagi (diuji dari GitHub Actions, HTTP 404), dan situs data obligasi lain tidak menyediakan API gratis. Angkanya disimpan di `prices/sbn10y.json` (dari Trading Economics, diperbarui manual karena situs itu menjual akses data otomatisnya lewat API berbayar).
 - EPS tahunan dari Yahoo untuk saham IDX kosong tanpa login, jadi tidak dipakai; EPS diambil dari laporan yang Anda unggah.
 - Situs Google Finance, Bibit, dan IPOT tidak menyediakan API publik dan memblokir pembacaan dari halaman lain.
