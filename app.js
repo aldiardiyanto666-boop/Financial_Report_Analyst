@@ -493,7 +493,7 @@ function showErrors(list) {
   $('errors').textContent = list.join('\n');
 }
 
-const pillClass = (s) => (s === 'lulus' ? 'lulus' : s === 'gagal' ? 'gagal' : 'na');
+const pillClass = (s) => (s === 'lulus' || s === 'baik' ? 'lulus' : s === 'gagal' || s === 'lemah' ? 'gagal' : 'na');
 const short = (v) => {
   const a = Math.abs(v);
   if (a >= 1e12) return `${(v / 1e12).toLocaleString('id-ID', { maximumFractionDigits: 1 })} T`;
@@ -519,6 +519,7 @@ function renderReport(r) {
       ${verdictBadge('Harga vs nilai', priceV[0], priceV[1])}
       ${verdictBadge('Investor defensive', ...word(vb.defensive))}
       ${verdictBadge('Investor enterprising', ...word(vb.enterprising))}
+      ${verdictBadge('Kualitas bisnis', r.quality.piotroski.score == null ? 'data kurang' : `F-score ${r.quality.piotroski.score}/${r.quality.piotroski.available}`, pillClass(r.quality.piotroski.level))}
       ${verdictBadge('Skor risiko', r.risk.score == null ? '—' : `${r.risk.score}/100 ${r.risk.level}`, riskCls)}
     </div>
     <div class="paras">
@@ -526,6 +527,7 @@ function renderReport(r) {
       <p><b>Valuasi.</b> ${esc(c.paragraphs.valuation)}</p>
       <p><b>Kriteria investor.</b> ${esc(c.paragraphs.defensive)} ${esc(c.paragraphs.enterprising)}</p>
       <p><b>Risiko.</b> ${esc(c.paragraphs.risk)}</p>
+      <p><b>Kualitas bisnis.</b> ${esc(c.paragraphs.quality)}</p>
       ${c.missing.length ? `<p class="muted"><b>Agar kesimpulan lebih kuat, lengkapi:</b> ${esc(c.missing.join('; '))}.</p>` : ''}
     </div>
     ${r.warnings.length ? `<details class="warn"><summary>${r.warnings.length} catatan perhitungan</summary><ul>${r.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></details>` : ''}
@@ -543,6 +545,7 @@ function renderReport(r) {
       ${tile('Earnings yield', fmt(m.ey.value, 'pct'), v.earningsYieldSpread.bondYield != null ? `obligasi ${fmt(v.earningsYieldSpread.bondYield, 'pct')}` : '')}
       ${tile('Dividend yield', fmt(m.dy.value, 'pct'))}
       ${tile('Current ratio', fmt(m.currentRatio.value, 'x'), 'Graham: ≥ 2')}
+      ${tile('ROE', fmt(m.roe.value, 'pct'), 'baik ≥ 15%')}
     </div>
     <h3>Harga dibanding patokan nilai Graham</h3>
     <p class="muted">Batang tegas: patokan di atas harga (ada ruang). Batang pucat: patokan di bawah harga. Arahkan kursor untuk selisihnya.</p>
@@ -619,6 +622,38 @@ function renderReport(r) {
     <div class="tablewrap"><table><thead><tr><th>Komponen</th><th>Poin</th><th>Rincian</th><th>Sumber</th></tr></thead><tbody>
     ${r.risk.components.map((x) => `<tr><td>${esc(x.label)}</td><td class="num">${x.points == null ? '—' : `${x.points}/${x.max}`}</td><td>${esc(x.detail)}</td><td class="src">${esc(x.source)}</td></tr>`).join('')}
     </tbody></table></div>`;
+
+  // Kualitas bisnis
+  const q = r.quality;
+  const qCard = (title, item, valueText, extra = '') => `
+    <div class="q-card">
+      <div class="q-top"><h3>${title}</h3><span class="pill ${pillClass(item.level)}">${esc(item.level)}</span></div>
+      <div class="q-val">${valueText}</div>
+      ${item.meaning ? `<p>${esc(item.meaning)}</p>` : ''}
+      ${extra}
+      <p class="muted small">${esc(item.formula || '')}${item.detail ? `. ${esc(item.detail)}` : ''}</p>
+      <p class="muted small">Patokan: ${esc(item.threshold)} · <span class="src">${esc(item.source)}</span></p>
+    </div>`;
+  const e = q.earnings;
+  const f = q.piotroski;
+  const fRows = f.tests
+    .map((t) => `<tr><td><span class="pill ${t.pass == null ? 'na' : t.pass ? 'lulus' : 'gagal'}">${t.pass == null ? 'data kurang' : t.pass ? '+1' : '0'}</span></td><td>${esc(t.label)}<div class="muted">${esc(t.meaning)}</div></td><td>${esc(t.detail)}</td></tr>`)
+    .join('');
+  panel('kualitas').innerHTML = `
+    <p class="muted">Rasio pelengkap di luar rumus Graham, untuk melihat seberapa bagus bisnisnya menghasilkan laba dan uang tunai. Dihitung dari laporan yang Anda unggah.</p>
+    <div class="q-grid">
+      ${qCard('ROE', q.roe, fmt(q.roe.value, 'pct'))}
+      ${qCard('ROIC', q.roic, fmt(q.roic.value, 'pct'))}
+      ${qCard(
+        'Kualitas laba',
+        e,
+        e.ratio == null ? '—' : `${fmt(e.ratio, 'x')} <small>arus kas operasi / laba</small>`,
+        `${e.multi ? `<p class="small">Gabungan ${e.multi.years[0]}-${e.multi.years.at(-1)}: <b>${fmt(e.multi.ratio, 'x')}</b></p>` : ''}${e.accruals != null ? `<p class="small">Rasio akrual: <b>${fmt(e.accruals, 'pct')}</b> <span class="muted">(negatif = arus kas lebih besar dari laba, baik)</span></p>` : ''}`,
+      )}
+      ${qCard('Piotroski F-score', f, f.score == null ? '—' : `${f.score}<small> / ${f.available} uji</small>`, f.note ? `<p class="muted small">${esc(f.note)}</p>` : '')}
+    </div>
+    ${f.tests.length ? `<h3>Rincian Piotroski F-score (${f.years[0]} vs ${f.years[1]})</h3>
+    <div class="tablewrap"><table><thead><tr><th>Poin</th><th>Uji</th><th>Angka</th></tr></thead><tbody>${fRows}</tbody></table></div>` : ''}`;
 
   // Semua angka
   panel('metrik').innerHTML = `

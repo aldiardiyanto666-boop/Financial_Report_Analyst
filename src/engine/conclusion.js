@@ -81,6 +81,36 @@ export function buildConclusion(r) {
         (r.risk.altman ? ` Altman ${r.risk.altman.model.split(' ')[0]} = ${r.risk.altman.z.toLocaleString('id-ID', { maximumFractionDigits: 2 })} (zona ${r.risk.altman.zone}).` : '') +
         (r.risk.components.filter((c) => c.points != null).length < 3 ? ' Skor ini dihitung dari sedikit komponen, jadi belum bisa diandalkan.' : '');
 
+  // Kualitas bisnis (pelengkap, bukan kriteria Graham)
+  const q = r.quality;
+  let quality = 'Rasio kualitas bisnis belum bisa dihitung karena data kurang.';
+  if (q) {
+    const pc = (x) => `${(x * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`;
+    const xx = (x) => x.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+    const parts = [];
+    if (typeof q.roe.value === 'number') parts.push(`ROE ${pc(q.roe.value)} (${q.roe.level})`);
+    if (typeof q.roic.value === 'number') parts.push(`ROIC ${pc(q.roic.value)} (${q.roic.level})`);
+    const sentences = [];
+    if (parts.length) sentences.push(`Imbal hasil atas modal: ${parts.join(', ')}.`);
+    const e = q.earnings;
+    if (e.level !== 'data kurang') {
+      const basis = e.multi ? `${xx(e.multi.ratio)}x laba bersih (gabungan ${e.multi.years[0]}-${e.multi.years.at(-1)})` : typeof e.ratio === 'number' ? `${xx(e.ratio)}x laba bersih` : null;
+      sentences.push(`Kualitas laba ${e.level}${basis ? `: arus kas operasi ${basis}` : ''}. ${e.meaning}`);
+    }
+    const f = q.piotroski;
+    if (f.score != null) sentences.push(`Piotroski F-score ${f.score} dari ${f.available} uji (${f.years[0]} vs ${f.years[1]}, ${f.level}). ${f.meaning || 'Sebagian uji belum bisa dinilai.'}`);
+    if (sentences.length) quality = sentences.join(' ');
+    if (q.roe.level === 'baik') strengths.push(`ROE tinggi (${pc(q.roe.value)})`);
+    if (q.roe.level === 'lemah') weaknesses.push(`ROE rendah (${pc(q.roe.value)})`);
+    if (q.roic.level === 'baik') strengths.push(`ROIC tinggi (${pc(q.roic.value)})`);
+    if (q.roic.level === 'lemah') weaknesses.push(`ROIC rendah (${pc(q.roic.value)})`);
+    if (e.level === 'baik') strengths.push('Laba didukung arus kas operasi');
+    if (e.level === 'lemah') weaknesses.push('Arus kas operasi jauh di bawah laba bersih');
+    if (f.level === 'baik') strengths.push(`Piotroski F-score ${f.score}/${f.available}`);
+    if (f.level === 'lemah') weaknesses.push(`Piotroski F-score ${f.score}/${f.available}`);
+    if (f.score == null) missing.push('Dua laporan tahunan berurutan untuk Piotroski F-score');
+  }
+
   // Data yang kurang
   if (r.basis.method === 'ANNUALIZED') missing.push('Laporan tahunan terakhir dan periode yang sama tahun lalu (laba saat ini disetahunkan)');
   const years = r.series.filter((s) => typeof s.eps === 'number').length;
@@ -102,11 +132,11 @@ export function buildConclusion(r) {
 
   return {
     headline,
-    paragraphs: { financial, valuation, defensive: defensive.text, enterprising: enterprising.text, risk },
-    verdicts: { defensive: defensive.status, enterprising: enterprising.status, price: priceVerdict, strength: strong },
+    paragraphs: { financial, valuation, defensive: defensive.text, enterprising: enterprising.text, risk, quality },
+    verdicts: { defensive: defensive.status, enterprising: enterprising.status, price: priceVerdict, strength: strong, quality: q ? q.piotroski.level : 'data kurang' },
     strengths,
     weaknesses,
     missing,
-    disclaimer: 'Kesimpulan dihasilkan otomatis dari kriteria Graham dan skor aturan. Bukan saran investasi.',
+    disclaimer: 'Kesimpulan dihasilkan otomatis dari kriteria Graham, skor aturan, dan rasio kualitas pelengkap. Bukan saran investasi.',
   };
 }

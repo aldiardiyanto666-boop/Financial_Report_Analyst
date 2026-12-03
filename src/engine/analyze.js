@@ -4,6 +4,7 @@ import * as F from './formulas.js';
 import { annualBasis } from './periods.js';
 import { riskScore } from './risk.js';
 import { estimateGrowth } from './growth.js';
+import { qualityRatios } from './quality.js';
 
 const num = (x) => typeof x === 'number' && Number.isFinite(x);
 const first = (...xs) => xs.find(num);
@@ -200,6 +201,12 @@ export function analyze(doc, opts = {}) {
   add('depGross', 'Penyusutan / aset tetap bruto', F.depreciationRate(d.depreciation, bs.grossFixedAssets), 'pct', SRC.IFS(84));
   add('depNet', 'Penyusutan / aset tetap neto', F.depreciationRate(d.depreciation, bs.netFixedAssets), 'pct', SRC.IFS(69), 'Patokan non-ekstraktif sekitar 5%');
   add('depSales', 'Penyusutan / penjualan', F.depreciationRate(d.depreciation, is.revenue), 'pct', SRC.IFS(84));
+  const quality = qualityRatios({ periods: doc.periods, latest, flows: fl, derived: d, sector });
+  add('roe', 'ROE (laba induk / rata-rata ekuitas induk)', quality.roe.value, 'pct', quality.roe.source, 'Pelengkap, bukan rumus Graham');
+  add('roicNopat', 'ROIC (laba usaha setelah pajak / modal yang diinvestasikan)', quality.roic.value, 'pct', quality.roic.source, 'Pelengkap, bukan rumus Graham');
+  add('cfoToNi', 'Arus kas operasi / laba bersih', quality.earnings.ratio, 'x', quality.earnings.source);
+  add('accruals', 'Rasio akrual (laba - arus kas operasi) / rata-rata aset', quality.earnings.accruals, 'pct', quality.earnings.source, 'Makin rendah (negatif) makin baik');
+  add('fscore', 'Piotroski F-score', quality.piotroski.score == null ? null : `${quality.piotroski.score} dari ${quality.piotroski.available}`, 'x', quality.piotroski.source);
   add('price', 'Harga saham', price, 'perShare', num(Number(opts.price)) ? opts.priceSource || 'input manual' : doc.market.source || 'input manual');
   add('pe', 'P/E (harga / EPS)', pe, 'x', SRC.IFS(103));
   add('pb', 'P/B (harga / nilai buku)', pb, 'x');
@@ -515,6 +522,7 @@ export function analyze(doc, opts = {}) {
     valuation,
     checks: { graham1937: g1937, defensive: def, enterprising: ent, bondSafetyII: bondTests },
     risk,
+    quality,
     series,
     periods: doc.periods.map((p) => {
       const b = annualBasis(doc.periods, p);
