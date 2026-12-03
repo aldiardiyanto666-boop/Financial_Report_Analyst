@@ -63,6 +63,7 @@ test('tanpa harga: kriteria harga "data kurang", bukan gagal', () => {
 test('harga dari opsi menimpa harga di file', () => {
   const r3 = runAnalysis([{ name: 'x', data }], { price: 2000 });
   near(r3.metrics.find((x) => x.id === 'pe').value, 2000 / 337.5);
+  assert.equal(r3.price.date, null); // tanggal harga dari file tidak ikut terbawa
 });
 
 test('catatan berita ikut ke laporan dan riwayat', () => {

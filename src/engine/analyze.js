@@ -199,7 +199,7 @@ export function analyze(doc, opts = {}) {
   add('depGross', 'Penyusutan / aset tetap bruto', F.depreciationRate(d.depreciation, bs.grossFixedAssets), 'pct', SRC.IFS(84));
   add('depNet', 'Penyusutan / aset tetap neto', F.depreciationRate(d.depreciation, bs.netFixedAssets), 'pct', SRC.IFS(69), 'Patokan non-ekstraktif sekitar 5%');
   add('depSales', 'Penyusutan / penjualan', F.depreciationRate(d.depreciation, is.revenue), 'pct', SRC.IFS(84));
-  add('price', 'Harga saham', price, 'perShare', a.priceSource || doc.market.source || 'input manual');
+  add('price', 'Harga saham', price, 'perShare', num(Number(opts.price)) ? opts.priceSource || 'input manual' : doc.market.source || 'input manual');
   add('pe', 'P/E (harga / EPS)', pe, 'x', SRC.IFS(103));
   add('pb', 'P/B (harga / nilai buku)', pb, 'x');
   add('ptb', 'Harga / nilai buku berwujud', F.priceToBook(price, tbvps), 'x', SRC.II(8, 185), 'Konservatif <= 1,33');
@@ -497,7 +497,9 @@ export function analyze(doc, opts = {}) {
     asOf: latest.endDate,
     latestPeriod: latest.label,
     basis: { method: basis.method, factor: basis.factor, components: basis.components, months: latest.months },
-    price: { value: price ?? null, date: a.priceDate || doc.market.priceDate || null, source: a.priceSource || doc.market.source || null },
+    price: num(Number(opts.price))
+      ? { value: price, date: opts.priceDate || null, source: opts.priceSource || 'input manual' }
+      : { value: price ?? null, date: doc.market.priceDate || null, source: doc.market.source || null },
     assumptions: { growthRatePct: g, bondYieldPct: a.bondYieldPct ?? null, aaaYieldPct: a.aaaYieldPct ?? null, minRevenueForSize: minRev },
     metrics: m,
     valuation,
