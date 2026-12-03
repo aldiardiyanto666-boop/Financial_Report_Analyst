@@ -47,7 +47,7 @@ VALUASI
 - Nilai V = EPS x (8,5 + 2g): — (Isi perkiraan pertumbuhan g (%/tahun, 7-10 tahun ke depan).) [The Intelligent Investor Bab 11, hlm. PDF 262]
 - Nilai revisi 1974 (x 4,4 / Y): — (Isi imbal hasil obligasi AAA/korporat (Y, %) untuk menghitung.) [Graham 1974 (bukan dari buku), x 4,4 / Y]
 - Harga maksimum P/E x P/B <= 22,5: Rp 10.022,95 (Harga maksimum agar P/E x P/B <= 22,5 (EPS & nilai buku)) [The Intelligent Investor Bab 14, hlm. PDF 306-307]
-- Harga beli maksimum net-net (2/3 NCAV): Rp -1.591,64 (2/3 NCAV per saham) [The Intelligent Investor Bab 15, hlm. PDF 333]
+- Harga beli maksimum net-net (2/3 NCAV): — (NCAV nol/negatif: tidak memenuhi syarat saham net-net) [The Intelligent Investor Bab 15, hlm. PDF 333]
 - 120% nilai buku berwujud per saham: Rp 6.518,35 (Enterprising: harga < 120% aset bersih berwujud) [The Intelligent Investor Bab 15, hlm. PDF 336-337]
 - Earnings yield - imbal hasil obligasi: — (Isi imbal hasil obligasi (mis. SBN 10 tahun, %) untuk menghitung.) [The Intelligent Investor Bab 20, hlm. PDF 456-458]
 - P/E maksimum dari imbal hasil obligasi: — [The Intelligent Investor Bab 14, hlm. PDF 307-308]

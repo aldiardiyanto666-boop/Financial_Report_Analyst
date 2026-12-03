@@ -89,9 +89,9 @@ KEAMANAN UTANG (II BAB 11)
 [DATA KURANG] Coverage sebelum pajak rata-rata 7 tahun >= 7x: 6,39x; syarat >= 7x; 2 tahun data [The Intelligent Investor Bab 11, hlm. PDF 253]
 [DATA KURANG] Coverage sebelum pajak tahun terburuk >= 5x: 6,33x; syarat >= 5x [The Intelligent Investor Bab 11, hlm. PDF 253]
 
-SKOR RISIKO (aturan, bukan prediksi): 0 / 100, rendah (2 dari 5 komponen terhitung)
+SKOR RISIKO (aturan, bukan prediksi): 0 / 100, rendah (1 dari 5 komponen terhitung)
 - Altman Z-score: data kurang; Tidak berlaku untuk sektor keuangan [Altman 1968 / 1995]
-- Tren utang berbunga / ekuitas: 0/15 poin; FY2024: 0.00x -> 9M2026: 0.00x [Graham & Meredith 1937, hlm. 86-87]
+- Tren utang berbunga / ekuitas: data kurang; Tidak berlaku untuk sektor keuangan (simpanan nasabah bukan utang berbunga biasa) [Graham & Meredith 1937, hlm. 86-87]
 - Pinjaman bank tumbuh lebih cepat dari penjualan: data kurang; Butuh minimal 2 laporan tahunan [Graham & Meredith 1937, hlm. 43-44]
 - Konsistensi laba (EPS tahunan): data kurang; Butuh minimal 3 tahun EPS [The Intelligent Investor Bab 14-15]
 - Arus kas operasi dibanding laba bersih: 0/10 poin; CFO / laba = 0.88 [Kualitas laba (pelengkap)]
