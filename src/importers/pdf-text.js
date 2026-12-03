@@ -53,7 +53,7 @@ export async function pdfToLines(data, opts = {}) {
   const pdfjs = opts.pdfjs || (await loadPdfjs());
   const bytes = ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength).slice() : new Uint8Array(data);
   const doc = await pdfjs.getDocument({ data: bytes, isEvalSupported: false, verbosity: 0 }).promise;
-  const n = Math.min(doc.numPages, opts.maxPages || 400);
+  const n = Math.min(doc.numPages, opts.maxPages || Infinity);
   const pages = [];
   for (let i = 1; i <= n; i++) {
     const page = await doc.getPage(i);
