@@ -6,7 +6,36 @@
   <title>Finance Advisor</title>
   <meta name="description" content="Analisis laporan keuangan emiten IDX dengan rumus Benjamin Graham. Semua perhitungan berjalan di browser Anda.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261203e">
+  <link rel="stylesheet" href="style.css?v=3e68c44c">
+<script type="importmap">
+{
+  "imports": {
+    "./src/engine/advice.js": "./src/engine/advice.js?v=af848493",
+    "./src/engine/analyze.js": "./src/engine/analyze.js?v=3706362d",
+    "./src/engine/conclusion.js": "./src/engine/conclusion.js?v=bdbfe4fb",
+    "./src/engine/fields.js": "./src/engine/fields.js?v=0fc0378a",
+    "./src/engine/formulas.js": "./src/engine/formulas.js?v=b0611a49",
+    "./src/engine/growth.js": "./src/engine/growth.js?v=41f174c5",
+    "./src/engine/history.js": "./src/engine/history.js?v=567b0b04",
+    "./src/engine/index.js": "./src/engine/index.js?v=412227cf",
+    "./src/engine/market-data.js": "./src/engine/market-data.js?v=3519df72",
+    "./src/engine/normalize.js": "./src/engine/normalize.js?v=910a618f",
+    "./src/engine/periods.js": "./src/engine/periods.js?v=c97c3568",
+    "./src/engine/price.js": "./src/engine/price.js?v=1170b651",
+    "./src/engine/quality.js": "./src/engine/quality.js?v=20be9e07",
+    "./src/engine/risk.js": "./src/engine/risk.js?v=14df9d7d",
+    "./src/format.js": "./src/format.js?v=04a6b813",
+    "./src/importers/idx-financial-statement.js": "./src/importers/idx-financial-statement.js?v=4ba8e65f",
+    "./src/importers/pdf-statement.js": "./src/importers/pdf-statement.js?v=71295962",
+    "./src/importers/pdf-text.js": "./src/importers/pdf-text.js?v=2d8e5e11",
+    "./src/importers/xlsx.js": "./src/importers/xlsx.js?v=b294d831",
+    "./src/render-text.js": "./src/render-text.js?v=170fb8bf",
+    "./src/ui/charts.js": "./src/ui/charts.js?v=163a2dc1",
+    "./src/ui/review.js": "./src/ui/review.js?v=06be59fa",
+    "./src/ui/saved-files.js": "./src/ui/saved-files.js?v=0bee404f"
+  }
+}
+</script>
 </head>
 <body>
 <header class="masthead">
@@ -220,16 +249,16 @@
   <section class="card">
     <h2>Bila ada masalah</h2>
     <dl class="faq">
-      <dt>Muncul error setelah situs diperbarui</dt>
-      <dd>Browser masih memakai versi lama. Tekan Ctrl+Shift+R (di HP: tutup tab lalu buka lagi).</dd>
       <dt>"PDF ini tidak berisi teks"</dt>
       <dd>PDF hasil scan (gambar). Lampirkan ke AI (Claude, Gemini, ChatGPT) dengan template prompt di bagian bawah tab Analisis, simpan jawabannya sebagai .json, lalu unggah. Atau isi angka manual.</dd>
       <dt>Banyak pos kosong di tabel PDF</dt>
       <dd>Tata letak PDF emiten itu tidak biasa. Isi pos utama secara manual di tabel yang sama, atau pakai opsi AI.</dd>
       <dt>Harga tidak muncul</dt>
       <dd>Harga diperbarui tiap 5 menit di jam bursa dan tertunda ±15 menit dari bursa. Untuk saham baru atau bila sumber gagal, isi harga manual dari aplikasi broker.</dd>
-      <dt>Data saya hilang setelah halaman ditutup</dt>
-      <dd>File yang diunggah tidak disimpan di mana pun demi privasi. Yang tersimpan di browser hanya riwayat analisis dan pengaturan; pakai tombol Ekspor riwayat untuk cadangan.</dd>
+      <dt>Apakah saya harus unggah ulang setelah refresh?</dt>
+      <dd>Tidak. Angka yang sudah dibaca dari file Anda (bukan file aslinya) disimpan di browser ini saja dan dipulihkan otomatis saat halaman dibuka lagi. Tidak ada yang dikirim ke server. Klik <b>Kosongkan</b> untuk menghapusnya, misalnya di komputer bersama. Data ini tidak ikut pindah ke browser atau perangkat lain; untuk itu pakai Ekspor riwayat atau unggah ulang.</dd>
+      <dt>Muncul error setelah situs diperbarui</dt>
+      <dd>Biasanya browser masih menyimpan sebagian file versi lama. Tekan Ctrl+Shift+R (di HP: tutup tab lalu buka lagi). Data yang sudah diunggah tetap ada.</dd>
     </dl>
   </section>
 
@@ -241,6 +270,6 @@
   <p>Alat bantu hitung, bukan saran investasi. Rumus dan halaman sumber dicantumkan di setiap angka. Data pasar dari Yahoo Finance dan Wikipedia (tidak resmi, tertunda ±15 menit). <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">Kode di GitHub</a>.</p>
 </footer>
 
-<script type="module" src="app.js?v=20261203e"></script>
+<script type="module" src="app.js?v=93242e88"></script>
 </body>
 </html>
