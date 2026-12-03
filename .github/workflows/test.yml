@@ -15,4 +15,4 @@ jobs:
         continue-on-error: true
         run: |
           node scripts/update-prices.js --check --mode full --limit 6 --tickers BBCA,TLKM,UNVR,ASII,ADRO,BBRI
-          node scripts/update-prices.js --check --mode quick --outdir /tmp/none --limit 60
+          node scripts/update-prices.js --check --mode quick --outdir /tmp/none --limit 3

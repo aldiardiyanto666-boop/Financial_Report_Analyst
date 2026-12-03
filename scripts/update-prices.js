@@ -226,12 +226,20 @@ async function discoverUniverse() {
   return { found, notes };
 }
 
+// Seri FRED untuk imbal hasil obligasi pemerintah Indonesia (dicoba berurutan).
+const FRED_SERIES = [
+  ['INTGSBIDM193N', 'FRED/IMF INTGSBIDM193N: imbal hasil obligasi pemerintah Indonesia (bulanan)'],
+  ['IRLTLT01IDM156N', 'FRED/OECD IRLTLT01IDM156N: imbal hasil obligasi pemerintah 10 tahun Indonesia (bulanan)'],
+];
+
 async function fetchMacro() {
-  try {
-    const last = parseFredCsv(await getJson('https://fred.stlouisfed.org/graph/fredgraph.csv?id=IRLTLT01IDM156N', { text: true }));
-    if (last) return { bondYield10y: { value: last.value, date: last.date, source: 'FRED/OECD IRLTLT01IDM156N: imbal hasil obligasi pemerintah 10 tahun Indonesia (bulanan)' } };
-  } catch (e) {
-    console.error(`yield obligasi gagal: ${e.message}`);
+  for (const [id, source] of FRED_SERIES) {
+    try {
+      const last = parseFredCsv(await getJson(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, { text: true, tries: 2 }));
+      if (last) return { bondYield10y: { value: last.value, date: last.date, source } };
+    } catch (e) {
+      console.error(`yield obligasi ${id} gagal: ${e.message}`);
+    }
   }
   return null;
 }
@@ -316,6 +324,15 @@ async function main() {
     });
     console.log(`Riwayat: ${Object.keys(history).length}/${targets.length}; EPS tahunan: ${fundOk}; yield obligasi: ${macro ? `${macro.bondYield10y.value}% (${macro.bondYield10y.date})` : 'gagal'}`);
     const sample = history.BBCA || Object.values(history)[0];
+    if (check && sample) {
+      try {
+        const now2 = Math.floor(Date.now() / 1000);
+        const res = await fetch(`${Y}/ws/fundamentals-timeseries/v1/finance/timeseries/${sample.ticker}.JK?symbol=${sample.ticker}.JK&type=annualDilutedEPS&period1=946684800&period2=${now2}`, { headers: UA });
+        console.log(`Diagnosa EPS: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
+      } catch (e) {
+        console.log(`Diagnosa EPS: ${e.message}`);
+      }
+    }
     if (sample) console.log(`Contoh ${sample.ticker}: ${sample.daily.length} hari, ${sample.monthly.length} bulan, ${sample.dividends.length} dividen sejak ${sample.dividendDataFrom}, EPS ${JSON.stringify(sample.fundamentals?.annual?.slice(-3) || [])}`);
   }
 
