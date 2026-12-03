@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dividendStreak, dividendsByYear, marketHistoryRows, supplementWithMarketData } from '../src/engine/market-data.js';
-import { parseSpark, parseWikiTickers, parseChart } from '../scripts/update-prices.js';
+import { parseSpark, parseWikiTickers, parseChart, parseCnbcQuote } from '../scripts/update-prices.js';
 import { runAnalysis } from '../src/engine/index.js';
 import { readFileSync } from 'node:fs';
 
@@ -58,4 +58,11 @@ test('parser respons Yahoo dan Wikipedia', () => {
   assert.equal(m.get('AALI'), 'Astra Agro Lestari');
   const ch = parseChart({ chart: { result: [{ meta: { regularMarketPrice: 10, currency: 'IDR', gmtoffset: 25200 }, timestamp: [1717200000], indicators: { quote: [{ close: [10] }] }, events: { dividends: { 1717200000: { amount: 5, date: 1717200000 } } } }] } });
   assert.deepEqual(ch.dividends, [['2024-06-01', 5]]);
+});
+
+test('parser yield SBN dari quote CNBC', () => {
+  const q = parseCnbcQuote({ FormattedQuoteResult: { FormattedQuote: [{ symbol: 'ID10Y-ID', last: '7.786%', last_time: '2026-12-03T16:30:00.000+0700', change: '+0.01' }] } });
+  assert.deepEqual([q.value, q.symbol], [7.786, 'ID10Y-ID']);
+  assert.equal(parseCnbcQuote({ FormattedQuoteResult: { FormattedQuote: [{ symbol: 'X', last: 'N/A' }] } }), null);
+  assert.equal(parseCnbcQuote({}), null);
 });

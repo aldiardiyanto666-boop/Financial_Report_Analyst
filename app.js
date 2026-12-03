@@ -11,6 +11,7 @@ import {
   supplementWithMarketData,
   marketHistoryUrl,
   universeUrl,
+  sbnUrl,
   dividendsByYear,
 } from './src/engine/index.js';
 import { idxXlsxToDocument, mergeDocuments as mergeIdxDocs } from './src/importers/idx-financial-statement.js';
@@ -224,28 +225,37 @@ function renderCoverage(doc) {
 async function loadPrices() {
   const getJson = async (url) => {
     try {
-      const res = await fetch(`${url}?t=${Math.floor(Date.now() / 300000)}`, { cache: 'no-store' });
+      const res = await fetch(`${url}?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
       return res.ok ? await res.json() : null;
     } catch {
       return null;
     }
   };
-  const [{ data, error }, universe, sbn] = await Promise.all([fetchAutoPrices(autoPriceUrl(REPO)), getJson(universeUrl(REPO)), getJson('prices/sbn10y.json')]);
-  state.sbn = sbn;
+  const [{ data, error }, universe, sbnLive, sbnFile] = await Promise.all([
+    fetchAutoPrices(autoPriceUrl(REPO)),
+    getJson(universeUrl(REPO)),
+    getJson(sbnUrl(REPO)),
+    getJson('prices/sbn10y.json'),
+  ]);
+  // Yield SBN: angka otomatis terbaru (workflow tiap 5 menit di jam bursa); bila tidak ada, angka cadangan di repo.
+  state.sbn = sbnLive && Number.isFinite(sbnLive.value) ? { ...sbnLive, live: true } : sbnFile;
   state.prices = data;
   state.priceError = error;
   state.universe = universe;
   renderMarket();
   refresh();
 }
-// Harga diperbarui di server tiap ±15 menit pada jam bursa; halaman ikut memuat ulang.
-setInterval(() => document.visibilityState === 'visible' && loadPrices(), 5 * 60 * 1000);
+// Data diperbarui di server tiap ±5 menit pada jam bursa; halaman memuat ulang tiap 2 menit selama terbuka,
+// dan langsung saat tab dibuka kembali.
+setInterval(() => document.visibilityState === 'visible' && loadPrices(), 2 * 60 * 1000);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && loadPrices());
 
 function bondYield() {
   const v = $('bond').value;
   if (v !== '') return { value: Number(v), source: 'isian Anda' };
   const d = state.sbn;
-  if (d && Number.isFinite(d.value)) return { value: d.value, source: `SBN 10 th per ${new Date(d.date).toLocaleDateString('id-ID', { dateStyle: 'medium' })}, Trading Economics` };
+  if (d?.live) return { value: d.value, source: `otomatis, ${new Date(d.updatedAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}, ${d.source}` };
+  if (d && Number.isFinite(d.value)) return { value: d.value, source: `cadangan per ${new Date(d.date).toLocaleDateString('id-ID', { dateStyle: 'medium' })}, Trading Economics` };
   return { value: 6.5, source: 'perkiraan bawaan; ganti di pengaturan lanjutan' };
 }
 

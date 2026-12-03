@@ -7,6 +7,9 @@ export const marketHistoryUrl = (repo, ticker) => `https://raw.githubusercontent
 /** URL daftar semua saham yang dipantau. */
 export const universeUrl = (repo) => `https://raw.githubusercontent.com/${repo}/price-data/prices/universe.json`;
 
+/** URL yield SBN 10 tahun terbaru (diambil workflow). */
+export const sbnUrl = (repo) => `https://raw.githubusercontent.com/${repo}/price-data/prices/sbn.json`;
+
 /** Jumlah dividen per tahun kalender. dividends: [[YYYY-MM-DD, jumlah], ...] */
 export function dividendsByYear(dividends) {
   const out = new Map();

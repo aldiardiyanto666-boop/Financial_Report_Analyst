@@ -167,6 +167,29 @@ async function fetchChart(t, range, interval, events = '') {
   return parseChart(await getJson(`${Y}/v8/finance/chart/${t}.JK?range=${range}&interval=${interval}&includePrePost=false${events ? `&events=${events}` : ''}`));
 }
 
+/** Respons quote CNBC -> { value, time, symbol } (yield dalam persen) atau null. */
+export function parseCnbcQuote(json) {
+  const q = json?.FormattedQuoteResult?.FormattedQuote?.[0] || json?.QuickQuoteResult?.QuickQuote?.[0];
+  if (!q) return null;
+  const value = parseFloat(String(q.last ?? '').replace('%', '').replace(',', ''));
+  if (!Number.isFinite(value) || value <= 0 || value > 50) return null;
+  return { value: Math.round(value * 1000) / 1000, time: q.last_time || q.last_timedate || null, symbol: q.symbol, change: q.change ?? null };
+}
+
+/** Yield SBN 10 tahun dari endpoint quote publik CNBC (gratis, tanpa kunci, tidak resmi). */
+async function fetchSbn() {
+  for (const sym of ['ID10Y-ID', 'ID10Y']) {
+    try {
+      const q = parseCnbcQuote(await getJson(`https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${sym}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1`, { tries: 2 }));
+      if (q) return { ...q, source: `CNBC (${q.symbol}), tidak resmi` };
+      console.error(`yield SBN ${sym}: respons tanpa angka`);
+    } catch (e) {
+      console.error(`yield SBN ${sym} gagal: ${e.message}`);
+    }
+  }
+  return null;
+}
+
 async function discoverUniverse() {
   const pages = [
     ['id', 'Daftar_perusahaan_yang_tercatat_di_Bursa_Efek_Indonesia'],
@@ -266,7 +289,13 @@ async function main() {
     console.error('Tidak ada harga yang berhasil diambil.');
     process.exit(1);
   }
+  const sbn = await fetchSbn();
+  console.log(`Yield SBN 10 th: ${sbn ? `${sbn.value}% (${sbn.time}, ${sbn.source})` : 'gagal'}`);
   if (check) return;
+  if (sbn) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'sbn.json'), JSON.stringify({ updatedAt: now, ...sbn }) + '\n');
+  }
 
   mkdirSync(join(dir, 'history'), { recursive: true });
   writeFileSync(join(dir, 'latest.json'), JSON.stringify(latest) + '\n');

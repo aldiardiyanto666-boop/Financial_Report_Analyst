@@ -1,11 +1,11 @@
 name: harga-saham
 # Data pasar semua saham IDX, disimpan di branch `price-data` (satu commit, ditimpa setiap kali,
 # supaya riwayat branch main tetap bersih). Halaman web membaca file-file ini lewat raw.githubusercontent.com.
-#   quick: harga terkini semua saham, tiap 15 menit di jam bursa (GitHub bisa menunda beberapa menit)
+#   quick: harga terkini semua saham + yield SBN 10 tahun, tiap 5 menit di jam bursa (GitHub bisa menunda beberapa menit)
 #   full : daftar saham, riwayat harga, dividen, EPS tahunan, yield obligasi; sekali sehari setelah bursa tutup
 on:
   schedule:
-    - cron: '*/15 2-9 * * 1-5'   # 09.00-16.45 WIB, Senin-Jumat
+    - cron: '*/5 2-9 * * 1-5'    # tiap 5 menit (batas tercepat GitHub), 09.00-16.55 WIB, Senin-Jumat
     - cron: '30 10 * * 1-5'      # 17.30 WIB: mode full
   workflow_dispatch:
     inputs:

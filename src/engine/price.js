@@ -141,7 +141,7 @@ export function autoPriceFor(data, ticker) {
 /** Unduh prices/latest.json. Mengembalikan { data, error }. */
 export async function fetchAutoPrices(url, fetchImpl = globalThis.fetch) {
   try {
-    const res = await fetchImpl(`${url}${url.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / 300000)}`, { cache: 'no-store' });
+    const res = await fetchImpl(`${url}${url.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
     if (!res.ok) return { data: null, error: `Data harga otomatis belum tersedia (HTTP ${res.status}).` };
     return { data: await res.json(), error: null };
   } catch (e) {

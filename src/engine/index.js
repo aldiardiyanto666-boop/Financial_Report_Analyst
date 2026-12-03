@@ -27,4 +27,4 @@ export function runAnalysis(files, opts = {}) {
 export { uploadAdvice, latestPublishedInterim, latestPublishedAnnual } from './advice.js';
 export { autoPriceFor, autoPriceUrl, fetchAutoPrices } from './price.js';
 export { buildConclusion } from './conclusion.js';
-export { marketHistoryUrl, universeUrl, dividendsByYear, dividendStreak, marketHistoryRows, supplementWithMarketData } from './market-data.js';
+export { marketHistoryUrl, universeUrl, sbnUrl, dividendsByYear, dividendStreak, marketHistoryRows, supplementWithMarketData } from './market-data.js';
