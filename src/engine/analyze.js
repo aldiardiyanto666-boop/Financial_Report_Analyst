@@ -224,7 +224,11 @@ export function analyze(doc, opts = {}) {
     },
     growthValueRevised: { value: vRev, source: 'Graham 1974 (bukan dari buku), x 4,4 / Y', note: 'Isi imbal hasil obligasi AAA/korporat (Y, %) untuk menghitung.' },
     grahamNumber: { value: gNum, source: SRC.II(14, '306-307'), note: 'Harga maksimum agar P/E x P/B <= 22,5 (EPS & nilai buku)' },
-    netNetBuyLimit: { value: F.netNetBuyLimit(ncavps), source: SRC.II(15, 333), note: '2/3 NCAV per saham' },
+    netNetBuyLimit: {
+      value: num(ncavps) && ncavps > 0 ? F.netNetBuyLimit(ncavps) : null,
+      source: SRC.II(15, 333),
+      note: num(ncavps) && ncavps <= 0 ? 'NCAV nol/negatif: tidak memenuhi syarat saham net-net' : '2/3 NCAV per saham',
+    },
     tangibleBook120: { value: num(tbvps) ? 1.2 * tbvps : null, source: SRC.II(15, '336-337'), note: 'Enterprising: harga < 120% aset bersih berwujud' },
     earningsYieldSpread: {
       value: F.earningsYieldSpread(ey, bondYield),

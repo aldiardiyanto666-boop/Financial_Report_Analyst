@@ -73,13 +73,18 @@ export function riskScore(ctx) {
   }
 
   // 2. Tren utang berbunga / ekuitas antar periode neraca
-  const bsPeriods = periods.filter((p) => num(p.balanceSheet.equityParent) && p.balanceSheet.equityParent > 0);
-  const debtOf = (b) => ['shortTermDebt', 'currentPortionLongTermDebt', 'longTermDebt', 'leaseLiabilities'].reduce((s, k) => s + (num(b[k]) ? b[k] : 0), 0);
-  const deTrend = trend(bsPeriods.map((p) => ({ label: p.label, value: debtOf(p.balanceSheet) / p.balanceSheet.equityParent })));
+  const DEBT_KEYS = ['shortTermDebt', 'currentPortionLongTermDebt', 'longTermDebt', 'leaseLiabilities'];
+  // Hanya neraca yang memuat minimal satu field utang; field kosong tidak dianggap nol.
+  const bsPeriods = periods.filter((p) => num(p.balanceSheet.equityParent) && p.balanceSheet.equityParent > 0 && DEBT_KEYS.some((k) => num(p.balanceSheet[k])));
+  const debtOf = (b) => DEBT_KEYS.reduce((s, k) => s + (num(b[k]) ? b[k] : 0), 0);
+  const deTrend = sector === 'financial' ? null : trend(bsPeriods.map((p) => ({ label: p.label, value: debtOf(p.balanceSheet) / p.balanceSheet.equityParent })));
   if (deTrend) {
     const pts = deTrend.delta > 0.25 ? 15 : deTrend.delta > 0.05 ? 8 : 0;
     add('debtTrend', 'Tren utang berbunga / ekuitas', pts, 15, `${deTrend.from}: ${deTrend.first.toFixed(2)}x -> ${deTrend.to}: ${deTrend.last.toFixed(2)}x`, 'Graham & Meredith 1937, hlm. 86-87');
-  } else add('debtTrend', 'Tren utang berbunga / ekuitas', null, 15, 'Butuh minimal 2 neraca', 'Graham & Meredith 1937, hlm. 86-87');
+  } else {
+    const why = sector === 'financial' ? 'Tidak berlaku untuk sektor keuangan (simpanan nasabah bukan utang berbunga biasa)' : 'Butuh minimal 2 neraca yang memuat data utang';
+    add('debtTrend', 'Tren utang berbunga / ekuitas', null, 15, why, 'Graham & Meredith 1937, hlm. 86-87');
+  }
 
   // 3. Pinjaman bank tumbuh lebih cepat dari penjualan (IFS hlm. 43-44), antar periode setahun penuh
   const fys = periods.filter((p) => p.months === 12 && num(p.balanceSheet.shortTermDebt) && num(p.incomeStatement.revenue));

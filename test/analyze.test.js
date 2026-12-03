@@ -81,6 +81,22 @@ test('sektor keuangan: rasio lancar tidak dinilai', () => {
   const r4 = runAnalysis([{ name: 'x', data: d4 }]);
   assert.equal(r4.checks.graham1937.find((c) => c.id === 'cr2').status, 'data kurang');
   assert.equal(r4.risk.altman, null);
+  assert.equal(r4.risk.components.find((c) => c.id === 'debtTrend').points, null);
+});
+
+test('tren utang: neraca tanpa field utang dianggap data kurang, bukan 0x', () => {
+  const d5 = structuredClone(data);
+  for (const p of d5.periods) if (p.balanceSheet) for (const k of ['shortTermDebt', 'currentPortionLongTermDebt', 'longTermDebt', 'leaseLiabilities']) delete p.balanceSheet[k];
+  const c = runAnalysis([{ name: 'x', data: d5 }]).risk.components.find((x) => x.id === 'debtTrend');
+  assert.equal(c.points, null);
+});
+
+test('NCAV negatif: harga beli net-net tidak ditampilkan negatif', () => {
+  const d6 = structuredClone(data);
+  d6.periods[2].balanceSheet.totalLiabilities = 3_000_000;
+  const r6 = runAnalysis([{ name: 'x', data: d6 }]);
+  assert.equal(r6.valuation.netNetBuyLimit.value, null);
+  assert.match(r6.valuation.netNetBuyLimit.note, /tidak memenuhi/);
 });
 
 test('input tidak valid melempar error yang jelas', () => {
