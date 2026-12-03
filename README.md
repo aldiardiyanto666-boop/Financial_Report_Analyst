@@ -61,9 +61,20 @@ Graham tidak memberi rumus g, tetapi meminta perkiraan yang konservatif dan meng
 
 Graham selalu membandingkan saham dengan alternatif paling aman. *The Intelligent Investor* Bab 20: earnings yield saham (laba / harga) harus jauh di atas bunga obligasi berkualitas; kalau selisihnya tipis, obligasi memberi hasil serupa dengan risiko lebih kecil, jadi saham itu tidak punya margin of safety. Bab 14 memakai bunga obligasi untuk batas P/E wajar. Yield SBN tidak dipakai untuk menghitung nilai perusahaan, hanya sebagai pembanding. Angkanya diambil otomatis tiap 5 menit di jam bursa (endpoint quote publik CNBC, gratis); cadangannya [`prices/sbn10y.json`](prices/sbn10y.json) (Trading Economics, 7,79% per 2 Desember 2026). Bisa diganti sementara di pengaturan lanjutan.
 
+### Rasio kualitas bisnis (pelengkap)
+
+Tab **Kualitas** menambahkan rasio modern di luar buku Graham, dihitung dari laporan yang diunggah ([`src/engine/quality.js`](src/engine/quality.js)):
+
+- **ROE** = laba milik induk / rata-rata ekuitas induk awal dan akhir tahun. ≥ 15% baik, 8-15% cukup.
+- **ROIC** = laba usaha × (1 - pajak efektif, default 22%) / rata-rata (utang berbunga + ekuitas - kas). Tidak dihitung untuk sektor keuangan.
+- **Kualitas laba** = arus kas operasi / laba bersih (periode terakhir dan gabungan hingga 5 tahun buku), plus rasio akrual Sloan (1996).
+- **Piotroski F-score** (2000): 9 uji biner tahun buku terakhir vs sebelumnya. Aset awal tahun dipakai bila neraca 2 tahun lalu tersedia. Bila beban pokok tidak ada (mis. telekomunikasi), uji margin memakai margin usaha.
+
+Ringkasannya masuk ke kesimpulan (paragraf "Kualitas bisnis") dan tab Semua angka.
+
 ## Identitas tampilan
 
-Nama **Finance Advisor**, logo perisai merah dengan batang emas ([assets/logo.svg](assets/logo.svg)), dan warna merah tua + kuning emas yang terinspirasi sampul klasik *The Intelligent Investor*. Warna diatur lewat token di awal `style.css` (`--accent`, `--gold`).
+Nama **Finance Advisor**, logo perisai merah bata dengan batang emas ([assets/logo.svg](assets/logo.svg)), dan palet kalem merah bata + emas lembut yang terinspirasi sampul klasik *The Intelligent Investor*. Warna diatur lewat token di awal `style.css` (`--accent`, `--gold`).
 
 ## Struktur kode
 
@@ -75,6 +86,7 @@ Nama **Finance Advisor**, logo perisai merah dengan batang emas ([assets/logo.sv
 | `src/engine/formulas.js` | Rumus Graham sebagai fungsi murni, dengan halaman sumber |
 | `src/engine/analyze.js` | Menyusun metrik, valuasi, dan kriteria |
 | `src/engine/risk.js` | Skor risiko berbasis aturan |
+| `src/engine/quality.js` | ROE, ROIC, Piotroski F-score, kualitas laba |
 | `src/engine/price.js` | Membaca data harga otomatis |
 | `src/engine/market-data.js` | Dividen berturut-turut dan data tahunan pelengkap dari data pasar |
 | `src/engine/advice.js` | Rekomendasi file yang perlu diunggah |

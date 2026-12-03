@@ -297,3 +297,12 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 .faq dt { font-weight: 600; margin-top: 12px; }
 .faq dd { margin: 4px 0 0; color: var(--muted); }
 .guide .fine { color: var(--muted); font-size: 13px; text-align: center; margin: 8px 0 24px; }
+
+/* Kualitas bisnis */
+.q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0 18px; }
+.q-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.q-card h3 { margin: 0; font-size: 15px; }
+.q-card p { margin: 6px 0; }
+.q-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.q-val { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.q-val small { font-size: 12px; font-weight: 500; color: var(--muted); }
