@@ -68,21 +68,6 @@ export function buildSchema() {
           minRevenueForSize: { type: 'number' },
         },
       },
-      newsNotes: {
-        type: 'array',
-        items: {
-          type: 'object',
-          required: ['summary'],
-          properties: {
-            date: { type: 'string' },
-            source: { type: 'string' },
-            url: { type: 'string' },
-            summary: { type: 'string' },
-            sentiment: { enum: ['positif', 'netral', 'negatif'] },
-            riskFlag: { type: 'boolean' },
-          },
-        },
-      },
     },
   };
 }

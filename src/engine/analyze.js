@@ -395,7 +395,7 @@ export function analyze(doc, opts = {}) {
       pass: divYears >= 20 ? true : num(Number(doc.company.consecutiveDividendYears)) || divBroken ? false : null,
       threshold: '>= 20 tahun',
       source: SRC.II(14, 306),
-      note: num(Number(doc.company.consecutiveDividendYears)) ? 'Dari isian company.consecutiveDividendYears' : 'Dihitung dari data dividen per saham yang tersedia',
+      note: num(Number(doc.company.consecutiveDividendYears)) ? `Dari ${doc.company.dividendYearsSource || 'isian company.consecutiveDividendYears'}` : 'Dihitung dari data dividen per saham yang tersedia',
     }),
   );
   let growth10 = null;
@@ -509,7 +509,6 @@ export function analyze(doc, opts = {}) {
     valuation,
     checks: { graham1937: g1937, defensive: def, enterprising: ent, bondSafetyII: bondTests },
     risk,
-    newsNotes: doc.newsNotes || [],
     series,
     periods: doc.periods.map((p) => {
       const b = annualBasis(doc.periods, p);

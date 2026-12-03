@@ -1,34 +1,25 @@
-# Financial Report Analyst: mesin perhitungan rumus Graham
+# Finance Advisor: analisis saham IDX dengan rumus Graham
 
 Alat pribadi untuk menganalisis laporan keuangan emiten (IDX) dengan rumus Benjamin Graham:
 
 - **The Interpretation of Financial Statements** (Graham & Meredith, 1937): modal kerja, current/quick ratio, nilai buku berwujud, NCAV, coverage beban tetap metode over-all, rasio kapitalisasi, penyusutan, metode rasio Bethlehem Steel.
 - **The Intelligent Investor** (edisi revisi ke-4): V = EPS × (8,5 + 2g), batas P/E × P/B ≤ 22,5, kriteria defensive (Bab 14) dan enterprising (Bab 15), coverage Bab 11, margin of safety Bab 20, net-net ≤ 2/3 NCAV.
 
-Setiap angka di laporan mencantumkan rumus dan halaman sumbernya. Ditambah **skor risiko berbasis aturan** (Altman Z/Z'', tren utang, pinjaman bank vs penjualan, konsistensi laba, kualitas arus kas), **catatan berita**, dan **riwayat analisis**.
+Setiap angka di laporan mencantumkan rumus dan halaman sumbernya. Hasilnya diringkas menjadi **kesimpulan dalam bahasa sehari-hari** (kekuatan keuangan, harga vs nilai, kelayakan untuk investor defensive/enterprising, risiko). Ditambah **skor risiko berbasis aturan** (Altman Z/Z'', tren utang, pinjaman bank vs penjualan, konsistensi laba, kualitas arus kas), **pemantauan harga semua saham IDX**, **riwayat dividen otomatis**, grafik, dan **riwayat analisis**.
 
 > Alat bantu hitung, bukan saran investasi.
 
-## Alur kerja
+## Cara pakai
 
-```
-PDF laporan keuangan ──(AI gratis: Claude/Gemini/ChatGPT + template prompt)──► file JSON
-                                                                                  │
-harga saham (manual / Google Sheets GOOGLEFINANCE) ──────────────────────────────►│
-                                                                                  ▼
-                                        mesin perhitungan (kode ini, deterministik, teruji)
-                                                                                  │
-                                                                                  ▼
-                       laporan: metrik, valuasi, kriteria Graham, skor risiko, riwayat
-                                                                                  │
-                                         (opsional) salin ke AI untuk ditafsirkan ▼
-```
+1. **Pantau pasar**: halaman menampilkan harga semua saham IDX (diperbarui tiap 5 menit di jam bursa), bisa dicari dan diurutkan.
+2. **Unggah laporan keuangan** yang Anda punya: Excel dari [IDX](https://www.idx.co.id/id/perusahaan-tercatat/laporan-keuangan-dan-tahunan) (`FinancialStatement-<tahun>-<Tahunan|I|II|III>-<KODE>.xlsx`) atau JSON hasil AI dari PDF. Satu file pun cukup; analisis langsung berjalan.
+3. **Data lain diambil otomatis**: harga dan riwayat dividen (tahun dividen berturut-turut) (lihat [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md)). Semua bisa diganti manual di "Pengaturan lanjutan". Geser **g** (perkiraan pertumbuhan); hasil langsung dihitung ulang.
+   - Ingin hasil lebih lengkap? Halaman menunjukkan file IDX tambahan yang menambah tahun data (opsional). Situs IDX memblokir unduhan otomatis, jadi file itu hanya bisa diunduh manual.
+4. Baca **kesimpulan**, lalu telusuri tab Ringkasan, Grafik, Kriteria Graham, Risiko, dan Semua angka. Simpan ke riwayat bila perlu.
 
-**Mengapa dipisah?** AI bagus membaca PDF dan menjelaskan, tapi sering salah berhitung. Jadi AI hanya dipakai untuk (1) mengubah PDF ke JSON dan (2) menafsirkan hasil. Semua perhitungan dilakukan kode ini dan diuji dengan contoh angka dari buku.
+Tidak ada file Excel? Ubah PDF laporan ke JSON dengan AI memakai [template prompt](docs/PROMPT_PDF_KE_JSON.md), lalu unggah file JSON-nya. Terminal juga bisa: `node src/cli.js data/*.json --price 9875 --g 5 --bond 6.5`.
 
-1. **PDF → JSON.** Lampirkan PDF ke AI, tempel [template prompt PDF → JSON](docs/PROMPT_PDF_KE_JSON.md), simpan jawabannya sebagai `.json`. Satu file per PDF; periode boleh bulanan, kuartalan, semesteran, 9 bulan, atau tahunan. Skema: [docs/SKEMA_JSON.md](docs/SKEMA_JSON.md).
-2. **Hitung.** Buka halaman web (lihat di bawah), unggah semua file JSON, isi harga, klik *Hitung analisis*. Atau di terminal: `node src/cli.js BBCA_FY2024.json BBCA_9M2025.json --price 9875 --g 5 --bond 6.5`.
-3. **Tafsirkan (opsional).** Klik *Salin teks + prompt untuk analisa AI*, tempel ke Claude/AI lain ([prompt](docs/PROMPT_ANALISA.md)).
+**Pembagian kerja:** semua perhitungan dilakukan kode ini dan diuji dengan contoh angka dari buku. AI hanya opsional, untuk mengubah PDF ke JSON atau menafsirkan hasil ([prompt](docs/PROMPT_ANALISA.md)).
 
 ### Periode yang tidak setahun penuh
 
@@ -40,14 +31,6 @@ Rumus seperti P/E, earnings yield, coverage, dan perputaran persediaan butuh lab
 
 Angka neraca tidak pernah disetahunkan.
 
-### Memakai Claude di Antigravity
-
-Claude di Antigravity bisa membaca PDF dan menjalankan perintah terminal di repo ini. Contoh instruksi:
-
-> Ubah `laporan/BBCA_Q3_2025.pdf` ke JSON sesuai `docs/PROMPT_PDF_KE_JSON.md`, simpan ke `data/BBCA_9M2025.json`, lalu jalankan `node src/cli.js data/BBCA_*.json --price 9875 --bond 6.5` dan tafsirkan hasilnya dengan `docs/PROMPT_ANALISA.md`.
-
-Dengan begitu angka dihitung oleh mesin, bukan ditebak oleh AI.
-
 ## Halaman web gratis di GitHub Pages
 
 Repo ini publik, jadi GitHub Pages gratis dan cukup untuk pemakaian pribadi; tidak perlu hosting berbayar karena semua perhitungan berjalan di browser dan data **tidak dikirim ke server mana pun**.
@@ -58,9 +41,17 @@ Catatan: file JSON yang Anda unggah di halaman web tidak ikut tersimpan di repo.
 
 Menjalankan secara lokal (tanpa internet): `npm run serve` lalu buka `http://localhost:8000`. (Membuka `index.html` langsung dengan klik dua kali tidak bisa karena browser memblokir modul JavaScript dari `file://`.)
 
-## Harga saham
+## Data pasar otomatis
 
-Default diisi manual. Opsi otomatis gratis: Google Sheets dengan `=GOOGLEFINANCE("IDX:BBCA","price")` yang dipublikasikan sebagai CSV; halaman web bisa membaca link CSV itu. Situs Google Finance, Bibit, dan IPOT tidak bisa dibaca langsung dari halaman web (diblokir browser dan tanpa API publik). Detail dan batasan riwayat harga: [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md).
+Workflow GitHub Actions terjadwal (gratis) mengambil harga semua saham IDX dan yield SBN 10 tahun tiap 5 menit di jam bursa, serta daftar saham, riwayat harga, dan dividen sekali sehari. Hasilnya disimpan di branch `price-data` dan dibaca halaman web. Halaman memuat ulang data saat dibuka dan tiap 2 menit. Harga per detik tidak tersedia gratis (Yahoo tertunda ±15 menit). Detail: [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md).
+
+### Kenapa yield obligasi pemerintah (SBN) dipakai?
+
+Graham selalu membandingkan saham dengan alternatif paling aman. *The Intelligent Investor* Bab 20: earnings yield saham (laba / harga) harus jauh di atas bunga obligasi berkualitas; kalau selisihnya tipis, obligasi memberi hasil serupa dengan risiko lebih kecil, jadi saham itu tidak punya margin of safety. Bab 14 memakai bunga obligasi untuk batas P/E wajar. Yield SBN tidak dipakai untuk menghitung nilai perusahaan, hanya sebagai pembanding. Angkanya diambil otomatis tiap 5 menit di jam bursa (endpoint quote publik CNBC, gratis); cadangannya [`prices/sbn10y.json`](prices/sbn10y.json) (Trading Economics, 7,79% per 2 Desember 2026). Bisa diganti sementara di pengaturan lanjutan.
+
+## Identitas tampilan
+
+Nama **Finance Advisor**, logo perisai merah dengan batang emas ([assets/logo.svg](assets/logo.svg)), dan warna merah tua + kuning emas yang terinspirasi sampul klasik *The Intelligent Investor*. Warna diatur lewat token di awal `style.css` (`--accent`, `--gold`).
 
 ## Struktur kode
 
@@ -72,7 +63,13 @@ Default diisi manual. Opsi otomatis gratis: Google Sheets dengan `=GOOGLEFINANCE
 | `src/engine/formulas.js` | Rumus Graham sebagai fungsi murni, dengan halaman sumber |
 | `src/engine/analyze.js` | Menyusun metrik, valuasi, dan kriteria |
 | `src/engine/risk.js` | Skor risiko berbasis aturan |
-| `src/engine/price.js` | Harga dari CSV Google Sheets |
+| `src/engine/price.js` | Membaca data harga otomatis |
+| `src/engine/market-data.js` | Dividen berturut-turut dan data tahunan pelengkap dari data pasar |
+| `src/engine/advice.js` | Rekomendasi file yang perlu diunggah |
+| `src/engine/conclusion.js` | Kesimpulan dalam bahasa sehari-hari |
+| `src/importers/` | Pembaca file Excel IDX (tanpa dependensi) |
+| `src/ui/charts.js` | Grafik SVG |
+| `scripts/update-prices.js`, `.github/workflows/prices.yml` | Pengambil data pasar terjadwal (semua saham IDX) |
 | `src/engine/history.js` | Ringkasan untuk riwayat analisis |
 | `src/cli.js` | Perintah terminal |
 | `index.html`, `app.js`, `style.css` | Halaman web |

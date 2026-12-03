@@ -1,0 +1,61 @@
+name: harga-saham
+# Data pasar semua saham IDX, disimpan di branch `price-data` (satu commit, ditimpa setiap kali,
+# supaya riwayat branch main tetap bersih). Halaman web membaca file-file ini lewat raw.githubusercontent.com.
+#   quick: harga terkini semua saham + yield SBN 10 tahun, tiap 5 menit di jam bursa (GitHub bisa menunda beberapa menit)
+#   full : daftar saham, riwayat harga, dividen, EPS tahunan, yield obligasi; sekali sehari setelah bursa tutup
+on:
+  schedule:
+    - cron: '*/5 2-9 * * 1-5'    # tiap 5 menit (batas tercepat GitHub), 09.00-16.55 WIB, Senin-Jumat
+    - cron: '30 10 * * 1-5'      # 17.30 WIB: mode full
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'quick (harga saja) atau full (semua data)'
+        required: false
+        default: full
+      tickers:
+        description: 'Kode tambahan (pisahkan koma), mis. BBRI,ADRO'
+        required: false
+  push:
+    branches: [main]
+    paths: [prices/tickers.json, scripts/update-prices.js, .github/workflows/prices.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: harga-saham
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ambil data lama dari branch price-data
+        run: |
+          mkdir -p out
+          if git ls-remote --exit-code origin price-data >/dev/null 2>&1; then
+            git fetch -q --depth 1 origin price-data
+            git archive FETCH_HEAD | tar -x -C out
+          fi
+      - name: Ambil data pasar
+        env:
+          EXTRA_TICKERS: ${{ github.event.inputs.tickers }}
+          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '30 10 * * 1-5' && 'full') || (github.event_name == 'push' && 'full') || 'quick' }}
+        run: node scripts/update-prices.js --mode "$MODE" --outdir out
+      - name: Simpan ke branch price-data
+        run: |
+          cd out
+          rm -rf .git
+          git init -q -b price-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          printf 'Data pasar otomatis. Dibuat oleh workflow harga-saham; jangan diedit.\n' > README.md
+          git add -A
+          git commit -q -m "Data pasar $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" price-data

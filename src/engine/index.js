@@ -9,6 +9,7 @@ export { summarizeForHistory, addToHistory } from './history.js';
 
 import { mergeDocuments } from './normalize.js';
 import { analyze } from './analyze.js';
+import { buildConclusion } from './conclusion.js';
 
 /** Satu langkah: daftar { name, data } JSON -> laporan. Melempar Error bila ada kesalahan input. */
 export function runAnalysis(files, opts = {}) {
@@ -20,5 +21,10 @@ export function runAnalysis(files, opts = {}) {
   }
   const report = analyze(doc, opts);
   report.warnings = [...warnings, ...report.warnings];
+  report.conclusion = buildConclusion(report);
   return report;
 }
+export { uploadAdvice, latestPublishedInterim, latestPublishedAnnual } from './advice.js';
+export { autoPriceFor, autoPriceUrl, fetchAutoPrices } from './price.js';
+export { buildConclusion } from './conclusion.js';
+export { marketHistoryUrl, universeUrl, sbnUrl, dividendsByYear, dividendStreak, marketHistoryRows, supplementWithMarketData } from './market-data.js';

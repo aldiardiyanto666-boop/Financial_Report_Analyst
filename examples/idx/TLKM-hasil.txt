@@ -2,6 +2,16 @@ ANALISIS GRAHAM: PT Telkom Indonesia (Persero) Tbk (TLKM), sektor utility
 Neraca per 2026-09-30 (9M2026). Basis laba: TTM (FY lalu + YTD sekarang - YTD tahun lalu) [FY2025 + 9M2026 - 9M2025]
 Harga: —
 
+KESIMPULAN
+TLKM: keuangan belum memenuhi standar Graham.
+- Keuangan belum sekuat standar Graham: Quick ratio sekitar 1 atau lebih (0,80x); Utang jangka panjang tertutup penuh oleh modal kerja (-0,29x); Porsi utang dalam kapitalisasi tidak lebih dari 30% (39,26%).
+- Harga saham belum tersedia, jadi belum bisa dikatakan murah atau mahal. Sebagai patokan: batas harga P/E × P/B 22,5 Rp 2.205,22.
+- Tidak ada kriteria investor defensive yang gagal, tetapi 6 dari 7 uji belum bisa dinilai karena data kurang (1 lulus).
+- Belum memenuhi kriteria investor enterprising: gagal di Current ratio minimal 1,5; Utang <= 110% modal kerja bersih.
+- Skor risiko berbasis aturan 11/100 (rendah; 4 dari 5 komponen terhitung). Altman Z'' = 2,82 (zona aman).
+- Data yang sebaiknya dilengkapi: Harga saham terkini; Riwayat laba tahunan (baru 2 tahun, Graham memakai 10 tahun); Perkiraan pertumbuhan laba g untuk nilai V.
+Kesimpulan dihasilkan otomatis dari kriteria Graham dan skor aturan. Bukan saran investasi.
+
 PERINGATAN
 ! Harga saham belum diisi: P/E, P/B, earnings yield, dan kriteria harga ditandai "data kurang".
 

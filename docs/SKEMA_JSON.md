@@ -44,8 +44,7 @@ Skema formal (JSON Schema): [`schema/financial-report.schema.json`](../schema/fi
   ],
   "historicalSummary": [ { "year": 2023, "eps": 260, "dividendsPerShare": 100 } ],
   "market": { "price": 3000, "priceDate": "2025-11-28", "source": "input manual" },
-  "assumptions": { "growthRatePct": 5, "bondYieldPct": 6.5 },
-  "newsNotes": [ { "date": "2025-11-02", "source": "Kontan", "summary": "…", "sentiment": "negatif", "riskFlag": true } ]
+  "assumptions": { "growthRatePct": 5, "bondYieldPct": 6.5 }
 }
 ```
 
@@ -160,14 +159,13 @@ Catatan pengisian untuk laporan Indonesia (PSAK):
 
 Kriteria Graham butuh deret panjang: laba positif 10 tahun, pertumbuhan EPS 10 tahun, dividen 20 tahun, coverage rata-rata 7-10 tahun. Laporan tahunan (annual report) biasanya memuat "Ikhtisar Keuangan" 5 tahun. Masukkan ke `historicalSummary` (angka rupiah memakai `unit` file yang sama). Tahun yang juga ada sebagai periode `FY` akan memakai angka dari periode itu.
 
-## market, assumptions, newsNotes
+## market dan assumptions
 
 - `market.price` / `priceDate` / `source`: harga saham. Bisa juga diisi di halaman web (menimpa isi file).
 - `assumptions.growthRatePct`: g untuk V = EPS × (8,5 + 2g), persen per tahun.
 - `assumptions.bondYieldPct`: imbal hasil obligasi pembanding (mis. SBN 10 tahun), persen.
 - `assumptions.aaaYieldPct`: Y untuk rumus revisi 1974 (opsional, bukan dari buku).
 - `assumptions.minRevenueForSize`: batas pendapatan minimum (rupiah penuh) untuk kriteria ukuran defensive.
-- `newsNotes[]`: `{date, source, url, summary, sentiment: positif|netral|negatif, riskFlag}`.
 
 ## Cara mesin memilih basis laba setahun
 

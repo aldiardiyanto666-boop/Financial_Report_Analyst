@@ -207,21 +207,5 @@
     "growthRatePct": 5,
     "bondYieldPct": 6.5,
     "minRevenueForSize": 1000000000000
-  },
-  "newsNotes": [
-    {
-      "date": "2025-10-15",
-      "source": "contoh berita (fiktif)",
-      "summary": "Perusahaan mengumumkan ekspansi pabrik baru senilai Rp500 miliar yang dibiayai kas internal dan pinjaman bank.",
-      "sentiment": "netral",
-      "riskFlag": false
-    },
-    {
-      "date": "2025-11-02",
-      "source": "contoh berita (fiktif)",
-      "summary": "Harga bahan baku utama naik 15% sejak kuartal III; manajemen memperkirakan margin kuartal IV tertekan.",
-      "sentiment": "negatif",
-      "riskFlag": true
-    }
-  ]
+  }
 }

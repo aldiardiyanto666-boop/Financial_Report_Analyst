@@ -108,3 +108,43 @@ export function priceChanges(history) {
     low: Math.min(...closes),
   };
 }
+
+// ---------- Harga otomatis dari GitHub Actions ----------
+// Workflow .github/workflows/prices.yml menjalankan scripts/update-prices.js secara terjadwal dan menyimpan
+// prices/latest.json di branch `price-data`. Halaman web membacanya lewat raw.githubusercontent.com (mengizinkan CORS).
+
+/** URL data harga untuk repo GitHub tertentu. */
+export const autoPriceUrl = (repo) => `https://raw.githubusercontent.com/${repo}/price-data/prices/latest.json`;
+
+/**
+ * Ambil satu ticker dari isi prices/latest.json.
+ * @returns {{ticker, price, time, previousClose, change, currency, source, history: {date, close}[]} | null}
+ */
+export function autoPriceFor(data, ticker) {
+  const t = String(ticker || '').toUpperCase().replace(/^IDX:/, '').replace(/\.JK$/, '');
+  const q = data?.tickers?.[t];
+  if (!q || typeof q.price !== 'number') return null;
+  const history = (q.history || []).map(([date, close]) => ({ date, close })).filter((h) => typeof h.close === 'number');
+  return {
+    ticker: t,
+    price: q.price,
+    time: q.time || data.updatedAt || null,
+    previousClose: q.previousClose ?? null,
+    change: typeof q.previousClose === 'number' && q.previousClose ? q.price / q.previousClose - 1 : null,
+    currency: q.currency || 'IDR',
+    source: data.source || 'otomatis',
+    updatedAt: data.updatedAt || null,
+    history,
+  };
+}
+
+/** Unduh prices/latest.json. Mengembalikan { data, error }. */
+export async function fetchAutoPrices(url, fetchImpl = globalThis.fetch) {
+  try {
+    const res = await fetchImpl(`${url}${url.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
+    if (!res.ok) return { data: null, error: `Data harga otomatis belum tersedia (HTTP ${res.status}).` };
+    return { data: await res.json(), error: null };
+  } catch (e) {
+    return { data: null, error: `Gagal mengambil data harga otomatis: ${e.message}` };
+  }
+}

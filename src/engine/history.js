@@ -31,7 +31,6 @@ export function summarizeForHistory(report) {
     checksPass: countStatus(all, 'lulus'),
     checksFail: countStatus(all, 'gagal'),
     checksNA: countStatus(all, 'data kurang'),
-    newsNotes: report.newsNotes.length,
   };
 }
 

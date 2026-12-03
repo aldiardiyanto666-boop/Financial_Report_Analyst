@@ -1,0 +1,4 @@
+{
+  "_catatan": "Daftar kode saham IDX yang harganya diambil otomatis oleh GitHub Actions (.github/workflows/prices.yml). Tambah atau hapus kode di sini.",
+  "tickers": ["BBCA", "TLKM", "UNVR", "ASII"]
+}

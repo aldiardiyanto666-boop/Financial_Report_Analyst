@@ -2,6 +2,16 @@ ANALISIS GRAHAM: PT Bank Central Asia Tbk. (BBCA), sektor financial
 Neraca per 2026-09-30 (9M2026). Basis laba: TTM (FY lalu + YTD sekarang - YTD tahun lalu) [FY2025 + 9M2026 - 9M2025]
 Harga: —
 
+KESIMPULAN
+BBCA: data belum cukup untuk kesimpulan Graham yang utuh.
+- Sebagai lembaga keuangan, uji neraca Graham untuk perusahaan industri (current ratio, modal kerja, NCAV) tidak berlaku; penilaian bertumpu pada laba, P/E, P/B, dan dividen.
+- Harga saham belum tersedia, jadi belum bisa dikatakan murah atau mahal. Sebagai patokan: batas harga P/E × P/B 22,5 Rp 5.007,20.
+- Tidak ada kriteria investor defensive yang gagal, tetapi 8 dari 8 uji belum bisa dinilai karena data kurang (0 lulus).
+- Tidak ada kriteria investor enterprising yang gagal, tetapi 6 dari 7 uji belum bisa dinilai karena data kurang (1 lulus).
+- Skor risiko berbasis aturan 0/100 (rendah; 1 dari 5 komponen terhitung). Skor ini dihitung dari sedikit komponen, jadi belum bisa diandalkan.
+- Data yang sebaiknya dilengkapi: Harga saham terkini; Riwayat laba tahunan (baru 2 tahun, Graham memakai 10 tahun); Perkiraan pertumbuhan laba g untuk nilai V.
+Kesimpulan dihasilkan otomatis dari kriteria Graham dan skor aturan. Bukan saran investasi.
+
 PERINGATAN
 ! Sektor keuangan (bank/asuransi/multifinance): neraca tidak dibagi lancar/tidak lancar seperti industri, jadi current ratio, quick ratio, NCAV, dan kapitalisasi utang Graham tidak bermakna. Fokus pada P/E, P/B, dan dividen.
 ! Harga saham belum diisi: P/E, P/B, earnings yield, dan kriteria harga ditandai "data kurang".
