@@ -1,14 +1,20 @@
 /* Warna: ganti token di sini untuk menyesuaikan identitas visual (lihat README, bagian "Bahan dari Anda"). */
+/* Warna Finance Advisor: merah tua dan kuning emas, terinspirasi sampul klasik The Intelligent Investor
+   (judul merah di atas kertas krem). Ganti token di sini untuk menyesuaikan identitas visual. */
 :root {
   color-scheme: light;
-  --bg: #f4f3ef;
-  --card: #ffffff;
-  --text: #1b1b19;
-  --muted: #67655e;
-  --line: #e4e1d9;
-  --accent: #1f5f8b;
-  --accent-soft: #e6eff6;
+  --bg: #f8f4ea;
+  --card: #fffdf8;
+  --text: #221a16;
+  --muted: #6b6058;
+  --line: #e7dfcf;
+  --accent: #b0231c;
+  --accent-strong: #8e1712;
+  --accent-soft: #fbe9e4;
   --accent-text: #ffffff;
+  --gold: #f4c430;
+  --gold-soft: #fdf3d2;
+  --gold-text: #6a4b00;
   --pass: #17683b;
   --pass-bg: #e2f2e8;
   --fail: #a3302b;
@@ -17,23 +23,27 @@
   --na-bg: #f5eed4;
   --warn-bg: #fff7de;
   --warn-line: #e8cf7a;
-  --series-1: #257de0;
-  --series-1-soft: rgba(37, 125, 224, 0.12);
-  --series-muted: #a9c8ef;
-  --grid: #ebe8e1;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --series-1: #b0231c;
+  --series-1-soft: rgba(176, 35, 28, 0.10);
+  --series-muted: #e9b9b3;
+  --grid: #ece5d6;
+  --shadow: 0 1px 2px rgba(60, 30, 10, 0.05), 0 4px 16px rgba(60, 30, 10, 0.05);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #141413;
-    --card: #1e1e1c;
-    --text: #ecebe6;
-    --muted: #a3a199;
-    --line: #34332e;
-    --accent: #6fb0de;
-    --accent-soft: #1d2c37;
-    --accent-text: #0d1820;
+    --bg: #17110e;
+    --card: #221a16;
+    --text: #f3ebe1;
+    --muted: #b0a597;
+    --line: #3a2f28;
+    --accent: #ff7b6b;
+    --accent-strong: #ff9a8c;
+    --accent-soft: #3a1d19;
+    --accent-text: #2a0b07;
+    --gold: #f4c430;
+    --gold-soft: #3a3014;
+    --gold-text: #f6d77a;
     --pass: #7fd3a0;
     --pass-bg: #1b3125;
     --fail: #f19a92;
@@ -42,20 +52,21 @@
     --na-bg: #35301a;
     --warn-bg: #332d19;
     --warn-line: #6b5c25;
-    --series-1: #338ced;
-    --series-1-soft: rgba(51, 140, 237, 0.16);
-    --series-muted: #2d4c70;
-    --grid: #2b2a26;
+    --series-1: #ff8a7a;
+    --series-1-soft: rgba(255, 138, 122, 0.14);
+    --series-muted: #6a3a33;
+    --grid: #2f2621;
     --shadow: none;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #141413; --card: #1e1e1c; --text: #ecebe6; --muted: #a3a199; --line: #34332e;
-  --accent: #6fb0de; --accent-soft: #1d2c37; --accent-text: #0d1820;
+  --bg: #17110e; --card: #221a16; --text: #f3ebe1; --muted: #b0a597; --line: #3a2f28;
+  --accent: #ff7b6b; --accent-strong: #ff9a8c; --accent-soft: #3a1d19; --accent-text: #2a0b07;
+  --gold: #f4c430; --gold-soft: #3a3014; --gold-text: #f6d77a;
   --pass: #7fd3a0; --pass-bg: #1b3125; --fail: #f19a92; --fail-bg: #3b211f; --na: #e3cf7c; --na-bg: #35301a;
-  --warn-bg: #332d19; --warn-line: #6b5c25; --series-1: #338ced; --series-1-soft: rgba(51, 140, 237, 0.16);
-  --series-muted: #2d4c70; --grid: #2b2a26; --shadow: none;
+  --warn-bg: #332d19; --warn-line: #6b5c25; --series-1: #ff8a7a; --series-1-soft: rgba(255, 138, 122, 0.14);
+  --series-muted: #6a3a33; --grid: #2f2621; --shadow: none;
 }
 
 * { box-sizing: border-box; }
@@ -220,3 +231,33 @@ footer a, .card a:not(.button) { color: var(--accent); }
   .timeline { grid-template-columns: repeat(6, 1fr); }
   td.src, th:last-child:empty { display: none; }
 }
+
+/* Finance Advisor: kepala halaman, pantau pasar, data otomatis */
+.masthead { background: linear-gradient(135deg, var(--accent-strong), var(--accent)); border-bottom: 4px solid var(--gold); color: #fff; }
+.masthead .top { padding-top: 22px; padding-bottom: 20px; }
+.masthead h1 { font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 700; letter-spacing: 0.01em; color: #fff; }
+.masthead .sub { color: rgba(255, 255, 255, 0.86); }
+.masthead .logo { border-radius: 0; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .masthead { background: linear-gradient(135deg, #5c0f0b, #8e1712); } }
+:root[data-theme="dark"] .masthead { background: linear-gradient(135deg, #5c0f0b, #8e1712); }
+.step { background: var(--gold); color: #3b2a00; font-weight: 700; }
+h2 { font-family: Georgia, "Times New Roman", serif; }
+.market-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.market-tools input { flex: 1 1 220px; width: auto; }
+.market-tools .chips { margin: 0; }
+.market-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 14px; }
+.market-list p { grid-column: 1 / -1; margin: 6px 0 0; }
+.mrow { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: baseline; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; font-variant-numeric: tabular-nums; font-size: 14px; }
+.mrow:hover { border-color: var(--gold); background: var(--gold-soft); }
+.mrow.has { border-left: 3px solid var(--accent); }
+.mrow .nm { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mrow .chg { font-size: 12.5px; min-width: 62px; text-align: right; }
+.auto-box { background: var(--gold-soft); border-radius: 10px; padding: 12px 14px; font-size: 13px; }
+.auto-box .k { font-size: 12px; color: var(--gold-text); font-weight: 600; margin-bottom: 4px; }
+.auto-box div + div { margin-top: 4px; }
+details.advanced { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+details.advanced summary, .downloads summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+details.advanced .price-grid { margin-top: 12px; }
+.why { max-width: 760px; line-height: 1.5; margin: 12px 0 0; }
+.mrow .id { display: flex; flex-direction: column; min-width: 0; }
+.mrow .px { white-space: nowrap; }

@@ -81,7 +81,7 @@ export function supplementWithMarketData(files, market, opts = {}) {
   out[0] = { ...out[0], data: { ...firstData, historicalSummary: [...rows, ...(firstData.historicalSummary || [])] } };
   if (streak && !hasManual) {
     const last = out.length - 1;
-    out[last] = { ...out[last], data: { ...out[last].data, company: { ...out[last].data.company, consecutiveDividendYears: streak.years } } };
+    out[last] = { ...out[last], data: { ...out[last].data, company: { ...out[last].data.company, consecutiveDividendYears: streak.years, dividendYearsSource: `riwayat dividen ${market.source || 'Yahoo Finance'}${streak.cappedByData ? `, data mulai ${streak.dataFrom} (bisa lebih panjang)` : ''}` } } };
   }
   return { files: out, used: { rows: rows.length, dividendStreak: streak, years: rows.map((r) => r.year) } };
 }

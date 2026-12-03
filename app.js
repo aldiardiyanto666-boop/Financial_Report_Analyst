@@ -8,6 +8,11 @@ import {
   fetchAutoPrices,
   summarizeForHistory,
   addToHistory,
+  supplementWithMarketData,
+  marketHistoryUrl,
+  universeUrl,
+  macroUrl,
+  dividendsByYear,
 } from './src/engine/index.js';
 import { idxXlsxToDocument, mergeDocuments as mergeIdxDocs } from './src/importers/idx-financial-statement.js';
 import { fmt, VALUATION_LABELS, CHECK_GROUPS, METHOD_LABELS } from './src/format.js';
@@ -46,6 +51,11 @@ const state = {
   active: null,
   prices: null, // isi prices/latest.json
   priceError: null,
+  market: new Map(), // ticker -> isi prices/history/<KODE>.json (null bila tidak ada)
+  universe: null, // isi prices/universe.json
+  macro: null, // isi prices/macro.json
+  marketSort: store.get('fa.marketSort', 'up'),
+  marketUsed: null,
   report: null,
   tab: store.get('graham.tab', 'ringkasan'),
 };
@@ -127,13 +137,35 @@ function filesFor(ticker) {
       merged = xlsx.map((d, i) => ({ name: `${ticker}-excel-${i + 1}`, data: d }));
     }
   }
-  const files = [...json, ...merged];
+  let files = [...json, ...merged];
   const dy = $('divYears').value;
   if (dy !== '' && files.length) {
     const last = files[files.length - 1];
-    files[files.length - 1] = { ...last, data: { ...last.data, company: { ...last.data.company, consecutiveDividendYears: Number(dy) } } };
+    files[files.length - 1] = { ...last, data: { ...last.data, company: { ...last.data.company, consecutiveDividendYears: Number(dy), dividendYearsSource: 'isian Anda' } } };
+  }
+  // Lengkapi dengan data pasar dari internet (dividen, EPS tahunan). Angka laporan yang diunggah selalu menang.
+  const market = state.market.get(ticker);
+  state.marketUsed = null;
+  if (market && files.length) {
+    const r = supplementWithMarketData(files, market);
+    files = r.files;
+    state.marketUsed = r.used;
   }
   return files;
+}
+
+async function loadMarket(ticker) {
+  if (!ticker || state.market.has(ticker)) return;
+  state.market.set(ticker, null);
+  try {
+    const res = await fetch(`${marketHistoryUrl(REPO, ticker)}?t=${Math.floor(Date.now() / 3600000)}`, { cache: 'no-store' });
+    if (res.ok) {
+      state.market.set(ticker, await res.json());
+      refresh();
+    }
+  } catch {
+    /* data pasar opsional */
+  }
 }
 
 // ---------- Kelengkapan data ----------
@@ -159,7 +191,7 @@ function renderCoverage(doc) {
   for (let y = y0; y <= y1; y++) years.push(y);
   const interim = [...doc.periods].filter((p) => p.months < 12).sort((x, y) => y.endYm - x.endYm)[0];
   const files = state.companies.get(state.active).files;
-  const statusPill = (s) => `<span class="pill ${s === 'ada' ? 'lulus' : s === 'kurang' ? 'gagal' : 'na'}">${s === 'ada' ? 'ada' : s === 'kurang' ? 'perlu' : 'disarankan'}</span>`;
+  const statusPill = (s) => `<span class="pill ${s === 'ada' ? 'lulus' : 'na'}">${s === 'ada' ? 'ada' : 'opsional'}</span>`;
   $('coverage').hidden = false;
   $('coverage').innerHTML = `
     <div class="cov-head">
@@ -177,11 +209,13 @@ function renderCoverage(doc) {
       <div class="downloads">
         ${
           a.downloads.length
-            ? `<b>File yang disarankan untuk diunduh</b>
-               <p class="muted">Satu file Tahunan memuat 2 tahun (tahun itu dan tahun sebelumnya), jadi cukup berselang satu tahun.</p>
+            ? `<b>Analisis sudah berjalan dengan file ini.</b>
+               <p class="muted">Tambahan di bawah hanya untuk hasil yang lebih lengkap. Situs IDX memblokir unduhan otomatis, jadi file ini hanya bisa diunduh manual.</p>
+               <details><summary>File IDX yang bisa menambah data (${a.downloads.length})</summary>
+               <p class="muted">Satu file Tahunan memuat 2 tahun (tahun itu dan tahun sebelumnya).</p>
                <ol>${a.downloads.map((d) => `<li><code>${esc(d.file)}</code><div class="muted">${esc([...new Set(d.reasons)].join(', '))}</div></li>`).join('')}</ol>
-               <a class="button" href="${a.idxUrl}" target="_blank" rel="noopener">Buka halaman laporan keuangan IDX ↗</a>`
-            : '<b>Data sudah lengkap untuk semua kriteria yang bisa diambil dari file IDX.</b>'
+               <a class="button small" href="${a.idxUrl}" target="_blank" rel="noopener">Buka halaman laporan keuangan IDX ↗</a></details>`
+            : '<b>Data sudah lengkap untuk semua kriteria.</b>'
         }
       </div>
     </div>`;
@@ -189,16 +223,96 @@ function renderCoverage(doc) {
 
 // ---------- Harga ----------
 async function loadPrices() {
-  const { data, error } = await fetchAutoPrices(autoPriceUrl(REPO));
+  const getJson = async (url) => {
+    try {
+      const res = await fetch(`${url}?t=${Math.floor(Date.now() / 300000)}`, { cache: 'no-store' });
+      return res.ok ? await res.json() : null;
+    } catch {
+      return null;
+    }
+  };
+  const [{ data, error }, universe, macro] = await Promise.all([fetchAutoPrices(autoPriceUrl(REPO)), getJson(universeUrl(REPO)), getJson(macroUrl(REPO))]);
   state.prices = data;
   state.priceError = error;
+  state.universe = universe;
+  state.macro = macro;
+  renderMarket();
   refresh();
 }
+// Harga diperbarui di server tiap ±15 menit pada jam bursa; halaman ikut memuat ulang.
+setInterval(() => document.visibilityState === 'visible' && loadPrices(), 5 * 60 * 1000);
+
+function bondYield() {
+  const v = $('bond').value;
+  if (v !== '') return { value: Number(v), source: 'isian Anda' };
+  const m = state.macro?.bondYield10y;
+  if (m && Number.isFinite(m.value)) return { value: m.value, source: `otomatis, ${m.date.slice(0, 7)}`, auto: m };
+  return { value: 6.5, source: 'perkiraan bawaan (data otomatis belum tersedia)' };
+}
+
+// ---------- Pantau pasar ----------
+function renderMarket() {
+  const box = $('marketList');
+  const tick = state.prices?.tickers || {};
+  const names = state.universe?.tickers || {};
+  const codes = Object.keys(tick);
+  if (!codes.length) {
+    $('marketInfo').textContent = state.priceError || 'Data pasar belum tersedia.';
+    box.innerHTML = '<p class="hint">Data harga dibuat oleh workflow GitHub Actions "harga-saham" setelah PR digabung ke main.</p>';
+    return;
+  }
+  const t = state.prices.updatedAt ? new Date(state.prices.updatedAt) : null;
+  $('marketInfo').textContent = `${codes.length.toLocaleString('id-ID')} saham dipantau${t ? ` · diperbarui ${t.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}`;
+  const q = $('marketSearch').value.trim().toLowerCase();
+  const chg = (c) => (tick[c].previousClose ? tick[c].price / tick[c].previousClose - 1 : 0);
+  let rows = codes.filter((c) => !q || c.toLowerCase().includes(q) || String(names[c]?.name || '').toLowerCase().includes(q));
+  if (state.marketSort === 'code') rows.sort();
+  else rows.sort((a, b) => (state.marketSort === 'up' ? chg(b) - chg(a) : chg(a) - chg(b)));
+  const total = rows.length;
+  rows = rows.slice(0, q ? 60 : 12);
+  for (const b of $('marketSort').querySelectorAll('[data-sort]')) b.setAttribute('aria-pressed', String(b.dataset.sort === state.marketSort));
+  box.innerHTML = rows.length
+    ? rows
+        .map((c) => {
+          const x = chg(c);
+          const has = state.companies.has(c);
+          return `<div class="mrow${has ? ' has' : ''}" data-code="${esc(c)}">
+            <span class="id"><b class="code">${esc(c)}</b><span class="nm">${esc(names[c]?.name || '')}</span></span>
+            <span class="px">${fmt(tick[c].price, 'perShare')}</span>
+            <span class="chg ${x > 0 ? 'up' : x < 0 ? 'down' : ''}">${x > 0 ? '▲' : x < 0 ? '▼' : ''} ${fmt(Math.abs(x), 'pct')}</span>
+          </div>`;
+        })
+        .join('') + (total > rows.length ? `<p class="muted small">${total - rows.length} lainnya. Ketik kode atau nama untuk mencari.</p>` : '')
+    : '<p class="hint">Tidak ada yang cocok.</p>';
+}
+$('marketSearch').addEventListener('input', renderMarket);
+$('marketSort').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sort]');
+  if (!b) return;
+  state.marketSort = b.dataset.sort;
+  store.set('fa.marketSort', state.marketSort);
+  renderMarket();
+});
+$('marketList').addEventListener('click', (e) => {
+  const r = e.target.closest('[data-code]');
+  if (!r) return;
+  const c = r.dataset.code;
+  if (state.companies.has(c)) {
+    state.active = c;
+    refresh();
+    $('priceCard').scrollIntoView({ behavior: 'smooth' });
+  } else {
+    $('loadMsg').textContent = `Untuk menganalisis ${c}, unggah laporan keuangannya (Excel IDX atau JSON) di langkah 1.`;
+    $('dataCard').scrollIntoView({ behavior: 'smooth' });
+  }
+});
 
 function currentPrice() {
   const manual = $('priceManual').value;
   if (manual !== '' && Number(manual) > 0) return { value: Number(manual), date: new Date().toISOString().slice(0, 10), source: 'input manual', auto: null };
   const auto = state.active ? autoPriceFor(state.prices, state.active) : null;
+  const m = state.active ? state.market.get(state.active) : null;
+  if (auto && m?.daily?.length) auto.history = m.daily.map(([date, close]) => ({ date, close }));
   if (auto) return { value: auto.price, date: (auto.time || '').slice(0, 10), source: auto.source, auto };
   return { value: null, auto: null };
 }
@@ -221,11 +335,32 @@ function renderPrice() {
   } else if (p.source === 'input manual') {
     $('priceInfo').textContent = 'Memakai harga manual.';
   } else if (state.prices && state.active) {
-    $('priceInfo').innerHTML = `Harga otomatis belum tersedia untuk ${esc(state.active)}. Tambahkan kodenya di <a href="https://github.com/${REPO}/edit/main/prices/tickers.json" target="_blank" rel="noopener">prices/tickers.json</a> (diperbarui dalam ±30 menit di jam bursa), atau isi harga manual.`;
+    $('priceInfo').innerHTML = `Harga otomatis belum tersedia untuk ${esc(state.active)} (kode baru atau tidak dikenal Yahoo). Kode bisa ditambahkan di <a href="https://github.com/${REPO}/edit/main/prices/tickers.json" target="_blank" rel="noopener">prices/tickers.json</a>, atau isi harga manual.`;
   } else {
     $('priceInfo').textContent = state.priceError ? `${state.priceError} Isi harga manual.` : 'Memuat harga otomatis…';
   }
 }
+function renderAutoFacts() {
+  const b = bondYield();
+  const u = state.marketUsed;
+  const m = state.active ? state.market.get(state.active) : null;
+  const facts = [];
+  facts.push(`Yield obligasi pemerintah 10 th: <b>${fmt(b.value / 100, 'pct')}</b> <span class="muted">(${esc(b.source)})</span>`);
+  if ($('divYears').value !== '') facts.push(`Dividen berturut-turut: <b>${esc($('divYears').value)} tahun</b> <span class="muted">(isian Anda)</span>`);
+  else if (u?.dividendStreak) {
+    const d = u.dividendStreak;
+    facts.push(
+      d.years
+        ? `Dividen berturut-turut: <b>${d.cappedByData ? 'minimal ' : ''}${d.years} tahun</b> <span class="muted">(${d.from}-${d.to}${d.cappedByData ? `, data mulai ${d.dataFrom}` : ''})</span>`
+        : `Dividen berturut-turut: <b>0 tahun</b> <span class="muted">${d.to ? `(terakhir ${d.to})` : '(tidak ada catatan dividen)'}</span>`,
+    );
+  } else facts.push(`Dividen berturut-turut: <span class="muted">${m === undefined || m === null ? 'data internet belum tersedia untuk kode ini' : 'tidak ada data'}</span>`);
+  if (u?.years?.length) facts.push(`Data tahunan tambahan (EPS/dividen): <b>${u.years[0]}-${u.years.at(-1)}</b> <span class="muted">(hanya mengisi tahun yang tidak ada di file Anda)</span>`);
+  $('autoFacts').innerHTML = facts.map((f) => `<div>${f}</div>`).join('');
+  const a = state.macro?.bondYield10y;
+  $('bondInfo').textContent = a ? `Otomatis: ${String(a.value).replace('.', ',')}% (${a.date.slice(0, 7)}, sumber FRED/OECD). Kosongkan untuk memakai angka ini.` : 'Kosongkan untuk memakai perkiraan bawaan 6,5%.';
+}
+
 let timer;
 const recalcSoon = () => {
   clearTimeout(timer);
@@ -237,14 +372,15 @@ $('divYears').addEventListener('input', () => {
   recalcSoon();
 });
 $('bond').addEventListener('input', () => {
-  store.set('graham.bond', $('bond').value);
+  store.set('fa.bond', $('bond').value);
   recalcSoon();
 });
 $('g').addEventListener('input', () => {
   $('gVal').textContent = String($('g').value).replace('.', ',');
   recalcSoon();
 });
-if (store.get('graham.bond', null)) $('bond').value = store.get('graham.bond');
+if (store.get('fa.bond', null)) $('bond').value = store.get('fa.bond');
+if ($('bond').value !== '') $('bond').closest('details').open = true;
 
 // ---------- Analisis ----------
 function refresh() {
@@ -257,6 +393,7 @@ function refresh() {
     $('coverage').hidden = true;
     return;
   }
+  loadMarket(state.active);
   const files = filesFor(state.active);
   const { doc, errors } = mergeNormalized(files);
   if (errors.length) {
@@ -265,6 +402,8 @@ function refresh() {
   }
   renderCoverage(doc);
   renderPrice();
+  renderAutoFacts();
+  renderMarket();
   const p = currentPrice();
   try {
     const report = runAnalysis(files, {
@@ -272,7 +411,7 @@ function refresh() {
       priceDate: p.date,
       priceSource: p.source,
       growthRatePct: Number($('g').value),
-      bondYieldPct: $('bond').value === '' ? undefined : Number($('bond').value),
+      bondYieldPct: bondYield().value,
     });
     report.priceHistory = p.auto ? p.auto.history : null;
     state.report = report;
@@ -340,7 +479,7 @@ function renderReport(r) {
       ${tile('Current ratio', fmt(m.currentRatio.value, 'x'), 'Graham: ≥ 2')}
     </div>
     <h3>Harga dibanding patokan nilai Graham</h3>
-    <p class="muted">Batang biru: patokan di atas harga (ada ruang). Batang pucat: patokan di bawah harga. Arahkan kursor untuk selisihnya.</p>
+    <p class="muted">Batang tegas: patokan di atas harga (ada ruang). Batang pucat: patokan di bawah harga. Arahkan kursor untuk selisihnya.</p>
     <div id="valChart"></div>`;
   valuationChart(
     $('valChart'),
@@ -370,12 +509,17 @@ function renderReport(r) {
       <div><h3>Pendapatan per tahun</h3><div id="chRev"></div></div>
       <div><h3>Laba per saham (EPS)</h3><div id="chEps"></div></div>
     </div>
+    <div id="divWrap"><h3>Dividen per saham per tahun</h3><div id="chDiv"></div></div>
     <p class="muted">Batang pucat = 12 bulan terakhir (TTM) atau disetahunkan dari laporan kuartal.</p>`;
   const hist = r.priceHistory || [];
   if (hist.length > 1) lineChart($('chPrice'), hist.map((h) => ({ x: h.date, y: h.close })), { format: (x) => fmt(x, 'perShare', cur), short, label: 'Harga penutupan harian' });
   else $('chPrice').innerHTML = '<p class="hint">Riwayat harga muncul bila harga otomatis tersedia untuk kode ini.</p>';
   columnChart($('chRev'), revItems, { format: (x) => fmt(x, 'money', cur), short, label: 'Pendapatan per tahun' });
   columnChart($('chEps'), epsItems, { format: (x) => fmt(x, 'perShare', cur), short, label: 'EPS per tahun' });
+  const mk = state.market.get(r.company.ticker);
+  const divYears = [...dividendsByYear(mk?.dividends || [])].sort((a, b) => a[0] - b[0]).slice(-20);
+  $('divWrap').hidden = !divYears.length;
+  if (divYears.length) columnChart($('chDiv'), divYears.map(([y, v]) => ({ x: String(y), y: v, muted: y === new Date().getFullYear(), note: y === new Date().getFullYear() ? 'tahun berjalan' : '' })), { format: (x) => fmt(x, 'perShare', cur), short, label: 'Dividen per saham per tahun (Yahoo Finance)' });
 
   // Kriteria
   const filter = store.get('graham.filter', 'semua');

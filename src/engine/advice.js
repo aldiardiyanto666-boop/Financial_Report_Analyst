@@ -106,8 +106,11 @@ export function uploadAdvice(doc, opts = {}) {
   items.push({
     id: 'dividends20',
     label: 'Catatan dividen 20 tahun',
-    status: doc.company?.consecutiveDividendYears ? 'ada' : 'disarankan',
-    detail: 'Tidak ada di file Excel IDX. Lihat "Kebijakan dividen" di laporan tahunan (PDF) atau situs emiten, lalu isi jumlah tahun berturut-turut.',
+    status: doc.company?.consecutiveDividendYears != null ? 'ada' : 'disarankan',
+    detail:
+      doc.company?.consecutiveDividendYears != null
+        ? `${doc.company.consecutiveDividendYears} tahun berturut-turut (otomatis dari riwayat dividen di internet, atau isian Anda).`
+        : 'Diambil otomatis dari riwayat dividen (Yahoo Finance) setelah data pasar tersedia; bisa juga diisi di pengaturan lanjutan.',
   });
 
   return {

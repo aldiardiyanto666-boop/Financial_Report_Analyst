@@ -1,7 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Analis Graham">
-  <!-- Logo sementara. Ganti file ini dengan logo Anda (SVG atau PNG dengan nama sama). -->
-  <rect width="64" height="64" rx="14" fill="#1f5f8b"/>
-  <rect x="14" y="36" width="8" height="14" rx="2" fill="#ffffff" opacity="0.55"/>
-  <rect x="28" y="26" width="8" height="24" rx="2" fill="#ffffff" opacity="0.8"/>
-  <rect x="42" y="16" width="8" height="34" rx="2" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Finance Advisor">
+  <!-- Logo Finance Advisor: perisai merah (keamanan modal, "margin of safety"), tiga batang emas yang naik, dan garis nilai. -->
+  <defs>
+    <linearGradient id="fa-red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c62a22"/>
+      <stop offset="1" stop-color="#8e1712"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 3 L57 11 V30 C57 45 46.5 55.5 32 61 C17.5 55.5 7 45 7 30 V11 Z" fill="url(#fa-red)"/>
+  <path d="M32 7.5 L53 14.2 V30 C53 42.6 44.4 51.6 32 56.6 C19.6 51.6 11 42.6 11 30 V14.2 Z" fill="none" stroke="#f4c430" stroke-width="1.6" opacity="0.9"/>
+  <rect x="18" y="33" width="7" height="13" rx="1.5" fill="#f4c430"/>
+  <rect x="28.5" y="26" width="7" height="20" rx="1.5" fill="#f4c430"/>
+  <rect x="39" y="19" width="7" height="27" rx="1.5" fill="#f4c430"/>
+  <path d="M16 29 L27 23 L34 25 L48 15" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="15" r="2.6" fill="#ffffff"/>
 </svg>
