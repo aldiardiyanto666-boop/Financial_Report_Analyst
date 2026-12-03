@@ -50,7 +50,7 @@ test('data pasar melengkapi, laporan tetap menang', () => {
 test('parser respons Yahoo dan Wikipedia', () => {
   const v8 = { 'BBCA.JK': { symbol: 'BBCA.JK', timestamp: [1764720000, 1764806400], close: [9000, 9100], chartPreviousClose: 8900 } };
   assert.deepEqual(parseSpark(v8).BBCA.price, 9100);
-  const v7 = { spark: { result: [{ symbol: 'TLKM.JK', response: [{ meta: { regularMarketPrice: 3000, chartPreviousClose: 2950, regularMarketTime: 1764806400 }, timestamp: [1], indicators: { quote: [{ close: [2990] }] } }] }] } };
+  const v7 = { spark: { result: [{ symbol: 'TLKM.JK', response: [{ meta: { regularMarketPrice: 3000, previousClose: 2950, regularMarketTime: 1764806400 }, timestamp: [1], indicators: { quote: [{ close: [2990] }] } }] }] } };
   assert.deepEqual([parseSpark(v7).TLKM.price, parseSpark(v7).TLKM.previousClose], [3000, 2950]);
   const wiki = `{| class="wikitable"\n! No !! Kode !! Nama\n|-\n| 1 || [[AALI]] || [[Astra Agro Lestari]]\n|-\n| 2 || '''BBCA''' || Bank Central Asia\n|-\n| 3 || PT || bukan\n|}\nLihat {{IDX|TLKM}}`;
   const m = parseWikiTickers(wiki);
@@ -65,4 +65,14 @@ test('parser yield SBN dari quote CNBC', () => {
   assert.deepEqual([q.value, q.symbol], [7.786, 'ID10Y-ID']);
   assert.equal(parseCnbcQuote({ FormattedQuoteResult: { FormattedQuote: [{ symbol: 'X', last: 'N/A' }] } }), null);
   assert.equal(parseCnbcQuote({}), null);
+});
+
+test('perubahan harian memakai penutupan kemarin, bukan chartPreviousClose (harga awal rentang grafik)', () => {
+  // range=1y: chartPreviousClose = harga setahun lalu (100). Perubahan harian harus dari 1.000 -> 1.010.
+  const day = 86400;
+  const t0 = 1764720000;
+  const q = parseChart({ chart: { result: [{ meta: { regularMarketPrice: 1010, chartPreviousClose: 100, regularMarketTime: t0 + 2 * day + 3600, gmtoffset: 25200 }, timestamp: [t0, t0 + day, t0 + 2 * day], indicators: { quote: [{ close: [990, 1000, 1010] }] } }] } });
+  assert.equal(q.previousClose, 1000);
+  const v8 = { 'MKNT.JK': { symbol: 'MKNT.JK', timestamp: [1, 2, 3], close: [30, 31, 32], chartPreviousClose: 1 } };
+  assert.equal(parseSpark(v8).MKNT.previousClose, 31);
 });

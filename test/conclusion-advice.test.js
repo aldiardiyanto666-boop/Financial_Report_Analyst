@@ -70,13 +70,13 @@ test('harga otomatis: format Yahoo chart -> latest.json -> autoPriceFor', () => 
         {
           meta: { regularMarketPrice: 9875, chartPreviousClose: 9800, currency: 'IDR', regularMarketTime: 1764745200, gmtoffset: 25200 },
           timestamp: [1764572400, 1764658800, 1764745200],
-          indicators: { quote: [{ close: [9700, null, 9875] }] },
+          indicators: { quote: [{ close: [9700, 9800, 9875] }] },
         },
       ],
     },
   });
   assert.equal(q.price, 9875);
-  assert.equal(q.history.length, 2);
+  assert.equal(q.history.length, 3);
   const p = autoPriceFor({ updatedAt: '2026-12-03T03:00:00Z', tickers: { BBCA: q } }, 'bbca.jk');
   assert.equal(p.price, 9875);
   assert.ok(Math.abs(p.change - (9875 / 9800 - 1)) < 1e-12);
