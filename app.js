@@ -350,7 +350,7 @@ function renderAutoFacts() {
         : `Dividen berturut-turut: <b>0 tahun</b> <span class="muted">${d.to ? `(terakhir ${d.to})` : '(tidak ada catatan dividen)'}</span>`,
     );
   } else facts.push(`Dividen berturut-turut: <span class="muted">${m === undefined || m === null ? 'data internet belum tersedia untuk kode ini' : 'tidak ada data'}</span>`);
-  if (u?.years?.length) facts.push(`Data tahunan tambahan (EPS/dividen): <b>${u.years[0]}-${u.years.at(-1)}</b> <span class="muted">(hanya mengisi tahun yang tidak ada di file Anda)</span>`);
+  if (u?.years?.length) facts.push(`Dividen per tahun dari internet: <b>${u.years[0]}-${u.years.at(-1)}</b> <span class="muted">(hanya mengisi tahun yang tidak ada di file Anda)</span>`);
   $('autoFacts').innerHTML = facts.map((f) => `<div>${f}</div>`).join('');
 }
 
