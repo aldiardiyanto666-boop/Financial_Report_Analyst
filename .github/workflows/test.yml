@@ -11,6 +11,8 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - name: Uji ambil harga (sumber eksternal, tidak memblokir)
+      - name: Uji ambil data pasar (sumber eksternal, tidak memblokir)
         continue-on-error: true
-        run: node scripts/update-prices.js --check --tickers BBCA
+        run: |
+          node scripts/update-prices.js --check --mode full --limit 6 --tickers BBCA,TLKM,UNVR,ASII,ADRO,BBRI
+          node scripts/update-prices.js --check --mode quick --outdir /tmp/none --limit 60
