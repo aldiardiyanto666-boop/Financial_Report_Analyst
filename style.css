@@ -322,3 +322,18 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 .scr-tests .pill { white-space: normal; }
 .scr-score { font-variant-numeric: tabular-nums; }
 .scr-table tr.detail td > * { position: sticky; left: 8px; max-width: min(100%, calc(100vw - 72px)); }
+
+/* Bandingkan */
+.cmp-form { display: flex; gap: 8px; max-width: 420px; margin-top: 10px; }
+.cmp-form input { text-transform: uppercase; }
+.cmp-form button { white-space: nowrap; }
+.cmp-table th.num { text-align: right; }
+.cmp-table td.cmp-best { background: var(--pass-bg); color: var(--pass); font-weight: 650; }
+.cmp-table .cmp-sector { color: var(--muted); background: var(--bg); }
+.cmp-summary { margin: 12px 0; padding-left: 20px; }
+.cmp-summary li { margin: 4px 0; }
+.cmp-form input::placeholder { text-transform: none; }
+.pagenav { overflow-x: auto; scrollbar-width: none; }
+.pagenav::-webkit-scrollbar { display: none; }
+.pagenav a { white-space: nowrap; }
+@media (max-width: 480px) { .pagenav a { padding: 8px 10px 9px; font-size: 13.5px; } }

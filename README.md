@@ -52,6 +52,8 @@ Workflow GitHub Actions terjadwal (gratis) mengambil harga semua saham IDX dan y
 
 Menu **Screener** menyaring semua saham IDX dengan kriteria Graham (defensive, enterprising, net-net, Graham Number) plus filter sektor, P/E, P/B, dividend yield, dan ROE ([`src/engine/screener.js`](src/engine/screener.js)). Datanya `prices/fundamentals.json` di branch `price-data`, dibuat mode full workflow dari Yahoo Finance (quote: EPS, nilai buku, dividen; fundamentals-timeseries: laporan tahunan ringkas ±4 tahun; assetProfile: sektor). Ini saringan awal; data 10/20 tahun dan angka laporan resmi tetap lewat analisis lengkap.
 
+Menu **Bandingkan** menaruh 2-4 saham berdampingan (P/E, P/B, P/E × P/B, harga vs Graham Number, dividend yield, ROE, current ratio, utang/modal kerja, pertumbuhan EPS, uji defensive) dengan **median sektornya**, ditambah ringkasan bahasa sehari-hari ([`src/engine/compare.js`](src/engine/compare.js)). Median dipakai karena lebih tahan terhadap angka ekstrem daripada rata-rata.
+
 ### Bagaimana g otomatis dihitung?
 
 Graham tidak memberi rumus g, tetapi meminta perkiraan yang konservatif dan mengingatkan bahwa pertumbuhan di atas ±7-8% per tahun sulit dipercaya. Aturan di [`src/engine/growth.js`](src/engine/growth.js):
@@ -102,6 +104,7 @@ Situs (GitHub Pages) ikut berubah sekitar 10 menit setelah PR pembatalan digabun
 | `src/engine/analyze.js` | Menyusun metrik, valuasi, dan kriteria |
 | `src/engine/risk.js` | Skor risiko berbasis aturan |
 | `src/engine/screener.js`, `src/ui/screener.js` | Screener Graham semua saham IDX |
+| `src/engine/compare.js`, `src/ui/compare.js` | Perbandingan 2-4 saham + median sektor |
 | `src/engine/quality.js` | ROE, ROIC, Piotroski F-score, kualitas laba |
 | `src/engine/price.js` | Membaca data harga otomatis |
 | `src/engine/market-data.js` | Dividen berturut-turut dan data tahunan pelengkap dari data pasar |

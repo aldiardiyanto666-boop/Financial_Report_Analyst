@@ -1,5 +1,6 @@
 // Halaman Screener: saring semua saham IDX dengan kriteria Graham dari prices/fundamentals.json.
-import { runScreen, PRESETS, sectorsIn, sectorLabel, fundamentalsUrl } from '../engine/screener.js';
+import { runScreen, PRESETS, sectorsIn, sectorLabel } from '../engine/screener.js';
+import { loadFundamentals, NO_DATA_HINT } from './fundamentals-data.js';
 import { fmt } from '../format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -58,9 +59,8 @@ export function initScreener(ctx) {
     if (st.data || st.loading) return st.loading;
     st.loading = (async () => {
       try {
-        const res = await fetch(`${fundamentalsUrl(ctx.repo)}?t=${Math.floor(Date.now() / 3600000)}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        st.data = await res.json();
+        st.data = await loadFundamentals(ctx.repo);
+        st.error = null;
         const sel = $('scrSector');
         sel.innerHTML = `<option value="">Semua sektor</option>${sectorsIn(st.data)
           .map((s) => `<option value="${esc(s)}">${esc(sectorLabel(s))}</option>`)
@@ -87,7 +87,7 @@ export function initScreener(ctx) {
     const box = $('scrResult');
     if (st.error) {
       $('scrInfo').textContent = 'Data belum tersedia';
-      box.innerHTML = `<p class="hint">Data fundamental belum tersedia (${esc(st.error)}). Data dibuat otomatis oleh workflow "harga-saham" setiap hari bursa pukul 17.30 WIB; setelah pembaruan situs, tunggu sampai workflow pertama selesai (±20 menit).</p>`;
+      box.innerHTML = `<p class="hint">Data fundamental belum tersedia (${esc(st.error)}). ${NO_DATA_HINT}</p>`;
       return;
     }
     if (!st.data) {
@@ -126,6 +126,7 @@ export function initScreener(ctx) {
                 <div class="scr-tests">${r.tests.map(testPill).join('')}</div>
                 <p class="small muted">EPS ${fmt(m.eps, 'perShare')} · nilai buku/saham ${fmt(m.bvps, 'perShare')} · Graham Number ${fmt(m.grahamNumber, 'perShare')} · NCAV/saham ${fmt(m.ncavps, 'perShare')} · current ratio ${fmt(m.currentRatio, 'x')} · pertumbuhan EPS ${m.epsFrom ?? '?'}-${m.epsTo ?? '?'} ${fmt(m.epsGrowth, 'pct')} · kapitalisasi ${fmt(m.mcap, 'money')}</p>
                 <button type="button" data-analyze="${esc(r.ticker)}">Analisis lengkap ${esc(r.ticker)}</button>
+                <button type="button" class="ghost" data-compare="${esc(r.ticker)}">+ Bandingkan</button>
               </td></tr>`
                 : ''
             }`;
@@ -153,6 +154,8 @@ export function initScreener(ctx) {
   $('scrResult').addEventListener('click', (e) => {
     const a = e.target.closest('[data-analyze]');
     if (a) return ctx.onPick(a.dataset.analyze);
+    const c = e.target.closest('[data-compare]');
+    if (c) return ctx.onCompare?.(c.dataset.compare);
     if (e.target.closest('[data-more]')) {
       st.shown += PAGE;
       return render();
