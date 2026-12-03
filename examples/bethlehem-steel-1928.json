@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0",
+  "unit": 1,
+  "company": {
+    "name": "Bethlehem Steel Corporation (contoh buku Graham & Meredith 1937, hlm. 81-88)",
+    "ticker": "BS",
+    "exchange": "NYSE",
+    "sector": "industrial",
+    "currency": "USD",
+    "fiscalYearEndMonth": 12
+  },
+  "periods": [
+    {
+      "label": "FY1928",
+      "type": "FY",
+      "months": 12,
+      "endDate": "1928-12-31",
+      "audited": true,
+      "sharesOutstanding": 1800000,
+      "dividendsPerShare": 1,
+      "incomeStatement": {
+        "revenue": 294778287,
+        "costOfRevenue": 253848844,
+        "depreciationAmortization": 13658335,
+        "operatingIncome": 27271108,
+        "interestExpense": 11276879,
+        "pretaxIncome": 18585922,
+        "incomeTax": 0,
+        "netIncome": 18585922,
+        "netIncomeParent": 18585922,
+        "preferredDividends": 6842500
+      },
+      "balanceSheet": {
+        "receivables": 41951684,
+        "inventory": 61539137,
+        "totalCurrentAssets": 168932293,
+        "grossFixedAssets": 654731533,
+        "netFixedAssets": 454322855,
+        "intangibleAssets": 0,
+        "totalCurrentLiabilities": 33472945,
+        "longTermDebt": 207886797,
+        "preferredStockCarrying": 100000000,
+        "equityParent": 394922652
+      },
+      "cashFlow": {
+        "dividendsPaid": 1800000
+      }
+    }
+  ],
+  "market": {
+    "price": 105.5,
+    "priceDate": "1929-05-15",
+    "source": "Graham & Meredith 1937, hlm. 88"
+  },
+  "_catatan": "Pajak sudah termasuk dalam biaya produksi (laporan 1928), jadi pretaxIncome = netIncome. longTermDebt = obligasi 199.421.172 + saham Cambria Iron 8.465.625 (dividen dijamin, diperlakukan sebagai obligasi). equityParent = preferen 100 jt + saham biasa 180 jt + surplus 114.922.652."
+}

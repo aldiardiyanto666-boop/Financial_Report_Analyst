@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "1.0",
+  "unit": 1000000,
+  "company": {
+    "name": "PT Contoh Makmur Tbk (FIKTIF, hanya untuk uji coba)",
+    "ticker": "ZZZZ",
+    "exchange": "IDX",
+    "sector": "industrial",
+    "currency": "IDR",
+    "fiscalYearEndMonth": 12,
+    "consecutiveDividendYears": 12
+  },
+  "periods": [
+    {
+      "label": "FY2024",
+      "type": "FY",
+      "months": 12,
+      "endDate": "2024-12-31",
+      "audited": true,
+      "sharesOutstanding": 2000000000,
+      "dividendsPerShare": 100,
+      "incomeStatement": {
+        "revenue": 5000000,
+        "costOfRevenue": 3500000,
+        "operatingExpenses": 700000,
+        "depreciationAmortization": 150000,
+        "operatingIncome": 800000,
+        "interestExpense": 60000,
+        "pretaxIncome": 760000,
+        "incomeTax": 167200,
+        "netIncome": 592800,
+        "netIncomeParent": 580000,
+        "preferredDividends": 0,
+        "eps": 290
+      },
+      "balanceSheet": {
+        "cash": 600000,
+        "receivables": 700000,
+        "inventory": 900000,
+        "totalCurrentAssets": 2300000,
+        "grossFixedAssets": 3000000,
+        "accumulatedDepreciation": 1200000,
+        "netFixedAssets": 1800000,
+        "intangibleAssets": 100000,
+        "deferredCharges": 0,
+        "totalAssets": 4400000,
+        "shortTermDebt": 200000,
+        "currentPortionLongTermDebt": 100000,
+        "totalCurrentLiabilities": 900000,
+        "longTermDebt": 600000,
+        "leaseLiabilities": 50000,
+        "totalLiabilities": 1700000,
+        "preferredStockCarrying": 0,
+        "minorityInterest": 100000,
+        "equityParent": 2600000,
+        "totalEquity": 2700000,
+        "retainedEarnings": 1900000
+      },
+      "cashFlow": {
+        "operatingCashFlow": 700000,
+        "capitalExpenditure": 250000,
+        "dividendsPaid": 200000
+      }
+    },
+    {
+      "label": "9M2024",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2024-09-30",
+      "audited": false,
+      "sharesOutstanding": 2000000000,
+      "dividendsPerShare": 100,
+      "incomeStatement": {
+        "revenue": 3600000,
+        "costOfRevenue": 2520000,
+        "operatingExpenses": 520000,
+        "depreciationAmortization": 110000,
+        "operatingIncome": 560000,
+        "interestExpense": 45000,
+        "pretaxIncome": 515000,
+        "incomeTax": 113300,
+        "netIncome": 401700,
+        "netIncomeParent": 393000,
+        "preferredDividends": 0,
+        "eps": 196.5
+      },
+      "cashFlow": {
+        "operatingCashFlow": 480000,
+        "capitalExpenditure": 180000,
+        "dividendsPaid": 200000
+      }
+    },
+    {
+      "label": "9M2025",
+      "type": "9M",
+      "months": 9,
+      "endDate": "2025-09-30",
+      "audited": false,
+      "sharesOutstanding": 2000000000,
+      "dividendsPerShare": 120,
+      "incomeStatement": {
+        "revenue": 4000000,
+        "costOfRevenue": 2760000,
+        "operatingExpenses": 560000,
+        "depreciationAmortization": 115000,
+        "operatingIncome": 680000,
+        "interestExpense": 40000,
+        "pretaxIncome": 640000,
+        "incomeTax": 140800,
+        "netIncome": 499200,
+        "netIncomeParent": 488000,
+        "preferredDividends": 0,
+        "eps": 244
+      },
+      "balanceSheet": {
+        "cash": 650000,
+        "receivables": 750000,
+        "inventory": 950000,
+        "totalCurrentAssets": 2450000,
+        "grossFixedAssets": 3150000,
+        "accumulatedDepreciation": 1310000,
+        "netFixedAssets": 1840000,
+        "intangibleAssets": 100000,
+        "deferredCharges": 0,
+        "totalAssets": 4600000,
+        "shortTermDebt": 150000,
+        "currentPortionLongTermDebt": 100000,
+        "totalCurrentLiabilities": 850000,
+        "longTermDebt": 550000,
+        "leaseLiabilities": 45000,
+        "totalLiabilities": 1600000,
+        "preferredStockCarrying": 0,
+        "minorityInterest": 110000,
+        "equityParent": 2890000,
+        "totalEquity": 3000000,
+        "retainedEarnings": 2150000
+      },
+      "cashFlow": {
+        "operatingCashFlow": 560000,
+        "capitalExpenditure": 200000,
+        "dividendsPaid": 240000
+      }
+    }
+  ],
+  "historicalSummary": [
+    {
+      "year": 2015,
+      "eps": 150,
+      "dividendsPerShare": 50
+    },
+    {
+      "year": 2016,
+      "eps": 165,
+      "dividendsPerShare": 55
+    },
+    {
+      "year": 2017,
+      "eps": 170,
+      "dividendsPerShare": 60
+    },
+    {
+      "year": 2018,
+      "eps": 160,
+      "dividendsPerShare": 60
+    },
+    {
+      "year": 2019,
+      "eps": 185,
+      "dividendsPerShare": 65
+    },
+    {
+      "year": 2020,
+      "eps": 120,
+      "dividendsPerShare": 40
+    },
+    {
+      "year": 2021,
+      "eps": 175,
+      "dividendsPerShare": 60,
+      "netIncomeParent": 350000,
+      "pretaxIncome": 470000,
+      "interestExpense": 70000
+    },
+    {
+      "year": 2022,
+      "eps": 230,
+      "dividendsPerShare": 80,
+      "netIncomeParent": 460000,
+      "pretaxIncome": 610000,
+      "interestExpense": 68000
+    },
+    {
+      "year": 2023,
+      "eps": 260,
+      "dividendsPerShare": 100,
+      "netIncomeParent": 520000,
+      "pretaxIncome": 690000,
+      "interestExpense": 65000
+    }
+  ],
+  "market": {
+    "price": 3000,
+    "priceDate": "2025-11-28",
+    "source": "input manual"
+  },
+  "assumptions": {
+    "growthRatePct": 5,
+    "bondYieldPct": 6.5,
+    "minRevenueForSize": 1000000000000
+  },
+  "newsNotes": [
+    {
+      "date": "2025-10-15",
+      "source": "contoh berita (fiktif)",
+      "summary": "Perusahaan mengumumkan ekspansi pabrik baru senilai Rp500 miliar yang dibiayai kas internal dan pinjaman bank.",
+      "sentiment": "netral",
+      "riskFlag": false
+    },
+    {
+      "date": "2025-11-02",
+      "source": "contoh berita (fiktif)",
+      "summary": "Harga bahan baku utama naik 15% sejak kuartal III; manajemen memperkirakan margin kuartal IV tertekan.",
+      "sentiment": "negatif",
+      "riskFlag": true
+    }
+  ]
+}

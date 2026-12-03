@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "financial-report.schema.json",
+  "title": "Laporan keuangan untuk mesin Graham",
+  "description": "Lihat docs/SKEMA_JSON.md. Angka rupiah ditulis dalam satuan `unit`; angka per saham dan jumlah lembar tidak.",
+  "type": "object",
+  "required": [
+    "periods"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "unit": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 1,
+      "description": "Pengali angka rupiah: 1, 1000 (ribuan), 1000000 (jutaan), 1000000000 (miliaran)"
+    },
+    "company": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ticker": {
+          "type": "string",
+          "description": "Kode saham IDX, mis. BBCA"
+        },
+        "exchange": {
+          "type": "string",
+          "default": "IDX"
+        },
+        "sector": {
+          "enum": [
+            "industrial",
+            "utility",
+            "railroad",
+            "retail",
+            "financial",
+            "other"
+          ],
+          "default": "industrial"
+        },
+        "currency": {
+          "type": "string",
+          "default": "IDR"
+        },
+        "fiscalYearEndMonth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "default": 12
+        },
+        "consecutiveDividendYears": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Opsional: berapa tahun berturut-turut dividen dibayar"
+        }
+      }
+    },
+    "periods": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "endDate"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "FY",
+              "9M",
+              "H1",
+              "H2",
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4",
+              "M",
+              "CUSTOM"
+            ]
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Jumlah bulan yang dicakup laba rugi & arus kas. Wajib untuk CUSTOM."
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "audited": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "sharesOutstanding": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Lembar saham beredar (bukan dalam unit)"
+          },
+          "dividendsPerShare": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Dividen tunai per saham yang DIBAYAR selama periode ini"
+          },
+          "incomeStatement": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "revenue": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Pendapatan / penjualan neto"
+              },
+              "costOfRevenue": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Beban pokok pendapatan (positif)"
+              },
+              "operatingExpenses": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Beban usaha: penjualan + umum & administrasi (positif)"
+              },
+              "depreciationAmortization": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Penyusutan dan amortisasi (positif)"
+              },
+              "operatingIncome": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Laba usaha (laba operasi)"
+              },
+              "interestExpense": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Beban keuangan / beban bunga (positif) = beban tetap"
+              },
+              "interestIncome": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Pendapatan keuangan / bunga"
+              },
+              "nonRecurringItems": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Pos tidak berulang setelah pajak (positif = keuntungan, negatif = kerugian)"
+              },
+              "pretaxIncome": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Laba sebelum pajak penghasilan"
+              },
+              "incomeTax": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Beban pajak penghasilan (positif = beban)"
+              },
+              "netIncome": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Laba tahun/periode berjalan (konsolidasi)"
+              },
+              "netIncomeParent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Laba yang dapat diatribusikan ke pemilik entitas induk"
+              },
+              "preferredDividends": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Dividen saham preferen"
+              },
+              "eps": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Laba per saham dasar sesuai laporan (untuk pengecekan)"
+              }
+            }
+          },
+          "balanceSheet": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cash": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Kas dan setara kas"
+              },
+              "shortTermInvestments": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Investasi jangka pendek / surat berharga lancar"
+              },
+              "receivables": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Piutang usaha + piutang lain-lain (neto, lancar)"
+              },
+              "inventory": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Persediaan"
+              },
+              "totalCurrentAssets": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Jumlah aset lancar"
+              },
+              "grossFixedAssets": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Aset tetap bruto (harga perolehan)"
+              },
+              "accumulatedDepreciation": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Akumulasi penyusutan (positif)"
+              },
+              "netFixedAssets": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Aset tetap neto"
+              },
+              "intangibleAssets": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Goodwill + aset takberwujud"
+              },
+              "deferredCharges": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Biaya/beban ditangguhkan"
+              },
+              "totalAssets": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Jumlah aset"
+              },
+              "shortTermDebt": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Pinjaman bank / utang jangka pendek berbunga"
+              },
+              "currentPortionLongTermDebt": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Utang jangka panjang yang jatuh tempo dalam 1 tahun"
+              },
+              "totalCurrentLiabilities": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Jumlah liabilitas jangka pendek"
+              },
+              "longTermDebt": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Utang berbunga jangka panjang (bank, obligasi, sukuk), porsi tidak lancar"
+              },
+              "leaseLiabilities": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Liabilitas sewa (total lancar + tidak lancar)"
+              },
+              "totalLiabilities": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Jumlah liabilitas"
+              },
+              "preferredStockCarrying": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Saham preferen, nilai tercatat di ekuitas"
+              },
+              "preferredLiquidationValue": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Saham preferen, nilai likuidasi (default = nilai tercatat)"
+              },
+              "preferredDividendArrears": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Tunggakan dividen preferen"
+              },
+              "minorityInterest": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Kepentingan nonpengendali"
+              },
+              "retainedEarnings": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Saldo laba (ditentukan + belum ditentukan penggunaannya)"
+              },
+              "equityParent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Ekuitas yang dapat diatribusikan ke pemilik entitas induk"
+              },
+              "totalEquity": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Jumlah ekuitas"
+              }
+            }
+          },
+          "cashFlow": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "operatingCashFlow": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Arus kas neto dari aktivitas operasi"
+              },
+              "capitalExpenditure": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Belanja modal / perolehan aset tetap (positif)"
+              },
+              "depreciationAmortization": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Penyusutan dan amortisasi (jika tidak ada di laba rugi)"
+              },
+              "dividendsPaid": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Dividen tunai dibayar ke pemegang saham biasa (positif)"
+              }
+            }
+          }
+        }
+      }
+    },
+    "historicalSummary": {
+      "type": "array",
+      "description": "Opsional: ikhtisar keuangan multi-tahun (mis. 5-10 tahun dari laporan tahunan)",
+      "items": {
+        "type": "object",
+        "required": [
+          "year"
+        ],
+        "properties": {
+          "year": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Tahun buku"
+          },
+          "eps": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Laba per saham"
+          },
+          "dividendsPerShare": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Dividen per saham"
+          },
+          "revenue": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Pendapatan"
+          },
+          "netIncomeParent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Laba diatribusikan ke induk"
+          },
+          "pretaxIncome": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Laba sebelum pajak"
+          },
+          "interestExpense": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Beban bunga"
+          }
+        }
+      }
+    },
+    "market": {
+      "type": "object",
+      "properties": {
+        "price": {
+          "type": "number"
+        },
+        "priceDate": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "assumptions": {
+      "type": "object",
+      "properties": {
+        "growthRatePct": {
+          "type": "number"
+        },
+        "bondYieldPct": {
+          "type": "number"
+        },
+        "aaaYieldPct": {
+          "type": "number"
+        },
+        "minRevenueForSize": {
+          "type": "number"
+        }
+      }
+    },
+    "newsNotes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "summary"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sentiment": {
+            "enum": [
+              "positif",
+              "netral",
+              "negatif"
+            ]
+          },
+          "riskFlag": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
