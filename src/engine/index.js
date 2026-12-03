@@ -28,3 +28,4 @@ export { uploadAdvice, latestPublishedInterim, latestPublishedAnnual } from './a
 export { autoPriceFor, autoPriceUrl, fetchAutoPrices } from './price.js';
 export { buildConclusion } from './conclusion.js';
 export { marketHistoryUrl, universeUrl, sbnUrl, dividendsByYear, dividendStreak, marketHistoryRows, supplementWithMarketData } from './market-data.js';
+export { estimateGrowth, AUTO_G_CAP } from './growth.js';

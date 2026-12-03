@@ -12,8 +12,11 @@ Setiap angka di laporan mencantumkan rumus dan halaman sumbernya. Hasilnya dirin
 ## Cara pakai
 
 1. **Pantau pasar**: halaman menampilkan harga semua saham IDX (diperbarui tiap 5 menit di jam bursa), bisa dicari dan diurutkan.
-2. **Unggah laporan keuangan** yang Anda punya: Excel dari [IDX](https://www.idx.co.id/id/perusahaan-tercatat/laporan-keuangan-dan-tahunan) (`FinancialStatement-<tahun>-<Tahunan|I|II|III>-<KODE>.xlsx`) atau JSON hasil AI dari PDF. Satu file pun cukup; analisis langsung berjalan.
-3. **Data lain diambil otomatis**: harga dan riwayat dividen (tahun dividen berturut-turut) (lihat [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md)). Semua bisa diganti manual di "Pengaturan lanjutan". Geser **g** (perkiraan pertumbuhan); hasil langsung dihitung ulang.
+2. **Unggah laporan keuangan** yang Anda punya. Satu file pun cukup; analisis langsung berjalan.
+   - **PDF** laporan keuangan (tahun berapa pun): teksnya dibaca di browser dengan pdf.js (`vendor/pdfjs`, tanpa dikirim ke mana pun), lalu muncul **tabel periksa** berisi angka yang terbaca beserta baris asalnya. Perbaiki bila perlu, lalu "Pakai angka ini". PDF hasil scan (gambar) tidak bisa dibaca; pakai opsi AI.
+   - **Excel** dari [IDX](https://www.idx.co.id/id/perusahaan-tercatat/laporan-keuangan-dan-tahunan) (`FinancialStatement-<tahun>-<Tahunan|I|II|III>-<KODE>.xlsx`), tersedia sejak 2022.
+   - **JSON** hasil AI dari PDF ([template prompt](docs/PROMPT_PDF_KE_JSON.md)), atau tombol **Isi angka manual**.
+3. **Data lain diambil otomatis**: harga dan riwayat dividen (tahun dividen berturut-turut) (lihat [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md)). Semua bisa diganti manual di "Pengaturan lanjutan". **g** (perkiraan pertumbuhan laba) dihitung otomatis dari riwayat EPS di laporan yang diunggah (lihat di bawah); geser penggesernya untuk memakai angka sendiri.
    - Ingin hasil lebih lengkap? Halaman menunjukkan file IDX tambahan yang menambah tahun data (opsional). Situs IDX memblokir unduhan otomatis, jadi file itu hanya bisa diunduh manual.
 4. Baca **kesimpulan**, lalu telusuri tab Ringkasan, Grafik, Kriteria Graham, Risiko, dan Semua angka. Simpan ke riwayat bila perlu.
 
@@ -45,6 +48,15 @@ Menjalankan secara lokal (tanpa internet): `npm run serve` lalu buka `http://loc
 
 Workflow GitHub Actions terjadwal (gratis) mengambil harga semua saham IDX dan yield SBN 10 tahun tiap 5 menit di jam bursa, serta daftar saham, riwayat harga, dan dividen sekali sehari. Hasilnya disimpan di branch `price-data` dan dibaca halaman web. Halaman memuat ulang data saat dibuka dan tiap 2 menit. Harga per detik tidak tersedia gratis (Yahoo tertunda ±15 menit). Detail: [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md).
 
+### Bagaimana g otomatis dihitung?
+
+Graham tidak memberi rumus g, tetapi meminta perkiraan yang konservatif dan mengingatkan bahwa pertumbuhan di atas ±7-8% per tahun sulit dipercaya. Aturan di [`src/engine/growth.js`](src/engine/growth.js):
+
+1. Pertumbuhan EPS historis per tahun: ≥ 6 tahun data memakai rata-rata 3 tahun awal vs 3 tahun akhir; 2-5 tahun memakai EPS pertama vs terakhir.
+2. Dipakai 75%-nya, dibatasi 0-7%, dibulatkan ke 0,5%.
+3. Laba naik-turun (turun di lebih dari sepertiga tahun) dipotong setengah; rugi tahun terakhir atau laba awal ≤ 0 memberi g = 0.
+4. Butuh EPS minimal 2 tahun buku (satu laporan tahunan sudah memuat 2 tahun).
+
 ### Kenapa yield obligasi pemerintah (SBN) dipakai?
 
 Graham selalu membandingkan saham dengan alternatif paling aman. *The Intelligent Investor* Bab 20: earnings yield saham (laba / harga) harus jauh di atas bunga obligasi berkualitas; kalau selisihnya tipis, obligasi memberi hasil serupa dengan risiko lebih kecil, jadi saham itu tidak punya margin of safety. Bab 14 memakai bunga obligasi untuk batas P/E wajar. Yield SBN tidak dipakai untuk menghitung nilai perusahaan, hanya sebagai pembanding. Angkanya diambil otomatis tiap 5 menit di jam bursa (endpoint quote publik CNBC, gratis); cadangannya [`prices/sbn10y.json`](prices/sbn10y.json) (Trading Economics, 7,79% per 2 Desember 2026). Bisa diganti sementara di pengaturan lanjutan.
@@ -67,7 +79,10 @@ Nama **Finance Advisor**, logo perisai merah dengan batang emas ([assets/logo.sv
 | `src/engine/market-data.js` | Dividen berturut-turut dan data tahunan pelengkap dari data pasar |
 | `src/engine/advice.js` | Rekomendasi file yang perlu diunggah |
 | `src/engine/conclusion.js` | Kesimpulan dalam bahasa sehari-hari |
-| `src/importers/` | Pembaca file Excel IDX (tanpa dependensi) |
+| `src/importers/` | Pembaca file Excel IDX (tanpa dependensi) dan PDF (`pdf-text.js` + `pdf-statement.js`) |
+| `src/engine/growth.js` | Perkiraan g otomatis dari riwayat EPS |
+| `src/ui/review.js` | Tabel periksa angka PDF / isian manual |
+| `vendor/pdfjs/` | pdf.js 4.10.38 (Mozilla, Apache-2.0), dimuat hanya saat ada PDF |
 | `src/ui/charts.js` | Grafik SVG |
 | `scripts/update-prices.js`, `.github/workflows/prices.yml` | Pengambil data pasar terjadwal (semua saham IDX) |
 | `src/engine/history.js` | Ringkasan untuk riwayat analisis |
