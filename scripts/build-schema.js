@@ -24,6 +24,7 @@ export function buildSchema() {
           ticker: { type: 'string', description: 'Kode saham IDX, mis. BBCA' },
           exchange: { type: 'string', default: 'IDX' },
           sector: { enum: SECTORS, default: 'industrial' },
+          subsector: { enum: ['bank', 'insurance', 'multifinance', 'securities', 'property'], description: 'Opsional: jenis usaha untuk ukuran khusus sektor' },
           currency: { type: 'string', default: 'IDR' },
           fiscalYearEndMonth: { type: 'integer', minimum: 1, maximum: 12, default: 12 },
           consecutiveDividendYears: { type: 'integer', minimum: 0, description: 'Opsional: berapa tahun berturut-turut dividen dibayar' },

@@ -42,6 +42,16 @@
           ],
           "default": "industrial"
         },
+        "subsector": {
+          "enum": [
+            "bank",
+            "insurance",
+            "multifinance",
+            "securities",
+            "property"
+          ],
+          "description": "Opsional: jenis usaha untuk ukuran khusus sektor"
+        },
         "currency": {
           "type": "string",
           "default": "IDR"
@@ -219,6 +229,27 @@
                   "null"
                 ],
                 "description": "Laba per saham dasar sesuai laporan (untuk pengecekan)"
+              },
+              "creditLossExpense": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Bank/pembiayaan: beban kerugian penurunan nilai kredit (positif = beban)"
+              },
+              "insurancePremiums": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Asuransi: pendapatan premi"
+              },
+              "insuranceClaims": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Asuransi: beban klaim (positif)"
               }
             }
           },
@@ -393,6 +424,34 @@
                   "null"
                 ],
                 "description": "Jumlah ekuitas"
+              },
+              "grossLoans": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Bank/pembiayaan: kredit dan pembiayaan yang diberikan (bruto)"
+              },
+              "loanLossAllowance": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Bank/pembiayaan: cadangan kerugian penurunan nilai kredit (positif)"
+              },
+              "customerDeposits": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Bank: dana pihak ketiga (giro + tabungan + deposito, termasuk syariah)"
+              },
+              "realEstateAssets": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Properti: aset real estat / persediaan properti + tanah untuk dikembangkan"
               }
             }
           },

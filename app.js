@@ -437,6 +437,14 @@ $('divYears').addEventListener('input', () => {
   if (state.active) store.set(`graham.div.${state.active}`, $('divYears').value);
   recalcSoon();
 });
+// CAR/NPL bank: isian per kode saham, hanya muncul untuk bank.
+const bankKey = () => `fa.bank.${state.active}`;
+for (const id of ['bankCar', 'bankNpl']) {
+  $(id).addEventListener('input', () => {
+    if (state.active) store.set(bankKey(), { car: $('bankCar').value, npl: $('bankNpl').value });
+    recalcSoon();
+  });
+}
 $('bond').addEventListener('input', () => {
   store.set('fa.bond', $('bond').value);
   recalcSoon();
@@ -477,6 +485,11 @@ if ($('bond').value !== '') $('bond').closest('details').open = true;
 function refresh() {
   renderCompanyTabs();
   if (state.active && document.activeElement !== $('divYears')) $('divYears').value = store.get(`graham.div.${state.active}`, '');
+  if (state.active && !['bankCar', 'bankNpl'].includes(document.activeElement?.id)) {
+    const bk = store.get(bankKey(), {}) || {};
+    $('bankCar').value = bk.car ?? '';
+    $('bankNpl').value = bk.npl ?? '';
+  }
   const has = state.active && state.companies.has(state.active);
   $('priceCard').hidden = !has;
   $('result').hidden = !has;
@@ -504,7 +517,10 @@ function refresh() {
       priceSource: p.source,
       growthRatePct: gInput,
       bondYieldPct: bondYield().value,
+      bankCarPct: $('bankCar').value.replace(',', '.') || undefined,
+      bankNplPct: $('bankNpl').value.replace(',', '.') || undefined,
     });
+    for (const el of document.querySelectorAll('.bank-only')) el.hidden = report.sector?.type !== 'bank';
     report.priceHistory = p.auto ? p.auto.history : null;
     state.report = report;
     showErrors([]);
@@ -545,6 +561,7 @@ function renderReport(r) {
       ${verdictBadge('Harga vs nilai', priceV[0], priceV[1])}
       ${verdictBadge('Investor defensive', ...word(vb.defensive))}
       ${verdictBadge('Investor enterprising', ...word(vb.enterprising))}
+      ${r.sector ? verdictBadge(`Ukuran ${r.sector.label.toLowerCase()}`, r.sector.level, pillClass(r.sector.level)) : ''}
       ${r.quality ? verdictBadge('Kualitas bisnis', r.quality.piotroski.score == null ? 'data kurang' : `F-score ${r.quality.piotroski.score}/${r.quality.piotroski.available}`, pillClass(r.quality.piotroski.level)) : ''}
       ${verdictBadge('Skor risiko', r.risk.score == null ? '—' : `${r.risk.score}/100 ${r.risk.level}`, riskCls)}
     </div>
@@ -634,7 +651,20 @@ function renderReport(r) {
         <div class="tablewrap"><table><thead><tr><th>Status</th><th>Uji</th><th>Nilai</th><th>Syarat</th><th>Sumber</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     })
     .join('');
-  panel('kriteria').innerHTML = `
+  const sec = r.sector;
+  const secCard = sec
+    ? `<div class="sector-box">
+      <h3>Ukuran khusus sektor: ${esc(sec.label)} <span class="pill ${pillClass(sec.level)}">${esc(sec.level)}</span></h3>
+      <p class="muted">${esc(sec.intro)}</p>
+      <div class="tablewrap"><table><thead><tr><th>Status</th><th>Ukuran</th><th>Nilai</th><th>Patokan</th><th>Sumber</th></tr></thead><tbody>
+      ${sec.metrics
+        .map((x) => `<tr><td><span class="pill ${pillClass(x.level)}">${esc(x.level)}</span></td><td>${esc(x.label)}<div class="muted">${esc(x.meaning)}</div></td><td class="num">${esc(fmt(x.value, x.format, cur))}</td><td>${esc(x.threshold)}</td><td class="src">${esc(x.source)}</td></tr>`)
+        .join('')}
+      </tbody></table></div>
+      ${sec.type === 'bank' && sec.metrics.some((x) => (x.id === 'car' || x.id === 'npl') && x.value == null) ? '<p class="muted small">CAR dan NPL resmi tidak ada di laporan keuangan format IDX. Isi di "Pengaturan lanjutan" (langkah 2) bila ingin ikut dinilai.</p>' : ''}
+    </div>`
+    : '';
+  panel('kriteria').innerHTML = `${secCard}
     <div class="chips filter" role="group" aria-label="Saring status">
       ${['semua', 'lulus', 'gagal', 'data kurang'].map((f) => `<button type="button" class="chip" data-filter="${f}" aria-pressed="${f === filter}">${f}</button>`).join('')}
     </div>${groups}`;

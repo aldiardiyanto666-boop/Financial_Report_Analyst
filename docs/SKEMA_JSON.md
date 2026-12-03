@@ -54,6 +54,7 @@ Skema formal (JSON Schema): [`schema/financial-report.schema.json`](../schema/fi
 |---|---|
 | `name`, `ticker`, `exchange` | Nama, kode saham (mis. `BBCA`), bursa (`IDX`) |
 | `sector` | `industrial` (manufaktur, pertambangan, konsumer, dll.), `utility` (listrik, gas, air, telekomunikasi jaringan), `railroad` (transportasi/infrastruktur jalan tol), `retail`, `financial` (bank, asuransi, multifinance), `other`. Menentukan ambang coverage dan apakah rasio lancar berlaku. |
+| `subsector` | Opsional: `bank`, `insurance`, `multifinance`, `securities`, `property`. Memakai ukuran khusus sektor (LDR, biaya kredit, rasio klaim, utang/ekuitas properti, dll.). Bila kosong, ditebak dari isi neraca. |
 | `currency` | Default `IDR` |
 | `fiscalYearEndMonth` | Bulan akhir tahun buku, default 12 |
 | `consecutiveDividendYears` | Opsional. Jumlah tahun dividen berturut-turut (untuk kriteria 20 tahun), bila diketahui dari laporan tahunan |
@@ -88,6 +89,9 @@ Skema formal (JSON Schema): [`schema/financial-report.schema.json`](../schema/fi
 | `netIncomeParent` | Laba yang dapat diatribusikan ke pemilik entitas induk | arus (dikali unit) |
 | `preferredDividends` | Dividen saham preferen | arus (dikali unit) |
 | `eps` | Laba per saham dasar sesuai laporan (untuk pengecekan) | per saham |
+| `creditLossExpense` | Bank/pembiayaan: beban kerugian penurunan nilai kredit (positif = beban) | arus (dikali unit) |
+| `insurancePremiums` | Asuransi: pendapatan premi | arus (dikali unit) |
+| `insuranceClaims` | Asuransi: beban klaim (positif) | arus (dikali unit) |
 
 ### balanceSheet
 
@@ -117,6 +121,10 @@ Skema formal (JSON Schema): [`schema/financial-report.schema.json`](../schema/fi
 | `retainedEarnings` | Saldo laba (ditentukan + belum ditentukan penggunaannya) | posisi (dikali unit) |
 | `equityParent` | Ekuitas yang dapat diatribusikan ke pemilik entitas induk | posisi (dikali unit) |
 | `totalEquity` | Jumlah ekuitas | posisi (dikali unit) |
+| `grossLoans` | Bank/pembiayaan: kredit dan pembiayaan yang diberikan (bruto) | posisi (dikali unit) |
+| `loanLossAllowance` | Bank/pembiayaan: cadangan kerugian penurunan nilai kredit (positif) | posisi (dikali unit) |
+| `customerDeposits` | Bank: dana pihak ketiga (giro + tabungan + deposito, termasuk syariah) | posisi (dikali unit) |
+| `realEstateAssets` | Properti: aset real estat, persediaan properti, dan tanah untuk dikembangkan | posisi (dikali unit) |
 
 ### cashFlow
 

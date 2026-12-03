@@ -19,6 +19,9 @@ export const INCOME_FIELDS = {
   netIncomeParent: { kind: 'flow', label: 'Laba yang dapat diatribusikan ke pemilik entitas induk' },
   preferredDividends: { kind: 'flow', label: 'Dividen saham preferen' },
   eps: { kind: 'perShare', label: 'Laba per saham dasar sesuai laporan (untuk pengecekan)' },
+  creditLossExpense: { kind: 'flow', label: 'Bank/pembiayaan: beban kerugian penurunan nilai kredit (positif = beban)' },
+  insurancePremiums: { kind: 'flow', label: 'Asuransi: pendapatan premi' },
+  insuranceClaims: { kind: 'flow', label: 'Asuransi: beban klaim (positif)' },
 };
 
 export const BALANCE_FIELDS = {
@@ -46,6 +49,10 @@ export const BALANCE_FIELDS = {
   retainedEarnings: { kind: 'stock', label: 'Saldo laba (ditentukan + belum ditentukan penggunaannya)' },
   equityParent: { kind: 'stock', label: 'Ekuitas yang dapat diatribusikan ke pemilik entitas induk' },
   totalEquity: { kind: 'stock', label: 'Jumlah ekuitas' },
+  grossLoans: { kind: 'stock', label: 'Bank/pembiayaan: kredit dan pembiayaan yang diberikan (bruto)' },
+  loanLossAllowance: { kind: 'stock', label: 'Bank/pembiayaan: cadangan kerugian penurunan nilai kredit (positif)' },
+  customerDeposits: { kind: 'stock', label: 'Bank: dana pihak ketiga (giro + tabungan + deposito, termasuk syariah)' },
+  realEstateAssets: { kind: 'stock', label: 'Properti: aset real estat / persediaan properti + tanah untuk dikembangkan' },
 };
 
 export const CASHFLOW_FIELDS = {

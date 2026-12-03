@@ -4,7 +4,8 @@ import * as F from './formulas.js';
 import { annualBasis } from './periods.js';
 import { riskScore } from './risk.js';
 import { estimateGrowth } from './growth.js';
-import { qualityRatios } from './quality.js';
+import { qualityRatios, yearAgo } from './quality.js';
+import { sectorAnalysis } from './sector-rules.js';
 
 const num = (x) => typeof x === 'number' && Number.isFinite(x);
 const first = (...xs) => xs.find(num);
@@ -142,7 +143,7 @@ export function analyze(doc, opts = {}) {
   if (sector === 'financial') {
     warnings.push(
       'Sektor keuangan (bank/asuransi/multifinance): neraca tidak dibagi lancar/tidak lancar seperti industri, ' +
-        'jadi current ratio, quick ratio, NCAV, dan kapitalisasi utang Graham tidak bermakna. Fokus pada P/E, P/B, dan dividen.',
+        'jadi current ratio, quick ratio, NCAV, dan kapitalisasi utang Graham tidak bermakna. Dipakai ukuran khusus sektor (lihat tab Kriteria), ditambah P/E, P/B, dan dividen.',
     );
   }
   if (!num(d.shares)) warnings.push('Jumlah saham beredar tidak ada: angka per saham dan valuasi tidak bisa dihitung.');
@@ -207,6 +208,7 @@ export function analyze(doc, opts = {}) {
   add('cfoToNi', 'Arus kas operasi / laba bersih', quality.earnings.ratio, 'x', quality.earnings.source);
   add('accruals', 'Rasio akrual (laba - arus kas operasi) / rata-rata aset', quality.earnings.accruals, 'pct', quality.earnings.source, 'Makin rendah (negatif) makin baik');
   add('fscore', 'Piotroski F-score', quality.piotroski.score == null ? null : `${quality.piotroski.score} dari ${quality.piotroski.available}`, 'x', quality.piotroski.source);
+  const sectorRules = sectorAnalysis({ company: doc.company, latest, before: yearAgo(doc.periods, latest), flows: fl, derived: d, opts: a });
   add('price', 'Harga saham', price, 'perShare', num(Number(opts.price)) ? opts.priceSource || 'input manual' : doc.market.source || 'input manual');
   add('pe', 'P/E (harga / EPS)', pe, 'x', SRC.IFS(103));
   add('pb', 'P/B (harga / nilai buku)', pb, 'x');
@@ -523,6 +525,7 @@ export function analyze(doc, opts = {}) {
     checks: { graham1937: g1937, defensive: def, enterprising: ent, bondSafetyII: bondTests },
     risk,
     quality,
+    sector: sectorRules,
     series,
     periods: doc.periods.map((p) => {
       const b = annualBasis(doc.periods, p);

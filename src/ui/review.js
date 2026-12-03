@@ -16,7 +16,22 @@ const UNITS = [
   [1e6, 'jutaan'],
   [1e9, 'miliaran'],
 ];
-const SECTOR_LABEL = { industrial: 'industri/manufaktur/dagang', utility: 'utilitas/telekomunikasi', railroad: 'transportasi', retail: 'ritel', financial: 'keuangan (bank, asuransi)', other: 'lainnya' };
+// Pilihan sektor: sektor Graham, plus subsektor yang punya ukuran khusus (src/engine/sector-rules.js).
+const SECTOR_OPTIONS = [
+  ['industrial', 'industri/manufaktur/dagang'],
+  ['industrial:property', 'properti & real estat'],
+  ['utility', 'utilitas/telekomunikasi'],
+  ['railroad', 'transportasi'],
+  ['retail', 'ritel'],
+  ['financial:bank', 'keuangan: bank'],
+  ['financial:insurance', 'keuangan: asuransi'],
+  ['financial:multifinance', 'keuangan: pembiayaan (multifinance)'],
+  ['financial:securities', 'keuangan: sekuritas'],
+  ['financial', 'keuangan: lainnya'],
+  ['other', 'lainnya'],
+];
+const ONLY = Object.fromEntries(PDF_FIELDS.filter((f) => f.only).map((f) => [f.key, f.only]));
+const subOf = (v) => String(v).split(':')[1] || null;
 
 const fmtIn = (v) => (v == null ? '' : v.toLocaleString('id-ID', { maximumFractionDigits: 4 }));
 /** "1.234.567,8" / "(1.234)" / "-1234.5" -> angka */
@@ -60,7 +75,9 @@ export function openReview(host, { parsed, fileName = 'isian manual', title }) {
     <div class="rv-meta">
       <label>Kode saham<input name="ticker" value="${esc(meta.ticker)}" maxlength="6" placeholder="mis. BBCA" required></label>
       <label>Nama emiten<input name="name" value="${esc(meta.name)}" placeholder="PT ... Tbk"></label>
-      <label>Sektor<select name="sector">${SECTORS.map((s) => `<option value="${s}" ${s === meta.sector ? 'selected' : ''}>${esc(SECTOR_LABEL[s] || s)}</option>`).join('')}</select></label>
+      <label>Sektor<select name="sector">${SECTOR_OPTIONS.filter(([v]) => SECTORS.includes(v.split(':')[0]))
+        .map(([v, l]) => `<option value="${v}" ${v === (meta.subsector ? `${meta.sector}:${meta.subsector}` : meta.sector) ? 'selected' : ''}>${esc(l)}</option>`)
+        .join('')}</select></label>
       <label>Satuan angka<select name="unit">${UNITS.map(([u, l]) => `<option value="${u}" ${u === meta.unit ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Akhir periode<input name="endDate" type="date" value="${esc(meta.endDate || '')}" required></label>
       <label>Lama periode<select name="months">${[[12, '1 tahun (tahunan)'], [9, '9 bulan'], [6, '6 bulan'], [3, '3 bulan']].map(([m, l]) => `<option value="${m}" ${m === meta.months ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -74,7 +91,7 @@ export function openReview(host, { parsed, fileName = 'isian manual', title }) {
           ${fields
             .filter((f) => f.group === g)
             .map(
-              (f, i) => `<tr class="${f.cur == null ? 'rv-empty' : ''}">
+              (f, i) => `<tr class="${f.cur == null ? 'rv-empty' : ''}"${ONLY[f.key] ? ` data-only="${ONLY[f.key].join(' ')}"` : ''}>
                 <td>${esc(LABELS[g][f.key]?.label || f.key)}${f.key === 'eps' ? ' <span class="muted">(Rupiah per saham, tidak dikali satuan)</span>' : ''}${f.page ? ` <span class="muted">hlm. ${f.page}</span>` : ''}</td>
                 <td class="num"><input inputmode="decimal" data-k="${g}.${f.key}.cur" value="${esc(fmtIn(f.cur))}" title="${esc(f.line)}" aria-label="${esc(LABELS[g][f.key]?.label || f.key)}, periode berjalan"></td>
                 <td class="num"><input inputmode="decimal" data-k="${g}.${f.key}.prior" value="${esc(fmtIn(f.prior))}" title="${esc(f.line)}" aria-label="${esc(LABELS[g][f.key]?.label || f.key)}, pembanding"></td>
@@ -89,6 +106,14 @@ export function openReview(host, { parsed, fileName = 'isian manual', title }) {
       <button type="button" data-act="ok">Pakai angka ini</button>
       <button type="button" class="ghost" data-act="cancel">Batal</button>
     </div>`;
+  // Pos khusus sektor (kredit, DPK, premi, klaim, aset real estat) hanya tampil untuk subsektornya.
+  const sectorSel = host.querySelector('[name="sector"]');
+  const showOnly = () => {
+    const sub = subOf(sectorSel.value);
+    for (const tr of host.querySelectorAll('tr[data-only]')) tr.hidden = !tr.dataset.only.split(' ').includes(sub);
+  };
+  sectorSel.addEventListener('change', showOnly);
+  showOnly();
   host.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return new Promise((resolve) => {
     const onClick = (e) => {
@@ -124,14 +149,18 @@ export function openReview(host, { parsed, fileName = 'isian manual', title }) {
         ...meta,
         ticker,
         name: q('name') || ticker,
-        sector: q('sector'),
+        sector: q('sector').split(':')[0],
+        subsector: subOf(q('sector')),
         unit: Number(q('unit')),
         currency: q('currency'),
         months: Number(q('months')),
         endDate,
         priorEndDate: `${Number(endDate.slice(0, 4)) - 1}${endDate.slice(4)}`,
       };
-      done(pdfFieldsToDocument({ fields: edited, meta: m }, { fileName }));
+      const sub = m.subsector;
+      const kept = edited.filter((f) => !ONLY[f.key] || ONLY[f.key].includes(sub));
+      if (!sub) delete m.subsector;
+      done(pdfFieldsToDocument({ fields: kept, meta: m }, { fileName }));
     };
     const done = (v) => {
       host.removeEventListener('click', onClick);

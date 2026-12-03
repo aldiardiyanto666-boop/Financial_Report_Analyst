@@ -7,7 +7,8 @@
     "exchange": "IDX",
     "sector": "financial",
     "currency": "IDR",
-    "fiscalYearEndMonth": 12
+    "fiscalYearEndMonth": 12,
+    "subsector": "bank"
   },
   "periods": [
     {
@@ -84,7 +85,8 @@
         "incomeTax": 13697783,
         "netIncome": 57563093,
         "netIncomeParent": 57537287,
-        "eps": 467
+        "eps": 467,
+        "creditLossExpense": 4011047
       },
       "cashFlow": {
         "operatingCashFlow": 77508785,
@@ -100,7 +102,9 @@
         "minorityInterest": 221077,
         "retainedEarnings": 258920057,
         "equityParent": 281466478,
-        "totalEquity": 281687555
+        "totalEquity": 281687555,
+        "grossLoans": 970233234,
+        "customerDeposits": 1249058933
       },
       "sharesOutstanding": 123206000000
     },

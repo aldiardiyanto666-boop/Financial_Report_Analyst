@@ -6,15 +6,15 @@
   <title>Finance Advisor</title>
   <meta name="description" content="Analisis laporan keuangan emiten IDX dengan rumus Benjamin Graham. Semua perhitungan berjalan di browser Anda.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=b7dfcf1f">
+  <link rel="stylesheet" href="style.css?v=42ef375e">
 <script type="importmap">
 {
   "imports": {
     "./src/engine/advice.js": "./src/engine/advice.js?v=af848493",
-    "./src/engine/analyze.js": "./src/engine/analyze.js?v=3706362d",
+    "./src/engine/analyze.js": "./src/engine/analyze.js?v=ca80017c",
     "./src/engine/compare.js": "./src/engine/compare.js?v=dfc68ef4",
-    "./src/engine/conclusion.js": "./src/engine/conclusion.js?v=bdbfe4fb",
-    "./src/engine/fields.js": "./src/engine/fields.js?v=0fc0378a",
+    "./src/engine/conclusion.js": "./src/engine/conclusion.js?v=8c17b086",
+    "./src/engine/fields.js": "./src/engine/fields.js?v=e81e3128",
     "./src/engine/formulas.js": "./src/engine/formulas.js?v=b0611a49",
     "./src/engine/growth.js": "./src/engine/growth.js?v=41f174c5",
     "./src/engine/history.js": "./src/engine/history.js?v=567b0b04",
@@ -26,16 +26,17 @@
     "./src/engine/quality.js": "./src/engine/quality.js?v=20be9e07",
     "./src/engine/risk.js": "./src/engine/risk.js?v=14df9d7d",
     "./src/engine/screener.js": "./src/engine/screener.js?v=1c05739d",
+    "./src/engine/sector-rules.js": "./src/engine/sector-rules.js?v=e8055777",
     "./src/format.js": "./src/format.js?v=04a6b813",
-    "./src/importers/idx-financial-statement.js": "./src/importers/idx-financial-statement.js?v=4ba8e65f",
-    "./src/importers/pdf-statement.js": "./src/importers/pdf-statement.js?v=71295962",
+    "./src/importers/idx-financial-statement.js": "./src/importers/idx-financial-statement.js?v=9639a812",
+    "./src/importers/pdf-statement.js": "./src/importers/pdf-statement.js?v=6776a9e0",
     "./src/importers/pdf-text.js": "./src/importers/pdf-text.js?v=2d8e5e11",
     "./src/importers/xlsx.js": "./src/importers/xlsx.js?v=b294d831",
     "./src/render-text.js": "./src/render-text.js?v=170fb8bf",
     "./src/ui/charts.js": "./src/ui/charts.js?v=163a2dc1",
     "./src/ui/compare.js": "./src/ui/compare.js?v=acfaa658",
     "./src/ui/fundamentals-data.js": "./src/ui/fundamentals-data.js?v=75dff1e3",
-    "./src/ui/review.js": "./src/ui/review.js?v=06be59fa",
+    "./src/ui/review.js": "./src/ui/review.js?v=74c01b21",
     "./src/ui/saved-files.js": "./src/ui/saved-files.js?v=0bee404f",
     "./src/ui/screener.js": "./src/ui/screener.js?v=fde99ec6"
   }
@@ -131,6 +132,14 @@
         <label>Tahun dividen berturut-turut
           <input id="divYears" type="number" min="0" step="1" inputmode="numeric" placeholder="otomatis">
           <span class="s">Kosongkan untuk memakai riwayat dividen dari internet. Isi bila Anda tahu angka yang lebih panjang (mis. dari laporan tahunan).</span>
+        </label>
+        <label class="bank-only" hidden>CAR bank (%)
+          <input id="bankCar" type="text" inputmode="decimal" placeholder="mis. 29,4">
+          <span class="s">Rasio kecukupan modal dari laporan tahunan atau laporan publikasi bank (bagian "Rasio keuangan"). Opsional.</span>
+        </label>
+        <label class="bank-only" hidden>NPL gross bank (%)
+          <input id="bankNpl" type="text" inputmode="decimal" placeholder="mis. 1,8">
+          <span class="s">Kredit bermasalah bruto, dari sumber yang sama. Opsional.</span>
         </label>
       </div>
       <p class="s why"><b>Kenapa yield obligasi dipakai?</b> Graham membandingkan saham dengan alternatif paling aman: obligasi pemerintah. Laba per harga saham (earnings yield) harus jauh di atas bunga obligasi; kalau tidak, membeli SBN lebih aman dengan hasil serupa (The Intelligent Investor Bab 20). Angka ini juga menentukan batas P/E wajar (Bab 14). Yield SBN tidak dipakai untuk menghitung nilai perusahaan, hanya sebagai pembanding.</p>
@@ -293,6 +302,14 @@
           <li><b>Piotroski F-score</b> 0-9: sembilan uji sederhana yang membandingkan tahun buku terakhir dengan tahun sebelumnya (laba, arus kas, utang, likuiditas, saham baru, margin, perputaran aset). 7-9 fundamental membaik, 0-3 memburuk. Butuh 2 laporan tahunan berurutan.</li>
         </ul>
       </li>
+      <li><b>Bank, asuransi, pembiayaan, dan properti</b>: uji neraca Graham dibuat untuk perusahaan industri. Untuk sektor ini, tab Kriteria Graham menampilkan <b>ukuran khusus sektor</b> di bagian atas:
+        <ul>
+          <li><b>Bank</b>: LDR (kredit / dana nasabah, sehat 75-92%), biaya kredit (beban cadangan / kredit, baik ≤ 1%), pendapatan bunga bersih / aset, ROA (sehat &gt; 1,5%), ekuitas / aset. CAR dan NPL resmi tidak ada di file IDX; isi sendiri di "Pengaturan lanjutan" bila ingin ikut dinilai.</li>
+          <li><b>Asuransi</b>: rasio klaim (klaim / premi, baik ≤ 60%), ROA, ekuitas / aset.</li>
+          <li><b>Pembiayaan</b>: gearing (utang / ekuitas, batas OJK 10x), biaya kredit, ROA.</li>
+          <li><b>Properti</b>: utang berbunga / ekuitas (baik ≤ 0,5x), laba / beban bunga (baik ≥ 3x), porsi aset real estat, ROA.</li>
+        </ul>
+        Jenis usaha dibaca otomatis dari kode subsektor file IDX; untuk PDF atau isian manual, pilih di kolom "Sektor".</li>
       <li><b>Screener</b> (menu atas): menyaring semua saham IDX dengan kriteria Graham memakai data ringkas Yahoo Finance yang diperbarui setiap hari bursa. Pilih jenis saringan (defensive, enterprising, net-net, Graham Number), lalu persempit dengan sektor, P/E, P/B, dividend yield, atau ROE. Klik baris untuk melihat uji yang lulus dan gagal. Data hanya ±4 tahun, jadi pakai sebagai daftar calon, lalu analisis lengkap dengan laporan keuangannya.</li>
       <li><b>Bandingkan</b> (menu atas): 2-4 saham berdampingan dengan median sektornya. Sel berwarna menandai yang terbaik di antara saham yang dibandingkan; kalimat di atas tabel merangkum siapa termurah, ROE tertinggi, dan posisi tiap saham terhadap sektornya.</li>
       <li>Setiap angka di tab <b>Semua angka</b> mencantumkan rumus dan halaman sumbernya di buku Graham.</li>
@@ -325,6 +342,6 @@
   <p>Alat bantu hitung, bukan saran investasi. Rumus dan halaman sumber dicantumkan di setiap angka. Data pasar dari Yahoo Finance dan Wikipedia (tidak resmi, tertunda ±15 menit). <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">Kode di GitHub</a>.</p>
 </footer>
 
-<script type="module" src="app.js?v=2982b1d1"></script>
+<script type="module" src="app.js?v=ec988eeb"></script>
 </body>
 </html>

@@ -78,6 +78,23 @@ Tab **Kualitas** menambahkan rasio modern di luar buku Graham, dihitung dari lap
 
 Ringkasannya masuk ke kesimpulan (paragraf "Kualitas bisnis") dan tab Semua angka.
 
+### Ukuran khusus sektor (bank, asuransi, pembiayaan, properti)
+
+Uji neraca Graham (current ratio, modal kerja, NCAV) dirancang untuk perusahaan industri. [`src/engine/sector-rules.js`](src/engine/sector-rules.js) menambahkan ukuran yang lazim di sektornya, tampil di atas tab **Kriteria Graham** dan di kesimpulan:
+
+| Jenis | Ukuran | Patokan |
+|---|---|---|
+| Bank | LDR = kredit bruto / dana pihak ketiga | sehat 75-92% (BI) |
+| | Biaya kredit = beban penurunan nilai / rata-rata kredit | baik ≤ 1% |
+| | Pendapatan bunga bersih / rata-rata aset (pendekatan NIM) | baik ≥ 4% |
+| | ROA, ekuitas / aset | ROA > 1,5% (SE BI 13/24/DPNP/2011) |
+| | CAR, NPL gross (isian pengguna dari laporan tahunan) | CAR ≥ 15% baik; NPL ≤ 2% baik, batas OJK 5% |
+| Asuransi | Rasio klaim = klaim / premi; ROA; ekuitas / aset | klaim ≤ 60% baik |
+| Pembiayaan | Gearing = utang / ekuitas; biaya kredit; ROA | batas OJK 10x, baik ≤ 4x |
+| Properti | Utang berbunga / ekuitas; (laba sebelum pajak + bunga) / bunga; porsi aset real estat; ROA | ≤ 0,5x; ≥ 3x |
+
+Jenis usaha diambil dari `company.subsector` (pembaca Excel IDX mengisinya dari kode subsektor: 2 properti, 4 bank, 5 pembiayaan, 6 sekuritas, 8 asuransi), atau ditebak dari isi neraca. CAR dan NPL resmi memakai aset tertimbang risiko dan klasifikasi kolektibilitas yang tidak ada di laporan keuangan, jadi diisi sendiri bila ingin dinilai.
+
 ## Identitas tampilan
 
 Nama **Finance Advisor**, logo perisai merah bata dengan batang emas ([assets/logo.svg](assets/logo.svg)), dan palet kalem merah bata + emas lembut yang terinspirasi sampul klasik *The Intelligent Investor*. Warna diatur lewat token di awal `style.css` (`--accent`, `--gold`).
@@ -106,6 +123,7 @@ Situs (GitHub Pages) ikut berubah sekitar 10 menit setelah PR pembatalan digabun
 | `src/engine/screener.js`, `src/ui/screener.js` | Screener Graham semua saham IDX |
 | `src/engine/compare.js`, `src/ui/compare.js` | Perbandingan 2-4 saham + median sektor |
 | `src/engine/quality.js` | ROE, ROIC, Piotroski F-score, kualitas laba |
+| `src/engine/sector-rules.js` | Ukuran khusus bank, asuransi, pembiayaan, properti |
 | `src/engine/price.js` | Membaca data harga otomatis |
 | `src/engine/market-data.js` | Dividen berturut-turut dan data tahunan pelengkap dari data pasar |
 | `src/engine/advice.js` | Rekomendasi file yang perlu diunggah |
@@ -135,7 +153,7 @@ Butuh Node.js 18+; tanpa dependensi. Test memakai contoh angka asli dari buku: n
 
 ## Batasan
 
-- Sektor keuangan (bank, asuransi): rasio lancar, NCAV, Altman, dan kapitalisasi utang Graham tidak berlaku; mesin menandainya "data kurang" dan memberi peringatan.
+- Sektor keuangan (bank, asuransi): rasio lancar, NCAV, Altman, dan kapitalisasi utang Graham tidak berlaku; mesin menandainya "data kurang" dan memakai ukuran khusus sektor sebagai gantinya. Label pos bank di pembaca Excel IDX sudah diuji dengan laporan BBCA; label asuransi dan properti belum diuji dengan file asli, jadi periksa angkanya.
 - Kriteria multi-tahun (laba 10 tahun, dividen 20 tahun, pertumbuhan EPS) butuh `historicalSummary` atau beberapa laporan tahunan; tanpa itu ditandai "data kurang", bukan "gagal".
 - Ambang ukuran perusahaan Graham ($100 juta tahun 1972) tidak relevan langsung untuk Rupiah; isi sendiri batas pendapatan minimum bila ingin memakai kriteria ini.
 - Rumus revisi 1974 (× 4,4 / Y) bukan dari *The Intelligent Investor* dan diberi label demikian.
