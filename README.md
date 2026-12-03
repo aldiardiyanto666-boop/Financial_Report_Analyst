@@ -48,6 +48,10 @@ Menjalankan secara lokal (tanpa internet): `npm run serve` lalu buka `http://loc
 
 Workflow GitHub Actions terjadwal (gratis) mengambil harga semua saham IDX dan yield SBN 10 tahun tiap 5 menit di jam bursa, serta daftar saham, riwayat harga, dan dividen sekali sehari. Hasilnya disimpan di branch `price-data` dan dibaca halaman web. Halaman memuat ulang data saat dibuka dan tiap 2 menit. Harga per detik tidak tersedia gratis (Yahoo tertunda ±15 menit). Detail: [docs/HARGA_SAHAM.md](docs/HARGA_SAHAM.md).
 
+### Screener
+
+Menu **Screener** menyaring semua saham IDX dengan kriteria Graham (defensive, enterprising, net-net, Graham Number) plus filter sektor, P/E, P/B, dividend yield, dan ROE ([`src/engine/screener.js`](src/engine/screener.js)). Datanya `prices/fundamentals.json` di branch `price-data`, dibuat mode full workflow dari Yahoo Finance (quote: EPS, nilai buku, dividen; fundamentals-timeseries: laporan tahunan ringkas ±4 tahun; assetProfile: sektor). Ini saringan awal; data 10/20 tahun dan angka laporan resmi tetap lewat analisis lengkap.
+
 ### Bagaimana g otomatis dihitung?
 
 Graham tidak memberi rumus g, tetapi meminta perkiraan yang konservatif dan mengingatkan bahwa pertumbuhan di atas ±7-8% per tahun sulit dipercaya. Aturan di [`src/engine/growth.js`](src/engine/growth.js):
@@ -97,6 +101,7 @@ Situs (GitHub Pages) ikut berubah sekitar 10 menit setelah PR pembatalan digabun
 | `src/engine/formulas.js` | Rumus Graham sebagai fungsi murni, dengan halaman sumber |
 | `src/engine/analyze.js` | Menyusun metrik, valuasi, dan kriteria |
 | `src/engine/risk.js` | Skor risiko berbasis aturan |
+| `src/engine/screener.js`, `src/ui/screener.js` | Screener Graham semua saham IDX |
 | `src/engine/quality.js` | ROE, ROIC, Piotroski F-score, kualitas laba |
 | `src/engine/price.js` | Membaca data harga otomatis |
 | `src/engine/market-data.js` | Dividen berturut-turut dan data tahunan pelengkap dari data pasar |

@@ -1,0 +1,20 @@
+{
+  "updatedAt": "2026-12-03T10:45:00Z",
+  "source": "contoh untuk test (bentuk sama dengan prices/fundamentals.json)",
+  "tickers": {
+    "ASII": { "name": "Astra International Tbk", "sector": "Industrials", "eps": 746, "bvps": 5999.43, "dps": 292, "shares": 39687597040, "mcap": 221258360815616,
+      "years": [
+        { "year": 2022, "eps": 708, "netIncome": 28944e9, "revenue": 301379e9, "currentAssets": 179818e9, "currentLiabilities": 119000e9, "totalLiabilities": 211000e9, "equity": 192142e9, "longTermDebt": 35086e9 },
+        { "year": 2025, "eps": 841, "netIncome": 33901e9, "revenue": 323392e9, "currentAssets": 188555e9, "currentLiabilities": 153000e9, "totalLiabilities": 230000e9, "equity": 228906e9, "longTermDebt": 39841e9 }
+      ] },
+    "BBCA": { "name": "Bank Central Asia Tbk", "sector": "Financial Services", "eps": 483, "bvps": 2307.19, "dps": 326, "shares": 122841751300,
+      "years": [ { "year": 2024, "eps": 445, "netIncome": 54836e9, "equity": 262000e9 }, { "year": 2025, "eps": 470, "netIncome": 57000e9, "equity": 280000e9 } ] },
+    "MURA": { "name": "PT Murah Sekali Tbk (fiktif)", "sector": "Consumer Defensive", "eps": 50, "bvps": 900, "dps": 10, "shares": 1000000000,
+      "years": [
+        { "year": 2022, "eps": 40, "netIncome": 40e9, "currentAssets": 1500e9, "currentLiabilities": 300e9, "totalLiabilities": 400e9, "equity": 800e9, "longTermDebt": 50e9 },
+        { "year": 2025, "eps": 50, "netIncome": 50e9, "currentAssets": 1600e9, "currentLiabilities": 300e9, "totalLiabilities": 400e9, "equity": 900e9, "longTermDebt": 50e9 }
+      ] },
+    "RUGI": { "name": "PT Rugi Terus Tbk (fiktif)", "sector": "Technology", "eps": -20, "bvps": 100, "shares": 1000000000,
+      "years": [ { "year": 2024, "eps": -10 }, { "year": 2025, "eps": -20, "currentAssets": 100e9, "currentLiabilities": 200e9, "totalLiabilities": 300e9 } ] }
+  }
+}

@@ -9,6 +9,8 @@
 //
 // Sumber (gratis, tanpa kunci API, TIDAK resmi; bisa berubah sewaktu-waktu):
 //   - harga, dividen      : Yahoo Finance (kode IDX + ".JK")
+//   - fundamental         : Yahoo Finance quote (P/E, P/B, EPS, nilai buku, dividen) + fundamentals-timeseries
+//                           (laporan tahunan ringkas 4 tahun) + profil sektor -> prices/fundamentals.json (mode full)
 //   - daftar saham        : Wikipedia (daftar emiten BEI), digabung prices/tickers.json, lalu disaring Yahoo
 //                           (kode yang tidak punya harga dibuang). Situs IDX memblokir akses otomatis.
 //
@@ -202,6 +204,140 @@ async function fetchSbn() {
   return null;
 }
 
+// ---------- Fundamental (untuk screener) ----------
+/** Sesi Yahoo (cookie + crumb) yang dibutuhkan endpoint quote dan quoteSummary. */
+async function yahooSession() {
+  const res = await fetch('https://fc.yahoo.com/', { headers: UA, redirect: 'manual' }).catch(() => null);
+  const cookie = (res?.headers.get('set-cookie') || '').split(';')[0];
+  const r = await fetch('https://query2.finance.yahoo.com/v1/test/getcrumb', { headers: { ...UA, Cookie: cookie } });
+  const crumb = (await r.text()).trim();
+  if (!r.ok || !crumb || crumb.length > 40 || /[<{]/.test(crumb)) throw new Error(`crumb Yahoo gagal (HTTP ${r.status})`);
+  return { cookie, crumb };
+}
+
+async function getJsonWith(url, headers, tries = 3) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const res = await fetch(url, { headers: { ...UA, ...headers } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (e) {
+      last = e;
+      await sleep(1000 * 2 ** i + Math.random() * 500);
+    }
+  }
+  throw last;
+}
+
+const fin = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+
+/** Respons v7/finance/quote -> { KODE: { eps, bvps, pe, pb, dy, mcap, shares, name } } */
+export function parseYahooQuotes(json) {
+  const out = {};
+  for (const q of json?.quoteResponse?.result || []) {
+    const t = cleanTicker(q.symbol || '');
+    if (!validTicker(t)) continue;
+    out[t] = {
+      name: q.longName || q.shortName || null,
+      eps: fin(q.epsTrailingTwelveMonths),
+      bvps: fin(q.bookValue),
+      dps: fin(q.trailingAnnualDividendRate),
+      shares: fin(q.sharesOutstanding),
+      mcap: fin(q.marketCap),
+      financialCurrency: q.financialCurrency || q.currency || null,
+    };
+  }
+  return out;
+}
+
+export const TIMESERIES_TYPES = {
+  DilutedEPS: 'eps',
+  NetIncomeCommonStockholders: 'netIncome',
+  TotalRevenue: 'revenue',
+  CurrentAssets: 'currentAssets',
+  CurrentLiabilities: 'currentLiabilities',
+  TotalLiabilitiesNetMinorityInterest: 'totalLiabilities',
+  StockholdersEquity: 'equity',
+  TotalAssets: 'totalAssets',
+  LongTermDebt: 'longTermDebt',
+  OperatingCashFlow: 'operatingCashFlow',
+  CashDividendsPaid: 'dividendsPaid',
+};
+
+/** Respons fundamentals-timeseries -> [{ year, eps, netIncome, ... }] urut tahun naik. */
+export function parseTimeseries(json) {
+  const byYear = new Map();
+  for (const r of json?.timeseries?.result || []) {
+    const type = r?.meta?.type?.[0] || '';
+    const key = TIMESERIES_TYPES[type.replace(/^annual/, '')];
+    if (!key) continue;
+    for (const v of r[type] || []) {
+      const y = Number(String(v?.asOfDate || '').slice(0, 4));
+      const val = fin(v?.reportedValue?.raw);
+      if (!y || val == null) continue;
+      if (!byYear.has(y)) byYear.set(y, { year: y });
+      byYear.get(y)[key] = key === 'dividendsPaid' ? Math.abs(val) : val;
+    }
+  }
+  return [...byYear.values()].sort((a, b) => a.year - b.year);
+}
+
+/** Respons quoteSummary assetProfile -> { sector, industry } */
+export function parseProfile(json) {
+  const p = json?.quoteSummary?.result?.[0]?.assetProfile;
+  return p ? { sector: p.sector || null, industry: p.industry || null } : null;
+}
+
+async function fetchFundamentals(tickers, old) {
+  const session = await yahooSession();
+  const auth = { Cookie: session.cookie };
+  const q = encodeURIComponent(session.crumb);
+  const quotes = {};
+  const batches = [];
+  for (let i = 0; i < tickers.length; i += 50) batches.push(tickers.slice(i, i + 50));
+  await pool(batches, 3, async (b) => {
+    try {
+      Object.assign(quotes, parseYahooQuotes(await getJsonWith(`https://query2.finance.yahoo.com/v7/finance/quote?symbols=${b.map((t) => `${t}.JK`).join(',')}&crumb=${q}`, auth)));
+    } catch (e) {
+      console.error(`quote batch gagal: ${e.message}`);
+    }
+  });
+  const types = Object.keys(TIMESERIES_TYPES).map((t) => `annual${t}`).join(',');
+  const p2 = Math.floor(Date.now() / 1000) + 86400;
+  const out = {};
+  let tsOk = 0;
+  let profOk = 0;
+  await pool(tickers, 6, async (t) => {
+    const prev = old?.[t] || {};
+    const row = { ...prev, ...(quotes[t] || {}) };
+    try {
+      const years = parseTimeseries(await getJsonWith(`https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${t}.JK?type=${types}&period1=1262304000&period2=${p2}`, {}, 2));
+      if (years.length) {
+        row.years = years;
+        tsOk++;
+      }
+    } catch {
+      /* pakai data lama */
+    }
+    // Sektor jarang berubah: ambil hanya bila belum ada.
+    if (!row.sector) {
+      try {
+        const prof = parseProfile(await getJsonWith(`https://query2.finance.yahoo.com/v10/finance/quoteSummary/${t}.JK?modules=assetProfile&crumb=${q}`, auth, 2));
+        if (prof) {
+          Object.assign(row, prof);
+          profOk++;
+        }
+      } catch {
+        /* sektor opsional */
+      }
+    }
+    if (Object.keys(row).length) out[t] = row;
+  });
+  console.log(`Fundamental: quote ${Object.keys(quotes).length}/${tickers.length}, laporan tahunan ${tsOk}, sektor baru ${profOk}.`);
+  return out;
+}
+
 async function discoverUniverse() {
   const pages = [
     ['id', 'Daftar_perusahaan_yang_tercatat_di_Bursa_Efek_Indonesia'],
@@ -295,6 +431,21 @@ async function main() {
     if (sample) console.log(`Contoh ${sample.ticker}: ${sample.daily.length} hari, ${sample.monthly.length} bulan, ${sample.dividends.length} dividen sejak ${sample.dividendDataFrom}`);
   }
 
+  let fundamentals = null;
+  if (mode === 'full' && !args.includes('--no-fundamentals')) {
+    try {
+      const old = readOld('fundamentals.json');
+      const targets = Object.keys(latest.tickers).length ? Object.keys(latest.tickers) : tickers;
+      fundamentals = { updatedAt: now, source: 'Yahoo Finance (tidak resmi): quote, fundamentals-timeseries, assetProfile', tickers: await fetchFundamentals(targets, old?.tickers) };
+      // Kode yang gagal hari ini tetap memakai data lama.
+      for (const [k, v] of Object.entries(old?.tickers || {})) if (!fundamentals.tickers[k]) fundamentals.tickers[k] = v;
+      const sample = fundamentals.tickers.ASII || Object.values(fundamentals.tickers)[0];
+      if (sample) console.log(`Contoh fundamental: ${JSON.stringify(sample).slice(0, 400)}`);
+    } catch (e) {
+      console.error(`Fundamental gagal: ${e.message}`);
+    }
+  }
+
   for (const t of Object.keys(latest.tickers).sort()) universe.tickers[t] = { name: names.get(t) || null };
   const ok = Object.keys(latest.tickers).length;
   if (!ok) {
@@ -316,6 +467,7 @@ async function main() {
     for (const [k, v] of Object.entries(oldUniverse?.tickers || {})) if (!universe.tickers[k]) universe.tickers[k] = v;
     universe.count = Object.keys(universe.tickers).length;
     writeFileSync(join(dir, 'universe.json'), JSON.stringify(universe) + '\n');
+    if (fundamentals) writeFileSync(join(dir, 'fundamentals.json'), JSON.stringify(fundamentals) + '\n');
     for (const [t, h] of Object.entries(history)) writeFileSync(join(dir, 'history', `${t}.json`), JSON.stringify(h) + '\n');
   }
   console.log(`Ditulis ${dir}: ${ok} harga${mode === 'full' ? `, ${Object.keys(history).length} riwayat, ${Object.keys(universe.tickers).length} kode di daftar` : ''}.`);
