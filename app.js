@@ -13,8 +13,13 @@ import {
   universeUrl,
   sbnUrl,
   dividendsByYear,
+  estimateGrowth,
+  annualSeries,
 } from './src/engine/index.js';
 import { idxXlsxToDocument, mergeDocuments as mergeIdxDocs } from './src/importers/idx-financial-statement.js';
+import { pdfToLines } from './src/importers/pdf-text.js';
+import { parseStatementPages } from './src/importers/pdf-statement.js';
+import { openReview, emptyParsed } from './src/ui/review.js';
 import { fmt, VALUATION_LABELS, CHECK_GROUPS, METHOD_LABELS } from './src/format.js';
 import { renderText } from './src/render-text.js';
 import { lineChart, columnChart, valuationChart, sparkline } from './src/ui/charts.js';
@@ -62,6 +67,16 @@ const state = {
 
 // ---------- Unggah ----------
 async function readFile(file) {
+  if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+    $('loadMsg').textContent = `Membaca ${file.name}…`;
+    const pages = await pdfToLines(await file.arrayBuffer(), {
+      onProgress: (i, n) => ($('loadMsg').textContent = `Membaca ${file.name}: halaman ${i} dari ${n}…`),
+    });
+    const parsed = parseStatementPages(pages, { fileName: file.name });
+    const doc = await openReview($('review'), { parsed, fileName: file.name });
+    if (!doc) throw new Error('dibatalkan');
+    return { name: file.name, kind: 'pdf', doc };
+  }
   if (/\.xlsx$/i.test(file.name)) {
     const { doc } = await idxXlsxToDocument(await file.arrayBuffer(), { fileName: file.name });
     return { name: file.name, kind: 'xlsx', doc };
@@ -116,6 +131,18 @@ $('loadExample').addEventListener('click', async () => {
   const blob = new File([await res.text()], 'TLKM.json');
   addFiles([blob]);
 });
+$('manualEntry').addEventListener('click', async () => {
+  const doc = await openReview($('review'), { parsed: emptyParsed(), fileName: 'isian manual', title: 'Isi angka laporan keuangan secara manual' });
+  if (!doc) return;
+  const t = doc.company.ticker;
+  const name = `isian-${doc.periods[0].label}.json`;
+  if (!state.companies.has(t)) state.companies.set(t, { name: doc.company.name || t, files: [] });
+  const c = state.companies.get(t);
+  c.files = c.files.filter((x) => x.name !== name).concat({ name, kind: 'manual', doc });
+  state.active = t;
+  $('loadMsg').textContent = `✓ ${name}`;
+  refresh();
+});
 $('clearAll').addEventListener('click', () => {
   state.companies.clear();
   state.active = null;
@@ -128,7 +155,7 @@ function filesFor(ticker) {
   const c = state.companies.get(ticker);
   if (!c) return [];
   const xlsx = c.files.filter((f) => f.kind === 'xlsx').map((f) => f.doc);
-  const json = c.files.filter((f) => f.kind === 'json').map((f) => ({ name: f.name, data: f.doc }));
+  const json = c.files.filter((f) => f.kind !== 'xlsx').map((f) => ({ name: f.name, data: f.doc }));
   let merged = [];
   if (xlsx.length) {
     try {
@@ -382,10 +409,35 @@ $('bond').addEventListener('input', () => {
   store.set('fa.bond', $('bond').value);
   recalcSoon();
 });
+// g: otomatis dari riwayat EPS (src/engine/growth.js) sampai pengguna menggeser penggeser.
+const gKey = () => `fa.g.${state.active}`;
 $('g').addEventListener('input', () => {
   $('gVal').textContent = String($('g').value).replace('.', ',');
+  if (state.active) store.set(gKey(), $('g').value);
   recalcSoon();
 });
+$('gAuto').addEventListener('click', () => {
+  if (state.active) store.set(gKey(), null);
+  refresh();
+});
+function renderGrowth(est) {
+  const manual = state.active ? store.get(gKey(), null) : null;
+  const pct = (x) => String(x).replace('.', ',');
+  $('gMode').textContent = manual != null ? 'isian Anda' : 'otomatis';
+  $('gMode').className = `pill ${manual != null ? 'na' : 'lulus'}`;
+  $('gAuto').hidden = manual == null || est.g == null;
+  if (manual != null) {
+    $('g').value = manual;
+  } else if (est.g != null && document.activeElement !== $('g')) {
+    $('g').value = est.g;
+  }
+  $('gVal').textContent = pct($('g').value);
+  const auto = est.g == null
+    ? `Otomatis belum bisa: ${esc(est.notes[0] || 'data EPS kurang')}`
+    : `Otomatis: <b>${pct(est.g)}%</b> dari ${esc(est.method)}.${est.notes.length ? ` <details class="g-why"><summary>cara hitung</summary>${est.notes.map((n) => `<div>${esc(n)}</div>`).join('')}</details>` : ''}`;
+  $('gInfo').innerHTML = `${auto}<div>${manual != null ? 'Anda memakai angka sendiri.' : 'Geser untuk mengisi sendiri.'}</div>`;
+  return manual != null ? Number(manual) : 'auto';
+}
 if (store.get('fa.bond', null)) $('bond').value = store.get('fa.bond');
 if ($('bond').value !== '') $('bond').closest('details').open = true;
 
@@ -408,6 +460,7 @@ function refresh() {
     return;
   }
   renderCoverage(doc);
+  const gInput = renderGrowth(estimateGrowth(annualSeries(doc)));
   renderPrice();
   renderAutoFacts();
   renderMarket();
@@ -417,7 +470,7 @@ function refresh() {
       price: p.value ?? undefined,
       priceDate: p.date,
       priceSource: p.source,
-      growthRatePct: Number($('g').value),
+      growthRatePct: gInput,
       bondYieldPct: bondYield().value,
     });
     report.priceHistory = p.auto ? p.auto.history : null;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Pemakaian:
-//   node src/cli.js data1.json [data2.json ...] [--price 9875] [--g 5] [--bond 6.5] [--aaa 7] [--json] [--save history]
+//   node src/cli.js data1.json [data2.json ...] [--price 9875] [--g 5 (tanpa --g: otomatis dari riwayat EPS)] [--bond 6.5] [--aaa 7] [--json] [--save history]
 // Cocok dipakai oleh AI agent (mis. Claude di Antigravity): agent mengubah PDF ke JSON, lalu menjalankan perintah ini
 // supaya angka dihitung oleh kode, bukan ditebak oleh AI.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';

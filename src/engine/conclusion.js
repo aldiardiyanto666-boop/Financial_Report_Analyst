@@ -47,7 +47,7 @@ export function buildConclusion(r) {
   let valuation;
   const refs = [];
   if (typeof v.grahamNumber.value === 'number') refs.push(['batas harga P/E × P/B 22,5', v.grahamNumber.value]);
-  if (typeof v.growthValue.value === 'number') refs.push([`nilai V = EPS × (8,5 + 2g) dengan g ${v.growthValue.g}%`, v.growthValue.value]);
+  if (typeof v.growthValue.value === 'number') refs.push([`nilai V = EPS × (8,5 + 2g) dengan g ${String(v.growthValue.g).replace('.', ',')}%${v.growthValue.gSource ? ` (${v.growthValue.gSource})` : ''}`, v.growthValue.value]);
   if (typeof price !== 'number') {
     valuation = `Harga saham belum tersedia, jadi belum bisa dikatakan murah atau mahal.${refs.length ? ` Sebagai patokan: ${refs.map(([k, x]) => `${k} ${fmt(x, 'perShare', cur)}`).join(', ')}.` : ''}`;
     missing.push('Harga saham terkini');

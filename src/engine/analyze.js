@@ -3,6 +3,7 @@
 import * as F from './formulas.js';
 import { annualBasis } from './periods.js';
 import { riskScore } from './risk.js';
+import { estimateGrowth } from './growth.js';
 
 const num = (x) => typeof x === 'number' && Number.isFinite(x);
 const first = (...xs) => xs.find(num);
@@ -209,7 +210,11 @@ export function analyze(doc, opts = {}) {
   add('marketCap', 'Kapitalisasi pasar', num(price) && num(d.shares) ? price * d.shares : null, 'money');
 
   // ---------- Valuasi ----------
-  const g = num(Number(a.growthRatePct)) ? Number(a.growthRatePct) : null;
+  // g: isian pengguna, atau perkiraan otomatis dari riwayat EPS (growth.js) bila tidak diisi / 'auto'.
+  const growthEstimate = estimateGrowth(annualSeries(doc));
+  const gManual = a.growthRatePct !== 'auto' && a.growthRatePct !== '' && a.growthRatePct != null && num(Number(a.growthRatePct));
+  const g = gManual ? Number(a.growthRatePct) : growthEstimate.g;
+  const gSource = gManual ? 'isian pengguna' : growthEstimate.g == null ? null : `otomatis dari EPS ${growthEstimate.from}-${growthEstimate.to}`;
   const v0 = F.grahamGrowthValue(d.eps, 0);
   const vg = F.grahamGrowthValue(d.eps, g ?? NaN);
   const vRev = F.grahamGrowthValueRevised(d.eps, g ?? NaN, Number(a.aaaYieldPct));
@@ -219,6 +224,7 @@ export function analyze(doc, opts = {}) {
     growthValue: {
       value: vg,
       g,
+      gSource,
       source: SRC.II(11, 262),
       note: g == null ? 'Isi perkiraan pertumbuhan g (%/tahun, 7-10 tahun ke depan).' : g > 8 ? 'g > 8%: Graham mengingatkan valuasi tidak realistis (hlm. PDF 263).' : undefined,
     },
@@ -504,7 +510,7 @@ export function analyze(doc, opts = {}) {
     price: num(Number(opts.price))
       ? { value: price, date: opts.priceDate || null, source: opts.priceSource || 'input manual' }
       : { value: price ?? null, date: doc.market.priceDate || null, source: doc.market.source || null },
-    assumptions: { growthRatePct: g, bondYieldPct: a.bondYieldPct ?? null, aaaYieldPct: a.aaaYieldPct ?? null, minRevenueForSize: minRev },
+    assumptions: { growthRatePct: g, growthSource: gSource, growthEstimate, bondYieldPct: a.bondYieldPct ?? null, aaaYieldPct: a.aaaYieldPct ?? null, minRevenueForSize: minRev },
     metrics: m,
     valuation,
     checks: { graham1937: g1937, defensive: def, enterprising: ent, bondSafetyII: bondTests },

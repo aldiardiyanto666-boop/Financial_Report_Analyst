@@ -70,6 +70,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .top, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
 .top { padding-top: 28px; }
@@ -261,3 +262,23 @@ details.advanced .price-grid { margin-top: 12px; }
 .why { max-width: 760px; line-height: 1.5; margin: 12px 0 0; }
 .mrow .id { display: flex; flex-direction: column; min-width: 0; }
 .mrow .px { white-space: nowrap; }
+.g-box { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.g-box label { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+.g-box .pill { font-size: 11px; }
+button.link.small { font-size: 12.5px; align-self: flex-start; }
+/* Periksa angka PDF / isian manual */
+.review { margin-top: 16px; border: 2px solid var(--gold); border-radius: 12px; padding: 16px; background: var(--card); }
+.review h2 { font-size: 17px; }
+.rv-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.rv-table { max-height: 60vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.rv-table table { font-size: 13px; }
+.rv-table th.num { text-align: right; }
+.rv-table thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+.rv-table input { text-align: right; font-variant-numeric: tabular-nums; padding: 5px 8px; min-width: 120px; }
+.rv-group th { background: var(--gold-soft); color: var(--gold-text); font-weight: 600; }
+.rv-empty input { border-style: dashed; }
+.rv-err { color: var(--fail); font-size: 13px; }
+.warn-list { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 8px 8px 8px 28px; font-size: 13px; }
+.opts li { margin-bottom: 8px; }
+.g-why summary { cursor: pointer; color: var(--accent); display: inline; }
+.g-why[open] div { margin-top: 3px; }

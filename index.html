@@ -42,17 +42,19 @@
     <div class="card-head">
       <h2><span class="step">1</span> Laporan keuangan untuk dianalisis</h2>
       <div class="row">
+        <button type="button" class="ghost small" id="manualEntry">Isi angka manual</button>
         <button type="button" class="ghost small" id="loadExample">Coba contoh (TLKM)</button>
         <button type="button" class="ghost small" id="clearAll">Kosongkan</button>
       </div>
     </div>
     <label id="drop" class="drop" tabindex="0">
-      <input type="file" id="files" accept=".xlsx,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple>
+      <input type="file" id="files" accept=".xlsx,.pdf,.json,application/pdf,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple>
       <span class="drop-icon" aria-hidden="true">⇪</span>
       <span class="drop-title">Tarik file laporan keuangan ke sini</span>
-      <span class="drop-sub">atau klik untuk memilih. Excel dari IDX (<code>FinancialStatement-…xlsx</code>) atau JSON hasil AI dari PDF; satu file pun cukup. Harga, dividen, dan EPS tahun-tahun lain dilengkapi otomatis dari internet.</span>
+      <span class="drop-sub">atau klik untuk memilih. <b>PDF</b> laporan keuangan (tahun berapa pun), <b>Excel</b> dari IDX (<code>FinancialStatement-…xlsx</code>, tersedia sejak 2022), atau JSON hasil AI. Satu file pun cukup; harga dan dividen dilengkapi otomatis.</span>
     </label>
     <div id="loadMsg" class="hint" aria-live="polite"></div>
+    <section id="review" class="review" hidden></section>
     <div id="companyTabs" class="chips" role="tablist" hidden></div>
     <div id="coverage" hidden></div>
   </section>
@@ -67,10 +69,12 @@
         <div class="s" id="priceInfo">Memuat harga otomatis…</div>
       </div>
       <label>Ganti harga manual (opsional)<input id="priceManual" type="number" step="any" inputmode="decimal" placeholder="kosongkan untuk harga otomatis"></label>
-      <label>Pertumbuhan laba g: <b id="gVal">5</b>% per tahun
-        <input id="g" type="range" min="0" max="15" step="0.5" value="5">
-        <span class="s">Perkiraan 7-10 tahun ke depan, untuk V = EPS × (8,5 + 2g). Graham: di atas 8% sulit dinilai.</span>
-      </label>
+      <div class="g-box">
+        <label for="g">Pertumbuhan laba g: <b id="gVal">5</b>% per tahun <span id="gMode" class="pill na">otomatis</span></label>
+        <input id="g" type="range" min="0" max="15" step="0.5" value="5" aria-describedby="gInfo">
+        <div class="s" id="gInfo">Perkiraan 7-10 tahun ke depan, untuk V = EPS × (8,5 + 2g).</div>
+        <button type="button" class="link small" id="gAuto" hidden>Kembali ke g otomatis</button>
+      </div>
       <div class="auto-box">
         <div class="k">Diambil otomatis</div>
         <div id="autoFacts" class="s">Memuat…</div>
@@ -130,8 +134,14 @@
   </section>
 
   <details class="card help">
-    <summary>Tidak punya file Excel? Pakai PDF lewat AI</summary>
-    <p>Lampirkan PDF laporan keuangan ke AI (Claude, Gemini, ChatGPT), tempel <button type="button" class="link" id="copyPdfPrompt">template prompt ini</button> (<a href="docs/PROMPT_PDF_KE_JSON.md">lihat</a>), simpan jawabannya sebagai <code>.json</code>, lalu unggah di langkah 1.</p>
+    <summary>Data tahun lama (sebelum 2022) dan cara lain memasukkan laporan</summary>
+    <p>File Excel di situs IDX hanya tersedia sejak 2022. Untuk tahun sebelumnya ada tiga cara:</p>
+    <ol class="opts">
+      <li><b>Unggah PDF langsung</b> di langkah 1. Halaman membaca teks PDF di browser Anda (tanpa dikirim ke mana pun), lalu menampilkan tabel angka untuk diperiksa. Cocok untuk PDF laporan keuangan auditan atau interim dari situs IDX atau situs emiten. PDF hasil scan (gambar) tidak bisa dibaca dengan cara ini.</li>
+      <li><b>Lewat AI</b> bila PDF-nya hasil scan atau tata letaknya tidak terbaca: lampirkan PDF ke AI (Claude, Gemini, ChatGPT), tempel <button type="button" class="link" id="copyPdfPrompt">template prompt ini</button> (<a href="docs/PROMPT_PDF_KE_JSON.md">lihat</a>), simpan jawabannya sebagai <code>.json</code>, lalu unggah.</li>
+      <li><b>Isi manual</b> dengan tombol "Isi angka manual" di langkah 1, misalnya dari ringkasan di laporan tahunan. Cukup pos utama: penjualan, laba, EPS, jumlah aset, aset lancar, liabilitas.</li>
+    </ol>
+    <p class="muted">Tips: satu laporan tahunan memuat 2 tahun (tahun itu dan pembanding), jadi untuk 10 tahun cukup 5 PDF berselang satu tahun.</p>
   </details>
 </main>
 
