@@ -3,6 +3,7 @@
 
 import { fmt } from '../format.js';
 import { fairValueVerdict } from './fair-value.js';
+import { actionVerdict } from './action.js';
 
 const STRENGTH = ['cr2', 'quick1', 'ncaCover', 'capDebt', 'coverage', 'bank'];
 // "Keuangan kuat" baru disimpulkan bila minimal 3 dari 6 uji kekuatan bisa dinilai dan semuanya lulus.
@@ -137,9 +138,11 @@ export function buildConclusion(r) {
   else headline = `${name}: data belum cukup untuk kesimpulan Graham yang utuh.`;
 
   const verdicts = { defensive: defensive.status, enterprising: enterprising.status, price: priceVerdict, strength: strong, quality: q ? q.piotroski.level : 'data kurang' };
+  const fairValue = fairValueVerdict(r, verdicts);
   return {
     headline,
-    fairValue: fairValueVerdict(r, verdicts),
+    action: actionVerdict(r, verdicts, fairValue),
+    fairValue,
     paragraphs: { financial, valuation, defensive: defensive.text, enterprising: enterprising.text, risk, quality },
     verdicts,
     strengths,

@@ -10,6 +10,10 @@ export function renderText(r) {
   if (r.conclusion) {
     const c = r.conclusion;
     L.push('', 'KESIMPULAN', c.headline);
+    if (c.action) {
+      L.push(`AKSI: ${c.action.label.toUpperCase()} (keyakinan data ${c.action.confidence.level}). ${c.action.reason}`);
+      for (const x of c.action.conditions) L.push(`  [${x.pass === true ? 'v' : x.pass === false ? 'x' : '?'}] ${x.label}: ${x.detail}`);
+    }
     Object.values(c.paragraphs).forEach((p) => L.push(`- ${p}`));
     if (c.missing.length) L.push(`- Data yang sebaiknya dilengkapi: ${c.missing.join('; ')}.`);
     L.push(c.disclaimer);

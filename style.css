@@ -159,6 +159,25 @@ label .s, .s { font-size: 12px; color: var(--muted); }
 .conclusion { border-left: 5px solid var(--accent); }
 .eyebrow { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .headline { font-size: 22px; line-height: 1.3; margin: 6px 0 14px; }
+/* Label aksi Beli / Pantau / Tinggalkan */
+.action-box { border: 2px solid var(--na); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; background: var(--card); }
+.action-box.lulus { border-color: var(--pass); }
+.action-box.gagal { border-color: var(--fail); }
+.action-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.action-label { font-size: 22px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; padding: 4px 14px; border-radius: 8px; background: var(--na-bg); color: var(--na); }
+.action-box.lulus .action-label { background: var(--pass-bg); color: var(--pass); }
+.action-box.gagal .action-label { background: var(--fail-bg); color: var(--fail); }
+.action-conf { font-size: 13px; color: var(--muted); }
+.action-reason { margin: 10px 0 8px; }
+.action-conds { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.action-conds li { display: flex; gap: 10px; align-items: flex-start; }
+.action-conds li > span:last-child { display: flex; flex-direction: column; }
+.action-conds small { color: var(--muted); font-size: 12.5px; }
+.action-mark { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; background: var(--na-bg); color: var(--na); }
+.action-conds li.lulus .action-mark { background: var(--pass-bg); color: var(--pass); }
+.action-conds li.gagal .action-mark { background: var(--fail-bg); color: var(--fail); }
+.action-box .fine { margin: 8px 0 0; }
+
 .fv-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; background: var(--na-bg); }
 .fv-box.lulus { background: var(--pass-bg); border-color: var(--pass); }
 .fv-box.gagal { background: var(--fail-bg); border-color: var(--fail); }

@@ -31,3 +31,4 @@ export { fairValueVerdict, FAIR_STATUS } from './fair-value.js';
 export { marketHistoryUrl, universeUrl, sbnUrl, dividendsByYear, dividendStreak, marketHistoryRows, supplementWithMarketData } from './market-data.js';
 export { estimateGrowth, AUTO_G_CAP } from './growth.js';
 export { qualityRatios, piotroski, earningsQuality, returnOnEquity, returnOnInvestedCapital, investedCapital, effectiveTaxRate, DEFAULT_TAX_RATE } from './quality.js';
+export { actionVerdict, dataConfidence, ACTIONS } from './action.js';
