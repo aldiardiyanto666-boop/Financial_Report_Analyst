@@ -6,12 +6,13 @@
   <title>Finance Advisor</title>
   <meta name="description" content="Analisis laporan keuangan emiten IDX dengan rumus Benjamin Graham. Semua perhitungan berjalan di browser Anda.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=3b0a1812">
+  <link rel="stylesheet" href="style.css?v=b7dfcf1f">
 <script type="importmap">
 {
   "imports": {
     "./src/engine/advice.js": "./src/engine/advice.js?v=af848493",
     "./src/engine/analyze.js": "./src/engine/analyze.js?v=3706362d",
+    "./src/engine/compare.js": "./src/engine/compare.js?v=dfc68ef4",
     "./src/engine/conclusion.js": "./src/engine/conclusion.js?v=bdbfe4fb",
     "./src/engine/fields.js": "./src/engine/fields.js?v=0fc0378a",
     "./src/engine/formulas.js": "./src/engine/formulas.js?v=b0611a49",
@@ -32,9 +33,11 @@
     "./src/importers/xlsx.js": "./src/importers/xlsx.js?v=b294d831",
     "./src/render-text.js": "./src/render-text.js?v=170fb8bf",
     "./src/ui/charts.js": "./src/ui/charts.js?v=163a2dc1",
+    "./src/ui/compare.js": "./src/ui/compare.js?v=acfaa658",
+    "./src/ui/fundamentals-data.js": "./src/ui/fundamentals-data.js?v=75dff1e3",
     "./src/ui/review.js": "./src/ui/review.js?v=06be59fa",
     "./src/ui/saved-files.js": "./src/ui/saved-files.js?v=0bee404f",
-    "./src/ui/screener.js": "./src/ui/screener.js?v=a7f11a25"
+    "./src/ui/screener.js": "./src/ui/screener.js?v=fde99ec6"
   }
 }
 </script>
@@ -51,6 +54,7 @@
   <nav class="pagenav top" aria-label="Halaman">
     <a href="#" data-page="analisis" aria-current="page">Analisis</a>
     <a href="#screener" data-page="screener">Screener</a>
+    <a href="#bandingkan" data-page="bandingkan">Bandingkan</a>
     <a href="#panduan" data-page="panduan">Panduan</a>
   </nav>
 </header>
@@ -212,6 +216,22 @@
   </section>
 </div>
 
+<!-- Bandingkan -->
+<div id="pageBandingkan" hidden>
+  <section class="card">
+    <div class="card-head"><h2>Bandingkan saham</h2></div>
+    <p class="muted">Bandingkan 2-4 saham berdampingan beserta median sektornya: harga murah atau mahal (P/E, P/B, Graham Number), keuntungan (ROE), dividen, dan kesehatan neraca. Tambahkan kode di sini atau lewat tombol "+ Bandingkan" di Screener.</p>
+    <form id="cmpForm" class="cmp-form">
+      <input id="cmpInput" list="cmpCodes" placeholder="Kode saham, mis. BBCA" autocomplete="off" aria-label="Kode saham untuk dibandingkan" maxlength="4">
+      <datalist id="cmpCodes"></datalist>
+      <button type="submit">Tambah</button>
+    </form>
+    <p class="muted small" id="cmpMsg" role="status"></p>
+    <div class="chips" id="cmpChips"></div>
+    <div id="cmpResult"></div>
+  </section>
+</div>
+
 <!-- Panduan -->
 <article id="pagePanduan" class="guide" hidden>
   <section class="card">
@@ -274,6 +294,7 @@
         </ul>
       </li>
       <li><b>Screener</b> (menu atas): menyaring semua saham IDX dengan kriteria Graham memakai data ringkas Yahoo Finance yang diperbarui setiap hari bursa. Pilih jenis saringan (defensive, enterprising, net-net, Graham Number), lalu persempit dengan sektor, P/E, P/B, dividend yield, atau ROE. Klik baris untuk melihat uji yang lulus dan gagal. Data hanya ±4 tahun, jadi pakai sebagai daftar calon, lalu analisis lengkap dengan laporan keuangannya.</li>
+      <li><b>Bandingkan</b> (menu atas): 2-4 saham berdampingan dengan median sektornya. Sel berwarna menandai yang terbaik di antara saham yang dibandingkan; kalimat di atas tabel merangkum siapa termurah, ROE tertinggi, dan posisi tiap saham terhadap sektornya.</li>
       <li>Setiap angka di tab <b>Semua angka</b> mencantumkan rumus dan halaman sumbernya di buku Graham.</li>
     </ul>
   </section>
@@ -304,6 +325,6 @@
   <p>Alat bantu hitung, bukan saran investasi. Rumus dan halaman sumber dicantumkan di setiap angka. Data pasar dari Yahoo Finance dan Wikipedia (tidak resmi, tertunda ±15 menit). <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">Kode di GitHub</a>.</p>
 </footer>
 
-<script type="module" src="app.js?v=0e01b817"></script>
+<script type="module" src="app.js?v=2982b1d1"></script>
 </body>
 </html>

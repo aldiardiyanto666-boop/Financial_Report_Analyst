@@ -22,6 +22,7 @@ import { parseStatementPages } from './src/importers/pdf-statement.js';
 import { openReview, emptyParsed } from './src/ui/review.js';
 import { saveCompanies, loadCompanies } from './src/ui/saved-files.js';
 import { initScreener } from './src/ui/screener.js';
+import { initCompare } from './src/ui/compare.js';
 import { fmt, VALUATION_LABELS, CHECK_GROUPS, METHOD_LABELS } from './src/format.js';
 import { renderText } from './src/render-text.js';
 import { lineChart, columnChart, valuationChart, sparkline } from './src/ui/charts.js';
@@ -298,6 +299,7 @@ async function loadPrices() {
   state.universe = universe;
   renderMarket();
   screener.refresh();
+  compare.refresh();
   refresh();
 }
 // Data diperbarui di server tiap ±5 menit pada jam bursa; halaman memuat ulang tiap 2 menit selama terbuka,
@@ -834,6 +836,18 @@ const screener = initScreener({
     location.hash = '';
     pickTicker(t);
   },
+  onCompare: (t) => {
+    compare.add(t);
+    location.hash = '#bandingkan';
+  },
+});
+const compare = initCompare({
+  repo: REPO,
+  getPrices: () => state.prices,
+  onPick: (t) => {
+    location.hash = '';
+    pickTicker(t);
+  },
 });
 
 renderHistory();
@@ -842,9 +856,11 @@ restoreSaved();
 
 // ---------- Halaman: Analisis / Screener / Panduan ----------
 function showPage() {
-  const page = { '#panduan': 'panduan', '#screener': 'screener' }[location.hash] || 'analisis';
+  const page = { '#panduan': 'panduan', '#screener': 'screener', '#bandingkan': 'bandingkan' }[location.hash] || 'analisis';
   $('pageAnalisis').hidden = page !== 'analisis';
   $('pageScreener').hidden = page !== 'screener';
+  $('pageBandingkan').hidden = page !== 'bandingkan';
+  if (page === 'bandingkan') compare.show();
   $('pagePanduan').hidden = page !== 'panduan';
   if (page === 'screener') screener.show();
   for (const a of document.querySelectorAll('.pagenav [data-page]')) {
