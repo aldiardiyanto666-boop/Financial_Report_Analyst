@@ -59,7 +59,7 @@ export function dataConfidence(r) {
   if (years >= 7) points += 2;
   else if (years >= 3) { points += 1; reasons.push(`riwayat laba baru ${years} tahun (ideal 7-10)`); }
   else reasons.push(`riwayat laba baru ${years} tahun`);
-  const assessed = (r.checks?.graham1937 || []).filter((c) => ['cr2', 'quick1', 'ncaCover', 'capDebt', 'coverage', 'bank'].includes(c.id) && c.status !== 'data kurang').length;
+  const assessed = (r.checks?.graham1937 || []).filter((c) => ['cr2', 'quick1', 'ncaCover', 'capDebt', 'coverage', 'bank'].includes(c.id) && (c.status === 'lulus' || c.status === 'gagal')).length;
   if (r.company?.sector === 'financial' ? r.sector?.level && r.sector.level !== 'data kurang' : assessed >= 5) points += 2;
   else if (assessed >= 3) { points += 1; reasons.push(`baru ${assessed} dari 6 uji neraca bisa dinilai`); }
   else reasons.push('data neraca kurang lengkap');

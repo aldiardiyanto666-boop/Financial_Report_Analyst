@@ -450,6 +450,12 @@ $('bond').addEventListener('input', () => {
   store.set('fa.bond', $('bond').value);
   recalcSoon();
 });
+// Patokan ukuran perusahaan (triliun Rupiah), berlaku untuk semua saham.
+$('minSize').value = store.get('fa.minSize', '');
+$('minSize').addEventListener('input', () => {
+  store.set('fa.minSize', $('minSize').value);
+  recalcSoon();
+});
 // g: otomatis dari riwayat EPS (src/engine/growth.js) sampai pengguna menggeser penggeser.
 const gKey = () => `fa.g.${state.active}`;
 $('g').addEventListener('input', () => {
@@ -520,6 +526,7 @@ function refresh() {
       bondYieldPct: bondYield().value,
       bankCarPct: $('bankCar').value.replace(',', '.') || undefined,
       bankNplPct: $('bankNpl').value.replace(',', '.') || undefined,
+      minRevenueForSize: $('minSize').value.trim() === '' ? undefined : Number($('minSize').value.replace(',', '.')) * 1e12,
     });
     for (const el of document.querySelectorAll('.bank-only')) el.hidden = report.sector?.type !== 'bank';
     report.priceHistory = p.auto ? p.auto.history : null;
@@ -698,7 +705,7 @@ function renderReport(r) {
         <div class="meter" title="${count('lulus')} lulus, ${count('gagal')} gagal, ${count('data kurang')} data kurang">
           <span class="seg lulus" style="flex:${count('lulus')}"></span><span class="seg gagal" style="flex:${count('gagal')}"></span><span class="seg na" style="flex:${count('data kurang')}"></span>
         </div>
-        <div class="muted small">${count('lulus')} lulus · ${count('gagal')} gagal · ${count('data kurang')} data kurang</div>
+        <div class="muted small">${count('lulus')} lulus · ${count('gagal')} gagal · ${count('data kurang')} data kurang${count('tidak berlaku') ? ` · ${count('tidak berlaku')} tidak berlaku` : ''}</div>
         <div class="tablewrap"><table><thead><tr><th>Status</th><th>Uji</th><th>Nilai</th><th>Syarat</th><th>Sumber</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     })
     .join('');
@@ -717,7 +724,7 @@ function renderReport(r) {
     : '';
   panel('kriteria').innerHTML = `${secCard}
     <div class="chips filter" role="group" aria-label="Saring status">
-      ${['semua', 'lulus', 'gagal', 'data kurang'].map((f) => `<button type="button" class="chip" data-filter="${f}" aria-pressed="${f === filter}">${f}</button>`).join('')}
+      ${['semua', 'lulus', 'gagal', 'data kurang', 'tidak berlaku'].map((f) => `<button type="button" class="chip" data-filter="${f}" aria-pressed="${f === filter}">${f}</button>`).join('')}
     </div>${groups}`;
   applyFilter(filter);
 

@@ -10,7 +10,9 @@ const STRENGTH = ['cr2', 'quick1', 'ncaCover', 'capDebt', 'coverage', 'bank'];
 const MIN_STRENGTH_TESTS = 3;
 const pct = (x) => `${Math.abs(x * 100).toLocaleString('id-ID', { maximumFractionDigits: 0 })}%`;
 
-function groupVerdict(items, who) {
+function groupVerdict(all, who) {
+  const items = all.filter((c) => c.status !== 'tidak berlaku');
+  if (!items.length) return { status: 'data kurang', text: `Kriteria investor ${who} tidak berlaku untuk jenis usaha ini.` };
   const fail = items.filter((c) => c.status === 'gagal');
   const na = items.filter((c) => c.status === 'data kurang');
   const pass = items.filter((c) => c.status === 'lulus');

@@ -77,7 +77,7 @@ test('sektor keuangan: rasio lancar tidak dinilai', () => {
   const d4 = structuredClone(data);
   d4.company.sector = 'financial';
   const r4 = runAnalysis([{ name: 'x', data: d4 }]);
-  assert.equal(r4.checks.graham1937.find((c) => c.id === 'cr2').status, 'data kurang');
+  assert.equal(r4.checks.graham1937.find((c) => c.id === 'cr2').status, 'tidak berlaku');
   assert.equal(r4.risk.altman, null);
   assert.equal(r4.risk.components.find((c) => c.id === 'debtTrend').points, null);
 });
