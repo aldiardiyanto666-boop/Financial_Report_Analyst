@@ -52,7 +52,8 @@ export function fairValueVerdict(r, verdicts) {
   const base = { price: num(price) ? price : null, refs, blockers, notes, source: 'The Intelligent Investor Bab 7, 11, 14, 20' };
   if (!refs.length) {
     const why = blockers.includes('perusahaan sedang rugi') ? 'Perusahaan sedang rugi, jadi rumus Graham tidak memberi harga wajar. Sebaiknya jangan dulu.' : 'Butuh EPS dan nilai buku per saham yang positif.';
-    return { ...base, status: 'na', ...FAIR_STATUS[blockers.includes('perusahaan sedang rugi') ? 'jebakan' : 'na'], fairValue: null, buyBelow: null, diff: null, upside: null, text: why };
+    const status = blockers.includes('perusahaan sedang rugi') ? 'jebakan' : 'na';
+    return { ...base, status, ...FAIR_STATUS[status], fairValue: null, buyBelow: null, diff: null, upside: null, text: why };
   }
   const pick = refs.reduce((a, b) => (b.value < a.value ? b : a));
   const fairValue = pick.value;

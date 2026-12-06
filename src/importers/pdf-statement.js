@@ -34,7 +34,8 @@ export const PDF_FIELDS = [
   { section: 'bs', group: 'balanceSheet', key: 'totalCurrentLiabilities', re: /^(jumlah|total) liabilitas jangka pendek|^total current liabilities/ },
   { section: 'bs', group: 'balanceSheet', key: 'longTermDebt', mode: 'sum', afterKey: 'totalCurrentLiabilities', re: /^(utang|pinjaman) (bank )?jangka panjang(?!.*sewa)|^utang obligasi|^obligasi dan sukuk|^long-term (bank )?(loans|borrowings|debts?)(?!.*lease)|^bonds payable/ },
   { section: 'bs', group: 'balanceSheet', key: 'totalLiabilities', re: /^(jumlah|total) liabilitas$|^(jumlah|total) liabilitas (?!jangka|dan)|^total liabilities(?! and)/ },
-  { section: 'bs', group: 'balanceSheet', key: 'retainedEarnings', mode: 'sum', re: /^saldo laba|^retained earnings|^laba ditahan/ },
+  // Saldo laba sering dirinci: "Saldo laba" (judul tanpa angka) lalu "Telah ditentukan penggunaannya" + "Belum ditentukan penggunaannya".
+  { section: 'bs', group: 'balanceSheet', key: 'retainedEarnings', mode: 'sum', re: /^saldo laba|^retained earnings|^laba ditahan|^((telah |sudah )?ditentukan|belum ditentukan|tidak ditentukan) penggunaannya|^(appropriated|unappropriated)\b/ },
   { section: 'bs', group: 'balanceSheet', key: 'equityParent', re: /^(jumlah )?ekuitas yang (dapat )?diatribusikan kepada (para )?pemilik|^(total )?equity attributable to (the )?(equity )?(owners|holders) of the (parent|company)/ },
   { section: 'bs', group: 'balanceSheet', key: 'minorityInterest', re: /^kepentingan non[- ]?pengendali|^non[- ]?controlling interests?/ },
   { section: 'bs', group: 'balanceSheet', key: 'totalEquity', re: /^(jumlah|total) ekuitas$|^(jumlah|total) ekuitas (?!yang|dan)|^total equity(?! and| attributable)/ },
@@ -224,12 +225,21 @@ export function parseStatementPages(pages, opts = {}) {
     const lines = [];
     for (let i = from; i < Math.min(to, parsed.length); i++) {
       const l = parsed[i];
-      if (!f.re.test(l.label)) continue;
+      const nextLine = parsed[i + 1];
+      // Label terlipat dua baris: "Arus kas bersih yang diperoleh dari" / "aktivitas operasi  21.500  17.200".
+      const wrapped = !l.values.length && nextLine && nextLine.values.length && nextLine.label && f.re.test(`${l.label} ${nextLine.label}`);
+      if (!f.re.test(l.label) && !wrapped) continue;
       let vals = f.eps ? splitLine(l.text, locale, { eps: true }).values : l.values;
+      if (wrapped && !f.re.test(l.label)) {
+        vals = f.eps ? splitLine(nextLine.text, locale, { eps: true }).values : nextLine.values;
+        i++;
+      }
       // Angka di baris berikutnya (label terlipat dua baris).
       if (!vals.length) {
         for (let j = i + 1; j <= i + 2 && j < parsed.length; j++) {
           const nx = f.eps ? splitLine(parsed[j].text, locale, { eps: true }) : parsed[j];
+          // Baris berikut yang cocok sendiri dengan pola (rincian "Telah/Belum ditentukan") dihitung sendiri, bukan di sini.
+          if (f.mode === 'sum' && f.re.test(nx.label)) break;
           if (nx.values.length >= 1 && (!nx.label || /^[a-z(]/.test(nx.label) || nx.label.length < 40)) {
             vals = nx.values;
             break;
@@ -259,15 +269,22 @@ export function parseStatementPages(pages, opts = {}) {
   let isStart = parsed.findIndex((l, i) => i > bsEnd && revDef.re.test(l.label) && l.values.length >= 1 && l.values.length <= 4);
   if (isStart < 0) isStart = bsEnd;
   const epsDef = def('eps');
-  let isEnd = parsed.findIndex((l, i) => i > isStart && epsDef.re.test(l.label));
-  isEnd = isEnd < 0 ? Math.min(isStart + LIMIT, parsed.length) : Math.min(isEnd + 8, parsed.length);
+  const epsAt = parsed.findIndex((l, i) => i > isStart && epsDef.re.test(l.label));
+  const isEnd = epsAt < 0 ? Math.min(isStart + LIMIT, parsed.length) : Math.min(epsAt + 8, parsed.length);
+  // Laporan arus kas bisa dimulai tepat setelah baris laba per saham (laporan ringkas), jadi cari dari sana, bukan dari isEnd.
   const ocfDef = def('operatingCashFlow');
-  const cfStart = parsed.findIndex((l, i) => i > isEnd && ocfDef.re.test(l.label) && l.values.length >= 1 && l.values.length <= 4);
+  const cfFrom = epsAt < 0 ? isEnd : epsAt;
+  const ocfAt = (l, i) => {
+    if (l.values.length >= 1 && l.values.length <= 4 && ocfDef.re.test(l.label)) return true;
+    const nx = parsed[i + 1];
+    return !l.values.length && nx && nx.values.length >= 1 && nx.values.length <= 4 && ocfDef.re.test(`${l.label} ${nx.label}`);
+  };
+  const cfStart = parsed.findIndex((l, i) => i > cfFrom && ocfAt(l, i));
 
   const ranges = { bs: [start, bsEnd + 1], is: [isStart, isEnd], cf: cfStart < 0 ? [0, 0] : [cfStart, Math.min(cfStart + 120, parsed.length)] };
   for (const f of PDF_FIELDS) {
     let [from, to] = ranges[f.section];
-    if (f.key === 'operatingCashFlow') [from, to] = [cfStart < 0 ? 0 : cfStart, cfStart < 0 ? 0 : cfStart + 1];
+    if (f.key === 'operatingCashFlow') [from, to] = [cfStart < 0 ? 0 : cfStart, cfStart < 0 ? 0 : cfStart + 2];
     if (f.untilKey && found[f.untilKey]) to = found[f.untilKey].i;
     if (f.afterKey && found[f.afterKey]) from = found[f.afterKey].i + 1;
     if (f.key === 'netIncomeParent' && found.netIncome) from = found.netIncome.i + 1;
