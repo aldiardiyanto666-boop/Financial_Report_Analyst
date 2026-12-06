@@ -6,7 +6,13 @@
   <title>Finance Advisor</title>
   <meta name="description" content="Analisis laporan keuangan emiten IDX dengan rumus Benjamin Graham. Semua perhitungan berjalan di browser Anda.">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=42ef375e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#8f3b33">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finance Advisor">
+  <link rel="stylesheet" href="style.css?v=74331104">
 <script type="importmap">
 {
   "imports": {
@@ -50,6 +56,7 @@
     <div>
       <h1>Finance Advisor</h1>
       <p class="sub">Analisis saham IDX dengan rumus Benjamin Graham. Laporan yang Anda unggah diproses di browser dan tidak dikirim ke mana pun.</p>
+      <button type="button" class="ghost small install" id="installApp" hidden>Pasang aplikasi</button>
     </div>
   </div>
   <nav class="pagenav top" aria-label="Halaman">
@@ -253,6 +260,17 @@
   </section>
 
   <section class="card">
+    <h2>Pasang sebagai aplikasi</h2>
+    <p>Finance Advisor bisa dipasang di HP atau komputer seperti aplikasi biasa: punya ikon sendiri, terbuka tanpa bilah alamat, dan tetap bisa dibuka tanpa internet (memakai data harga terakhir dan laporan yang sudah Anda unggah).</p>
+    <ul>
+      <li><b>Android (Chrome)</b>: tekan tombol <b>Pasang aplikasi</b> di bagian atas, atau menu ⋮ lalu <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.</li>
+      <li><b>iPhone/iPad (Safari)</b>: tombol Bagikan (kotak dengan panah ke atas), lalu <b>Tambahkan ke Layar Utama</b>.</li>
+      <li><b>Komputer (Chrome/Edge)</b>: tombol <b>Pasang aplikasi</b> di atas, atau ikon pasang di ujung kanan bilah alamat.</li>
+    </ul>
+    <p class="muted small">Aplikasi selalu memakai versi terbaru saat ada internet. Menghapus aplikasi tidak menghapus laporan yang tersimpan di browser.</p>
+  </section>
+
+  <section class="card">
     <h2>File apa yang sebaiknya diunggah</h2>
     <table class="guide-table">
       <thead><tr><th>Tujuan</th><th>File</th></tr></thead>
@@ -342,6 +360,6 @@
   <p>Alat bantu hitung, bukan saran investasi. Rumus dan halaman sumber dicantumkan di setiap angka. Data pasar dari Yahoo Finance dan Wikipedia (tidak resmi, tertunda ±15 menit). <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">Kode di GitHub</a>.</p>
 </footer>
 
-<script type="module" src="app.js?v=ec988eeb"></script>
+<script type="module" src="app.js?v=45879100"></script>
 </body>
 </html>

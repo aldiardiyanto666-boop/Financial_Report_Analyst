@@ -43,3 +43,21 @@ test('hasil lama tanpa rasio kualitas (riwayat sebelum fitur ini) tetap bisa dis
   assert.match(c.paragraphs.quality, /belum bisa dihitung/);
   assert.equal(c.verdicts.quality, 'data kurang');
 });
+
+test('PWA: manifest, ikon, dan service worker tersedia', () => {
+  const root = new URL('../', import.meta.url);
+  const manifest = JSON.parse(readFileSync(new URL('manifest.webmanifest', root), 'utf8'));
+  assert.equal(manifest.display, 'standalone');
+  const sizes = manifest.icons.map((i) => i.sizes);
+  assert.ok(sizes.includes('192x192') && sizes.includes('512x512'));
+  assert.ok(manifest.icons.some((i) => i.purpose === 'maskable'));
+  for (const i of manifest.icons) assert.ok(readFileSync(new URL(i.src, root)).length > 100, i.src);
+  assert.match(html, /<link rel="manifest" href="manifest\.webmanifest">/);
+  const sw = readFileSync(new URL('sw.js', root), 'utf8');
+  // Service worker menyimpan setiap file ber-versi yang dirujuk index.html.
+  const re = /["'](\.?\/?[\w./-]+\.(?:js|css)\?v=[0-9a-f]+)["']/g;
+  assert.ok(sw.includes(re.source));
+  const urls = [...html.matchAll(re)].map((m) => m[1]);
+  assert.ok(urls.some((u) => u.startsWith('app.js?v=')) && urls.some((u) => u.startsWith('style.css?v=')));
+  assert.equal(urls.filter((u) => u.startsWith('./src/')).length, webModules().length);
+});
