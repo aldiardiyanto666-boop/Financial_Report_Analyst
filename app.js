@@ -965,6 +965,29 @@ $('installApp').addEventListener('click', async () => {
   installPrompt = null;
   $('installApp').hidden = true;
 });
+// Tema tampilan: Otomatis (ikuti perangkat), Terang, atau Gelap. Disimpan di browser ini.
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(choice) {
+  const root = document.documentElement;
+  if (choice === 'light' || choice === 'dark') root.dataset.theme = choice;
+  else delete root.dataset.theme;
+  const dark = choice === 'dark' || (choice !== 'light' && darkQuery.matches);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#182029' : '#f4f6f8');
+  for (const b of document.querySelectorAll('[data-theme-choice]')) b.setAttribute('aria-checked', String(b.dataset.themeChoice === (choice || 'auto')));
+}
+function savedTheme() {
+  try { return localStorage.getItem('fa.theme') || 'auto'; } catch { return 'auto'; }
+}
+for (const b of document.querySelectorAll('[data-theme-choice]')) {
+  b.addEventListener('click', () => {
+    const choice = b.dataset.themeChoice;
+    try { choice === 'auto' ? localStorage.removeItem('fa.theme') : localStorage.setItem('fa.theme', choice); } catch {}
+    applyTheme(choice);
+  });
+}
+darkQuery.addEventListener?.('change', () => applyTheme(savedTheme()));
+applyTheme(savedTheme());
+
 window.addEventListener('appinstalled', () => {
   $('installApp').hidden = true;
 });

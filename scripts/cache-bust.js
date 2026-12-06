@@ -27,7 +27,9 @@ export function buildIndex(html) {
   const block = `<script type="importmap">\n${JSON.stringify(map, null, 2)}\n</script>`;
   let out = html
     .replace(/href="style\.css(\?v=[^"]*)?"/, `href="style.css?v=${hash('style.css')}"`)
-    .replace(/src="app\.js(\?v=[^"]*)?"/, `src="app.js?v=${hash('app.js')}"`);
+    .replace(/src="app\.js(\?v=[^"]*)?"/, `src="app.js?v=${hash('app.js')}"`)
+    // Logo dan ikon juga diberi penanda versi, agar logo baru langsung tampil (bukan salinan lama dari cache).
+    .replace(/(href|src)="assets\/(logo\.svg|icons\/apple-touch-icon\.png)(\?v=[^"]*)?"/g, (_, a, f) => `${a}="assets/${f}?v=${hash(`assets/${f}`)}"`);
   if (/<script type="importmap">[\s\S]*?<\/script>/.test(out)) out = out.replace(/<script type="importmap">[\s\S]*?<\/script>/, block);
   else out = out.replace('</head>', `${block}\n</head>`);
   return out;
