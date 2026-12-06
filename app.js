@@ -536,6 +536,23 @@ function showErrors(list) {
   $('errors').textContent = list.join('\n');
 }
 
+// Label aksi Beli / Pantau / Tinggalkan dengan tiga syarat Graham (src/engine/action.js).
+function actionBox(a) {
+  if (!a) return '';
+  const mark = (p) => (p === true ? ['✓', 'lulus', 'terpenuhi'] : p === false ? ['✗', 'gagal', 'tidak terpenuhi'] : ['?', 'na', 'belum bisa dinilai']);
+  return `<div class="action-box ${a.tone}">
+    <div class="action-head"><span class="action-label">${esc(a.label)}</span><span class="action-conf">Keyakinan data: <b>${esc(a.confidence.level)}</b></span></div>
+    <p class="action-reason">${esc(a.reason)}</p>
+    <ul class="action-conds">${a.conditions
+      .map((c) => {
+        const [sym, cls, word] = mark(c.pass);
+        return `<li class="${cls}"><span class="action-mark" aria-label="${word}">${sym}</span><span><b>${esc(c.label)}</b><small>${esc(c.detail)}</small></span></li>`;
+      })
+      .join('')}</ul>
+    ${a.confidence.reasons.length ? `<p class="fine">Keyakinan turun karena ${esc(a.confidence.reasons.join('; '))}.</p>` : ''}
+  </div>`;
+}
+
 // Kotak "Harga sekarang vs harga wajar" di bagian atas kesimpulan.
 function fairValueBox(f, cur) {
   if (!f) return '';
@@ -588,6 +605,7 @@ function renderReport(r) {
   $('conclusion').innerHTML = `
     <div class="eyebrow">Kesimpulan · neraca ${esc(r.asOf)} · laba ${esc(METHOD_LABELS[r.basis.method])}</div>
     <h2 class="headline">${esc(c.headline)}</h2>
+    ${actionBox(c.action)}
     ${fairValueBox(c.fairValue, cur)}
     <div class="badges">
       ${verdictBadge('Kekuatan keuangan', strength[0], strength[1])}
