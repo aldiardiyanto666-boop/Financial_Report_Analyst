@@ -5,6 +5,8 @@ import { fmt } from '../format.js';
 import { fairValueVerdict } from './fair-value.js';
 
 const STRENGTH = ['cr2', 'quick1', 'ncaCover', 'capDebt', 'coverage', 'bank'];
+// "Keuangan kuat" baru disimpulkan bila minimal 3 dari 6 uji kekuatan bisa dinilai dan semuanya lulus.
+const MIN_STRENGTH_TESTS = 3;
 const pct = (x) => `${Math.abs(x * 100).toLocaleString('id-ID', { maximumFractionDigits: 0 })}%`;
 
 function groupVerdict(items, who) {
@@ -39,7 +41,8 @@ export function buildConclusion(r) {
   let financial;
   if (isFin && r.sector) financial = `Uji neraca Graham untuk perusahaan industri tidak berlaku bagi lembaga keuangan, jadi dipakai ukuran khusus sektor. ${r.sector.summary}`;
   else if (isFin) financial = 'Sebagai lembaga keuangan, uji neraca Graham untuk perusahaan industri (current ratio, modal kerja, NCAV) tidak berlaku; penilaian bertumpu pada laba, P/E, P/B, dan dividen.';
-  else if (!sFail.length && sPass.length) financial = `Keuangan kuat menurut standar Graham: ${sPass.map((c) => c.label).join('; ')}.`;
+  else if (!sFail.length && sPass.length >= MIN_STRENGTH_TESTS) financial = `Keuangan kuat menurut standar Graham: ${sPass.map((c) => c.label).join('; ')}.`;
+  else if (!sFail.length && sPass.length) financial = `Belum ada uji kekuatan keuangan yang gagal, tetapi baru ${sPass.length} dari ${strengthChecks.length} uji yang bisa dinilai (${sPass.map((c) => c.label).join('; ')}), jadi belum bisa disebut kuat. Lengkapi data neraca.`;
   else if (sFail.length) financial = `Keuangan belum sekuat standar Graham: ${sFail.map((c) => `${c.label} (${fmt(c.value, c.format, cur)})`).join('; ')}.`;
   else financial = 'Kekuatan keuangan belum bisa dinilai karena data neraca kurang.';
   if (!isFin && r.sector) financial += ` ${r.sector.summary}`;
@@ -123,7 +126,7 @@ export function buildConclusion(r) {
   // Judul
   let headline;
   const priceVerdict = typeof price !== 'number' ? null : refs.length && refs.every(([, x]) => price <= x) ? 'murah' : refs.length && refs.every(([, x]) => price > x) ? 'mahal' : 'campuran';
-  const strong = isFin ? null : sFail.length ? false : sPass.length ? true : null;
+  const strong = isFin ? null : sFail.length ? false : sPass.length >= MIN_STRENGTH_TESTS ? true : null;
   if (strong === true && priceVerdict === 'murah') headline = `${name}: keuangan kuat dan harga di bawah patokan Graham.`;
   else if (strong === true && priceVerdict === 'mahal') headline = `${name}: keuangan kuat, tetapi harga di atas patokan Graham.`;
   else if (strong === false && priceVerdict === 'murah') headline = `${name}: harga di bawah patokan Graham, tetapi keuangan belum memenuhi standarnya.`;
