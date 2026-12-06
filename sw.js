@@ -4,7 +4,7 @@
 //   penanda yang sama (lihat scripts/cache-bust.js), jadi diambil dari cache dulu.
 // - Data harga/fundamental (raw.githubusercontent.com): jaringan dulu, cache bila offline.
 // Laporan yang diunggah tidak lewat sini; disimpan di IndexedDB browser (src/ui/saved-files.js).
-const SHELL = 'fa-shell-v1';
+const SHELL = 'fa-shell-v2';
 const DATA = 'fa-data-v1';
 const STATIC = ['./', 'manifest.webmanifest', 'assets/logo.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png'];
 
@@ -53,7 +53,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       (async () => {
         try {
-          const res = await fetch(req);
+          // no-cache: selalu tanya server (ETag), jangan pakai salinan cache HTTP browser yang bisa berumur ±10 menit.
+          const res = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
           if (res.ok) {
             const copy = res.clone();
             e.waitUntil(
