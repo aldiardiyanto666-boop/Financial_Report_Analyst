@@ -350,6 +350,9 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 .guide li { margin-bottom: 8px; line-height: 1.55; }
 .guide .steps, .guide .tips { padding-left: 22px; }
 .guide-table td:first-child { width: 42%; }
+.guide-table.abbr td:first-child { width: 28%; }
+.guide h3 { margin: 18px 0 6px; font-size: 16px; }
+.guide h3:first-of-type { margin-top: 10px; }
 .faq dt { font-weight: 600; margin-top: 12px; }
 .faq dd { margin: 4px 0 0; color: var(--muted); }
 .glossary { border-top: 1px solid var(--line); }

@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Finance Advisor">
-  <link rel="stylesheet" href="style.css?v=8d1cba94">
+  <link rel="stylesheet" href="style.css?v=81b3dacc">
 <script type="importmap">
 {
   "imports": {
@@ -320,6 +320,72 @@
   </section>
 
   <section class="card">
+    <h2>Cara membaca hasil</h2>
+    <p class="muted small">Urutan di bawah mengikuti urutan tampilan di layar, dari atas ke bawah. Arti setiap singkatan (EPS, V, P/E, dan lainnya) ada di bagian "Kamus istilah" di bawah.</p>
+
+    <h3>1. Arti warna dan tanda</h3>
+    <ul>
+      <li><span class="pill lulus">lulus</span> / ✓ : memenuhi patokan Graham.</li>
+      <li><span class="pill gagal">gagal</span> / ✗ : tidak memenuhi patokan.</li>
+      <li><span class="pill na">data kurang</span> / ? : belum bisa dinilai karena datanya belum ada. Ini bukan berarti buruk; biasanya cukup dengan mengunggah laporan tahun lain.</li>
+    </ul>
+
+    <h3>2. Bagian Kesimpulan</h3>
+    <p>Bagian paling atas setelah analisis. Isinya, dari atas ke bawah:</p>
+    <ol class="steps">
+      <li><b>Baris kecil di paling atas</b>: tanggal neraca yang dipakai dan dasar laba (FY = laporan tahunan, TTM = 12 bulan terakhir, atau disetahunkan).</li>
+      <li><b>Judul</b>: satu kalimat yang menggabungkan dua hal, yaitu apakah keuangannya kuat dan apakah harganya di bawah patokan Graham. Contoh: "ABCD: keuangan kuat, tetapi harga di atas patokan Graham."</li>
+      <li><b>Label aksi</b>: <span class="pill lulus">Beli</span>, <span class="pill na">Pantau</span>, atau <span class="pill gagal">Tinggalkan</span>, dengan tiga syarat bertanda ✓ / ✗ / ?, alasan singkat, dan "keyakinan data" (seberapa lengkap data yang dipakai). Cara menilainya ada di bagian "Cara mengambil kesimpulan".</li>
+      <li><b>Kotak harga</b>: tiga angka berdampingan.
+        <ul>
+          <li><b>Harga sekarang</b>: harga pasar terakhir, beserta selisihnya dari harga wajar.</li>
+          <li><b>Harga wajar Graham</b>: nilai saham menurut rumus Graham. Diambil yang paling rendah (paling hati-hati) dari dua rumus: V dan batas P/E × P/B 22,5.</li>
+          <li><b>Harga beli aman</b>: 2/3 harga wajar. Diskon sepertiga ini adalah bantalan (margin of safety) bila perkiraan meleset.</li>
+          <li>Batang berwarna di bawahnya: hijau = zona beli aman, kuning = diskon tipis, merah = di atas harga wajar. Garis "sekarang" menunjukkan posisi harga hari ini.</li>
+          <li><b>Potensi naik</b>: jarak ke harga wajar. Bukan ramalan kapan harga sampai ke sana.</li>
+        </ul>
+      </li>
+      <li><b>Lencana ringkas</b> (kotak-kotak kecil berwarna):
+        <ul>
+          <li><b>Kekuatan keuangan</b>: hasil uji neraca Graham 1937 (current ratio, utang, kemampuan bayar bunga).</li>
+          <li><b>Harga vs nilai</b>: harga di bawah atau di atas patokan nilai Graham.</li>
+          <li><b>Investor defensive</b>: lolos atau tidak untuk investor yang mencari saham aman tanpa banyak meneliti (7 syarat ketat).</li>
+          <li><b>Investor enterprising</b>: lolos atau tidak untuk investor aktif yang mencari saham murah (7 syarat lebih longgar).</li>
+          <li><b>Kualitas bisnis</b>: Piotroski F-score, yaitu apakah fundamental membaik dibanding tahun lalu.</li>
+          <li><b>Skor risiko</b>: 0-100, makin rendah makin aman.</li>
+        </ul>
+      </li>
+      <li><b>Paragraf penjelasan</b>: alasan di balik setiap lencana dalam kalimat biasa (Keuangan, Valuasi, Kriteria investor, Risiko, Kualitas bisnis), lalu daftar data yang sebaiknya dilengkapi.</li>
+    </ol>
+
+    <h3>3. Tab rincian di bawah Kesimpulan</h3>
+    <ul>
+      <li><b>Ringkasan</b>: angka utama (EPS, P/E, P/B, yield, current ratio, ROE) dan grafik harga dibanding setiap patokan nilai Graham.</li>
+      <li><b>Grafik</b>: harga 1 tahun, pendapatan, EPS, dan dividen per tahun. Cari laba yang naik stabil tanpa tahun rugi.</li>
+      <li><b>Kriteria Graham</b>: setiap syarat satu per satu (1937, defensive, enterprising, keamanan utang), dengan nilai, patokan, dan halaman sumbernya di buku.</li>
+      <li><b>Risiko</b>: komponen skor risiko: Altman Z, tren utang, pinjaman bank, konsistensi laba, kualitas arus kas.</li>
+      <li><b>Kualitas</b>: ROE, ROIC, kualitas laba, dan rincian 9 uji Piotroski. Ini pelengkap di luar rumus Graham.</li>
+      <li><b>Semua angka</b>: semua hasil hitungan beserta rumus dan halaman sumbernya.</li>
+    </ul>
+
+    <h3>4. Bank, asuransi, pembiayaan, dan properti</h3>
+    <p>Uji neraca Graham dibuat untuk perusahaan industri. Untuk sektor ini, tab Kriteria Graham menampilkan <b>ukuran khusus sektor</b> di bagian atas:</p>
+    <ul>
+      <li><b>Bank</b>: LDR (kredit / dana nasabah, sehat 75-92%), biaya kredit (beban cadangan / kredit, baik ≤ 1%), pendapatan bunga bersih / aset, ROA (sehat &gt; 1,5%), ekuitas / aset. CAR dan NPL resmi tidak ada di file IDX; isi sendiri di "Pengaturan lanjutan" bila ingin ikut dinilai.</li>
+      <li><b>Asuransi</b>: rasio klaim (klaim / premi, baik ≤ 60%), ROA, ekuitas / aset.</li>
+      <li><b>Pembiayaan</b>: gearing (utang / ekuitas, batas OJK 10x), biaya kredit, ROA.</li>
+      <li><b>Properti</b>: utang berbunga / ekuitas (baik ≤ 0,5x), laba / beban bunga (baik ≥ 3x), porsi aset real estat, ROA.</li>
+    </ul>
+    <p class="muted small">Jenis usaha dibaca otomatis dari kode subsektor file IDX; untuk PDF atau isian manual, pilih di kolom "Sektor".</p>
+
+    <h3>5. Menu Screener dan Bandingkan</h3>
+    <ul>
+      <li><b>Screener</b>: menyaring semua saham IDX dengan kriteria Graham memakai data ringkas Yahoo Finance yang diperbarui setiap hari bursa. Pilih jenis saringan (defensive, enterprising, net-net, Graham Number), lalu persempit dengan sektor, P/E, P/B, dividend yield, atau ROE. Klik baris untuk melihat uji yang lulus dan gagal. Data hanya ±4 tahun dan harga wajarnya memakai versi ringkas (tanpa g), jadi pakai sebagai daftar calon, lalu analisis lengkap dengan laporan keuangannya.</li>
+      <li><b>Bandingkan</b>: 2-4 saham berdampingan dengan median sektornya. Sel berwarna menandai yang terbaik di antara saham yang dibandingkan; kalimat di atas tabel merangkum siapa termurah, ROE tertinggi, dan posisi tiap saham terhadap sektornya.</li>
+    </ul>
+  </section>
+
+  <section class="card">
     <h2>Cara mengambil kesimpulan</h2>
     <p>Kotak paling atas di Kesimpulan memberi satu label aksi: <span class="pill lulus">Beli</span>, <span class="pill na">Pantau</span>, atau <span class="pill gagal">Tinggalkan</span>. Label ini mengikuti urutan berpikir Graham di bawah. Anda bisa menelusurinya sendiri untuk memastikan.</p>
     <ol class="steps">
@@ -343,7 +409,37 @@
 
   <section class="card">
     <h2>Kamus istilah dan cara membaca rumus</h2>
-    <p class="muted small">Ketuk judul kelompok untuk membuka. "Baik bila" adalah patokan Graham yang dipakai di Finance Advisor; contoh memakai angka sederhana.</p>
+    <p class="muted small">Ketuk judul kelompok untuk membuka atau menutup. "Baik bila" adalah patokan Graham yang dipakai di Finance Advisor; contoh memakai angka sederhana.</p>
+
+    <details class="glossary" open>
+      <summary>Singkatan dan simbol</summary>
+      <table class="guide-table abbr">
+        <tbody>
+          <tr><td><b>EPS</b></td><td>Earnings Per Share = laba per saham: laba bersih milik pemegang saham induk dibagi jumlah saham.</td></tr>
+          <tr><td><b>BVPS</b></td><td>Book Value Per Share = nilai buku per saham: ekuitas dibagi jumlah saham.</td></tr>
+          <tr><td><b>V</b></td><td>Value = nilai wajar (nilai intrinsik) saham menurut rumus Graham V = EPS × (8,5 + 2g).</td></tr>
+          <tr><td><b>g</b></td><td>growth = perkiraan pertumbuhan laba per tahun, dalam persen, untuk 7-10 tahun ke depan.</td></tr>
+          <tr><td><b>P/E</b> atau PER</td><td>Price to Earnings = harga saham dibagi EPS.</td></tr>
+          <tr><td><b>P/B</b> atau PBV</td><td>Price to Book = harga saham dibagi nilai buku per saham.</td></tr>
+          <tr><td><b>CR</b>, <b>QR</b></td><td>Current Ratio dan Quick Ratio, ukuran kemampuan membayar utang jangka pendek.</td></tr>
+          <tr><td><b>NCAV</b></td><td>Net Current Asset Value = aset lancar dikurangi semua utang.</td></tr>
+          <tr><td><b>FY</b></td><td>Fiscal Year = tahun buku penuh (laporan tahunan).</td></tr>
+          <tr><td><b>TTM</b></td><td>Trailing Twelve Months = 12 bulan terakhir.</td></tr>
+          <tr><td><b>9M, H1, Q1</b></td><td>Laporan 9 bulan, semester pertama (6 bulan), kuartal pertama (3 bulan).</td></tr>
+          <tr><td><b>ROE</b></td><td>Return on Equity = laba dibagi modal pemegang saham.</td></tr>
+          <tr><td><b>ROIC</b></td><td>Return on Invested Capital = laba usaha setelah pajak dibagi seluruh modal yang ditanam (utang + ekuitas - kas).</td></tr>
+          <tr><td><b>ROA</b></td><td>Return on Assets = laba dibagi total aset.</td></tr>
+          <tr><td><b>SBN</b></td><td>Surat Berharga Negara, obligasi pemerintah. Imbal hasil SBN 10 tahun dipakai sebagai pembanding "bunga bebas risiko".</td></tr>
+          <tr><td><b>Altman Z</b></td><td>Skor peringatan dini risiko kebangkrutan, dibuat Edward Altman.</td></tr>
+          <tr><td><b>F-score</b></td><td>Piotroski F-score, 9 uji perbaikan fundamental dari tahun ke tahun (0-9).</td></tr>
+          <tr><td><b>LDR, CAR, NPL</b></td><td>Khusus bank: Loan to Deposit Ratio (kredit dibagi dana nasabah), Capital Adequacy Ratio (kecukupan modal), Non-Performing Loan (kredit macet).</td></tr>
+          <tr><td><b>×, /, √</b></td><td>dikali, dibagi, akar kuadrat.</td></tr>
+          <tr><td><b>≤, ≥, &lt;, &gt;</b></td><td>paling banyak, paling sedikit, kurang dari, lebih dari.</td></tr>
+          <tr><td><b>x</b> di belakang angka</td><td>"kali". Contoh: coverage 9x = laba sanggup membayar bunga 9 kali lipat.</td></tr>
+          <tr><td><b>jt, M, T</b></td><td>juta, miliar, triliun Rupiah.</td></tr>
+        </tbody>
+      </table>
+    </details>
 
     <details class="glossary">
       <summary>Kekuatan neraca</summary>
@@ -358,7 +454,7 @@
         <dd><b>Rumus:</b> utang berbunga / (utang berbunga + ekuitas). <b>Baik bila:</b> utang ≤ 30% dan ekuitas biasa ≥ 50%.</dd>
         <dt>Pinjaman bank vs kas + piutang</dt>
         <dd>Bila pinjaman bank jangka pendek lebih besar dari kas ditambah piutang, perusahaan sangat bergantung pada bank untuk bertahan.</dd>
-        <dt>Nilai buku per saham (BVPS) dan nilai buku berwujud</dt>
+        <dt>Nilai buku per saham (BVPS, Book Value Per Share) dan nilai buku berwujud</dt>
         <dd><b>Rumus:</b> ekuitas milik induk / jumlah saham. Versi berwujud dikurangi goodwill dan aset takberwujud, karena keduanya sulit dijual bila perusahaan bubar.</dd>
         <dt>NCAV (net current asset value)</dt>
         <dd><b>Rumus:</b> aset lancar - semua liabilitas - kepentingan nonpengendali. Nilai kasar bila perusahaan dilikuidasi hanya dari aset lancarnya. <b>Menarik bila:</b> harga di bawah NCAV per saham; Graham membeli "net-net" di ≤ 2/3 NCAV.</dd>
@@ -368,9 +464,9 @@
     <details class="glossary">
       <summary>Laba dan kemampuan membayar bunga</summary>
       <dl>
-        <dt>EPS (laba per saham)</dt>
+        <dt>EPS (Earnings Per Share, laba per saham)</dt>
         <dd><b>Rumus:</b> laba milik induk (setelah dikoreksi pos tidak berulang dan dividen preferen) / jumlah saham. Dasar hampir semua rumus harga.</dd>
-        <dt>FY, TTM, disetahunkan</dt>
+        <dt>FY (Fiscal Year), TTM (Trailing Twelve Months), disetahunkan</dt>
         <dd><b>FY</b> = laporan tahunan. <b>TTM</b> = 12 bulan terakhir: tahunan lalu + kuartal tahun ini - kuartal yang sama tahun lalu (paling akurat). <b>Disetahunkan</b> = laba kuartal × 12/bulan, bisa bias karena musim.</dd>
         <dt>Coverage bunga (times fixed charges earned)</dt>
         <dd><b>Rumus:</b> (laba + beban bunga) / beban bunga. <b>Contoh:</b> (400 + 50) / 50 = 9x, artinya laba sanggup membayar bunga 9 kali. <b>Baik bila:</b> rata-rata ≥ 3x setelah pajak (buku 1937), atau ≥ 7x sebelum pajak dan tahun terburuk ≥ 5x (Intelligent Investor) untuk industri.</dd>
@@ -388,14 +484,14 @@
     <details class="glossary">
       <summary>Harga dan valuasi</summary>
       <dl>
-        <dt>P/E (price to earnings)</dt>
+        <dt>P/E (Price to Earnings, harga dibanding laba)</dt>
         <dd><b>Rumus:</b> harga / EPS. <b>Contoh:</b> 4.000 / 400 = 10, artinya Anda membayar 10 tahun laba. <b>Baik bila:</b> ≤ 15 terhadap rata-rata laba 3 tahun (defensive), ≤ 9 (enterprising).</dd>
-        <dt>P/B (price to book)</dt>
+        <dt>P/B (Price to Book, harga dibanding nilai buku)</dt>
         <dd><b>Rumus:</b> harga / nilai buku per saham. <b>Baik bila:</b> ≤ 1,5, atau P/E × P/B ≤ 22,5 (perusahaan dengan P/B tinggi masih lolos bila P/E-nya rendah). Enterprising: harga &lt; 120% nilai buku berwujud.</dd>
         <dt>Earnings yield dan dividend yield</dt>
         <dd><b>Earnings yield</b> = EPS / harga (kebalikan P/E). <b>Dividend yield</b> = dividen per saham / harga. Bandingkan earnings yield dengan imbal hasil SBN 10 tahun: selisih positif = saham memberi "bunga" lebih tinggi dari obligasi negara.</dd>
-        <dt>V = EPS × (8,5 + 2g)</dt>
-        <dd>Nilai menurut Graham untuk perusahaan yang tumbuh. 8,5 = P/E wajar perusahaan tanpa pertumbuhan; g = perkiraan pertumbuhan laba per tahun (%) 7-10 tahun ke depan. <b>Contoh:</b> EPS 400, g 5 → 400 × 18,5 = 7.400. Makin besar g makin spekulatif; Graham mengingatkan di atas 8% sulit dinilai.</dd>
+        <dt>V = EPS × (8,5 + 2g): nilai wajar untuk perusahaan yang tumbuh</dt>
+        <dd>V (Value) adalah nilai wajar saham menurut Graham. 8,5 = P/E wajar perusahaan tanpa pertumbuhan; g = perkiraan pertumbuhan laba per tahun (%) 7-10 tahun ke depan. <b>Contoh:</b> EPS 400, g 5 → 400 × 18,5 = 7.400. Makin besar g makin spekulatif; Graham mengingatkan di atas 8% sulit dinilai.</dd>
         <dt>√(22,5 × EPS × nilai buku), sering disebut "Graham Number"</dt>
         <dd>Harga tertinggi agar P/E × P/B tetap ≤ 22,5 (P/E 15 × P/B 1,5). <b>Contoh:</b> √(22,5 × 400 × 1.900) ≈ 4.135.</dd>
         <dt>Harga wajar dan harga beli aman</dt>
@@ -428,46 +524,6 @@
         <dd>Rumus peringatan dini kebangkrutan dari modal kerja, saldo laba, laba sebelum bunga, nilai pasar, dan penjualan dibanding aset. Manufaktur: &gt; 2,99 aman, 1,81-2,99 abu-abu, &lt; 1,81 tertekan. Versi Z'' (non-manufaktur): &gt; 2,6 aman, &lt; 1,1 tertekan.</dd>
       </dl>
     </details>
-  </section>
-
-  <section class="card">
-    <h2>Cara membaca hasil</h2>
-    <ul>
-      <li><b>Label aksi</b> (paling atas): Beli, Pantau, atau Tinggalkan, dengan tiga syarat Graham bertanda ✓ (terpenuhi), ✗ (tidak terpenuhi), atau ? (belum bisa dinilai). Lihat "Cara mengambil kesimpulan" di atas.</li>
-      <li><b>Kesimpulan</b>: ringkasan dalam bahasa sehari-hari: kekuatan keuangan, harga dibanding patokan nilai Graham, kelayakan untuk investor defensive dan enterprising, skor risiko, dan kualitas bisnis.</li>
-      <li><span class="pill lulus">lulus</span> memenuhi kriteria, <span class="pill gagal">gagal</span> tidak memenuhi, <span class="pill na">data kurang</span> datanya belum cukup untuk menilai (bukan berarti buruk).</li>
-      <li><b>Harga sekarang vs harga wajar</b> (kotak di bawah label aksi):
-        <ul>
-          <li><b>Harga wajar</b> = patokan Graham yang paling hati-hati (terendah) antara V = EPS × (8,5 + 2g) dan √(22,5 × EPS × nilai buku per saham).</li>
-          <li><b>Harga beli aman</b> = 2/3 harga wajar. Graham menyarankan diskon sekitar sepertiga sebagai bantalan bila perkiraan meleset (margin of safety).</li>
-          <li><span class="pill lulus">Layak dipertimbangkan untuk dibeli</span> harga di bawah harga beli aman dan tidak ada tanda bahaya (rugi, keuangan gagal uji Graham, ukuran sektor lemah, risiko tinggi).</li>
-          <li><span class="pill na">Diskon belum cukup aman</span> lebih murah dari harga wajar, tetapi belum sampai harga beli aman.</li>
-          <li><span class="pill gagal">Belum direkomendasikan</span> harga murah, tetapi ada tanda bahaya; murahnya bisa karena masalah itu. <span class="pill gagal">Di atas harga wajar</span> sebaiknya tunggu.</li>
-          <li><b>Potensi naik</b> = jarak dari harga sekarang ke harga wajar. Bukan ramalan kapan harga sampai ke sana: Graham sendiri mengatakan harga pasar jangka pendek tidak bisa ditebak.</li>
-        </ul>
-        Di Screener, kolom "vs harga wajar" memakai versi ringkas (Graham Number, tanpa g) karena datanya hanya ±4 tahun.</li>
-      <li><b>Harga vs nilai</b>: patokan Graham meliputi V = EPS × (8,5 + 2g), batas P/E × P/B ≤ 22,5, dan 2/3 NCAV. Harga di bawah patokan berarti ada margin of safety.</li>
-      <li><b>Skor risiko</b> 0-100 (makin rendah makin aman): Altman Z, tren utang, pinjaman bank vs penjualan, konsistensi laba, dan kualitas arus kas.</li>
-      <li><b>Kualitas bisnis</b> (tab Kualitas, pelengkap di luar rumus Graham):
-        <ul>
-          <li><b>ROE</b> = laba milik induk / ekuitas. Berapa laba yang dihasilkan dari setiap Rp100 modal pemegang saham. ≥ 15% baik, di bawah 8% lemah.</li>
-          <li><b>ROIC</b> = laba usaha setelah pajak / (utang berbunga + ekuitas - kas). Seperti ROE, tetapi memperhitungkan semua modal termasuk utang, jadi tidak "terdongkrak" oleh utang. Tidak dihitung untuk bank dan asuransi.</li>
-          <li><b>Kualitas laba</b> = arus kas operasi / laba bersih. Di atas 1 berarti laba benar-benar menjadi uang tunai. Jauh di bawah 1 bisa berarti piutang atau persediaan menumpuk, atau ada laba non-tunai.</li>
-          <li><b>Piotroski F-score</b> 0-9: sembilan uji sederhana yang membandingkan tahun buku terakhir dengan tahun sebelumnya (laba, arus kas, utang, likuiditas, saham baru, margin, perputaran aset). 7-9 fundamental membaik, 0-3 memburuk. Butuh 2 laporan tahunan berurutan.</li>
-        </ul>
-      </li>
-      <li><b>Bank, asuransi, pembiayaan, dan properti</b>: uji neraca Graham dibuat untuk perusahaan industri. Untuk sektor ini, tab Kriteria Graham menampilkan <b>ukuran khusus sektor</b> di bagian atas:
-        <ul>
-          <li><b>Bank</b>: LDR (kredit / dana nasabah, sehat 75-92%), biaya kredit (beban cadangan / kredit, baik ≤ 1%), pendapatan bunga bersih / aset, ROA (sehat &gt; 1,5%), ekuitas / aset. CAR dan NPL resmi tidak ada di file IDX; isi sendiri di "Pengaturan lanjutan" bila ingin ikut dinilai.</li>
-          <li><b>Asuransi</b>: rasio klaim (klaim / premi, baik ≤ 60%), ROA, ekuitas / aset.</li>
-          <li><b>Pembiayaan</b>: gearing (utang / ekuitas, batas OJK 10x), biaya kredit, ROA.</li>
-          <li><b>Properti</b>: utang berbunga / ekuitas (baik ≤ 0,5x), laba / beban bunga (baik ≥ 3x), porsi aset real estat, ROA.</li>
-        </ul>
-        Jenis usaha dibaca otomatis dari kode subsektor file IDX; untuk PDF atau isian manual, pilih di kolom "Sektor".</li>
-      <li><b>Screener</b> (menu atas): menyaring semua saham IDX dengan kriteria Graham memakai data ringkas Yahoo Finance yang diperbarui setiap hari bursa. Pilih jenis saringan (defensive, enterprising, net-net, Graham Number), lalu persempit dengan sektor, P/E, P/B, dividend yield, atau ROE. Klik baris untuk melihat uji yang lulus dan gagal. Data hanya ±4 tahun, jadi pakai sebagai daftar calon, lalu analisis lengkap dengan laporan keuangannya.</li>
-      <li><b>Bandingkan</b> (menu atas): 2-4 saham berdampingan dengan median sektornya. Sel berwarna menandai yang terbaik di antara saham yang dibandingkan; kalimat di atas tabel merangkum siapa termurah, ROE tertinggi, dan posisi tiap saham terhadap sektornya.</li>
-      <li>Setiap angka di tab <b>Semua angka</b> mencantumkan rumus dan halaman sumbernya di buku Graham.</li>
-    </ul>
   </section>
 
   <section class="card">
