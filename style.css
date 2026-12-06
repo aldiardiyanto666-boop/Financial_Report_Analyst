@@ -352,6 +352,12 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 .guide-table td:first-child { width: 42%; }
 .faq dt { font-weight: 600; margin-top: 12px; }
 .faq dd { margin: 4px 0 0; color: var(--muted); }
+.glossary { border-top: 1px solid var(--line); }
+.glossary:last-child { border-bottom: 1px solid var(--line); }
+.glossary summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+.glossary dl { margin: 0 0 12px; }
+.glossary dt { font-weight: 700; margin-top: 10px; }
+.glossary dd { margin: 2px 0 0; line-height: 1.55; }
 .guide .fine { color: var(--muted); font-size: 13px; text-align: center; margin: 8px 0 24px; }
 
 /* Kualitas bisnis */
