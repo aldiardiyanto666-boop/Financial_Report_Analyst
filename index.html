@@ -12,19 +12,20 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Finance Advisor">
-  <link rel="stylesheet" href="style.css?v=74331104">
+  <link rel="stylesheet" href="style.css?v=0722d109">
 <script type="importmap">
 {
   "imports": {
     "./src/engine/advice.js": "./src/engine/advice.js?v=af848493",
     "./src/engine/analyze.js": "./src/engine/analyze.js?v=ca80017c",
     "./src/engine/compare.js": "./src/engine/compare.js?v=dfc68ef4",
-    "./src/engine/conclusion.js": "./src/engine/conclusion.js?v=8c17b086",
+    "./src/engine/conclusion.js": "./src/engine/conclusion.js?v=d70f7b86",
+    "./src/engine/fair-value.js": "./src/engine/fair-value.js?v=351d3f63",
     "./src/engine/fields.js": "./src/engine/fields.js?v=e81e3128",
     "./src/engine/formulas.js": "./src/engine/formulas.js?v=b0611a49",
     "./src/engine/growth.js": "./src/engine/growth.js?v=41f174c5",
     "./src/engine/history.js": "./src/engine/history.js?v=567b0b04",
-    "./src/engine/index.js": "./src/engine/index.js?v=412227cf",
+    "./src/engine/index.js": "./src/engine/index.js?v=aa5951fb",
     "./src/engine/market-data.js": "./src/engine/market-data.js?v=3519df72",
     "./src/engine/normalize.js": "./src/engine/normalize.js?v=910a618f",
     "./src/engine/periods.js": "./src/engine/periods.js?v=c97c3568",
@@ -44,7 +45,7 @@
     "./src/ui/fundamentals-data.js": "./src/ui/fundamentals-data.js?v=75dff1e3",
     "./src/ui/review.js": "./src/ui/review.js?v=74c01b21",
     "./src/ui/saved-files.js": "./src/ui/saved-files.js?v=0bee404f",
-    "./src/ui/screener.js": "./src/ui/screener.js?v=fde99ec6"
+    "./src/ui/screener.js": "./src/ui/screener.js?v=ef680b7b"
   }
 }
 </script>
@@ -310,6 +311,16 @@
     <ul>
       <li><b>Kesimpulan</b>: ringkasan dalam bahasa sehari-hari: kekuatan keuangan, harga dibanding patokan nilai Graham, kelayakan untuk investor defensive dan enterprising, skor risiko, dan kualitas bisnis.</li>
       <li><span class="pill lulus">lulus</span> memenuhi kriteria, <span class="pill gagal">gagal</span> tidak memenuhi, <span class="pill na">data kurang</span> datanya belum cukup untuk menilai (bukan berarti buruk).</li>
+      <li><b>Harga sekarang vs harga wajar</b> (kotak paling atas di kesimpulan):
+        <ul>
+          <li><b>Harga wajar</b> = patokan Graham yang paling hati-hati (terendah) antara V = EPS × (8,5 + 2g) dan √(22,5 × EPS × nilai buku per saham).</li>
+          <li><b>Harga beli aman</b> = 2/3 harga wajar. Graham menyarankan diskon sekitar sepertiga sebagai bantalan bila perkiraan meleset (margin of safety).</li>
+          <li><span class="pill lulus">Layak dipertimbangkan untuk dibeli</span> harga di bawah harga beli aman dan tidak ada tanda bahaya (rugi, keuangan gagal uji Graham, ukuran sektor lemah, risiko tinggi).</li>
+          <li><span class="pill na">Diskon belum cukup aman</span> lebih murah dari harga wajar, tetapi belum sampai harga beli aman.</li>
+          <li><span class="pill gagal">Belum direkomendasikan</span> harga murah, tetapi ada tanda bahaya; murahnya bisa karena masalah itu. <span class="pill gagal">Di atas harga wajar</span> sebaiknya tunggu.</li>
+          <li><b>Potensi naik</b> = jarak dari harga sekarang ke harga wajar. Bukan ramalan kapan harga sampai ke sana: Graham sendiri mengatakan harga pasar jangka pendek tidak bisa ditebak.</li>
+        </ul>
+        Di Screener, kolom "vs harga wajar" memakai versi ringkas (Graham Number, tanpa g) karena datanya hanya ±4 tahun.</li>
       <li><b>Harga vs nilai</b>: patokan Graham meliputi V = EPS × (8,5 + 2g), batas P/E × P/B ≤ 22,5, dan 2/3 NCAV. Harga di bawah patokan berarti ada margin of safety.</li>
       <li><b>Skor risiko</b> 0-100 (makin rendah makin aman): Altman Z, tren utang, pinjaman bank vs penjualan, konsistensi laba, dan kualitas arus kas.</li>
       <li><b>Kualitas bisnis</b> (tab Kualitas, pelengkap di luar rumus Graham):
@@ -360,6 +371,6 @@
   <p>Alat bantu hitung, bukan saran investasi. Rumus dan halaman sumber dicantumkan di setiap angka. Data pasar dari Yahoo Finance dan Wikipedia (tidak resmi, tertunda ±15 menit). <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">Kode di GitHub</a>.</p>
 </footer>
 
-<script type="module" src="app.js?v=45879100"></script>
+<script type="module" src="app.js?v=efadc8ba"></script>
 </body>
 </html>

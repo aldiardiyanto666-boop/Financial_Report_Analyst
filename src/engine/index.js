@@ -27,6 +27,7 @@ export function runAnalysis(files, opts = {}) {
 export { uploadAdvice, latestPublishedInterim, latestPublishedAnnual } from './advice.js';
 export { autoPriceFor, autoPriceUrl, fetchAutoPrices } from './price.js';
 export { buildConclusion } from './conclusion.js';
+export { fairValueVerdict, FAIR_STATUS } from './fair-value.js';
 export { marketHistoryUrl, universeUrl, sbnUrl, dividendsByYear, dividendStreak, marketHistoryRows, supplementWithMarketData } from './market-data.js';
 export { estimateGrowth, AUTO_G_CAP } from './growth.js';
 export { qualityRatios, piotroski, earningsQuality, returnOnEquity, returnOnInvestedCapital, investedCapital, effectiveTaxRate, DEFAULT_TAX_RATE } from './quality.js';

@@ -78,6 +78,17 @@ Tab **Kualitas** menambahkan rasio modern di luar buku Graham, dihitung dari lap
 
 Ringkasannya masuk ke kesimpulan (paragraf "Kualitas bisnis") dan tab Semua angka.
 
+### Harga sekarang vs harga wajar
+
+[`src/engine/fair-value.js`](src/engine/fair-value.js) merangkum valuasi menjadi satu keterangan di atas kesimpulan:
+
+- **Harga wajar** = nilai terendah dari V = EPS × (8,5 + 2g) (*The Intelligent Investor* Bab 11) dan √(22,5 × EPS × nilai buku per saham) (Bab 14).
+- **Harga beli aman** = 2/3 harga wajar: "bargain" bila nilai ≥ 150% harga (Bab 7), margin of safety (Bab 20).
+- Status: **layak dipertimbangkan untuk dibeli** (≤ harga beli aman, tanpa tanda bahaya), **diskon belum cukup aman**, **belum direkomendasikan** (murah tetapi rugi dalam 5 tahun terakhir, keuangan gagal uji kekuatan Graham, ukuran sektor lemah, atau skor risiko tinggi), **di atas harga wajar**.
+- **Potensi naik** = harga wajar / harga − 1: jarak ke nilai, bukan ramalan waktu.
+
+Screener memakai versi ringkas (Graham Number dan riwayat rugi) karena data Yahoo tidak memuat g.
+
 ### Ukuran khusus sektor (bank, asuransi, pembiayaan, properti)
 
 Uji neraca Graham (current ratio, modal kerja, NCAV) dirancang untuk perusahaan industri. [`src/engine/sector-rules.js`](src/engine/sector-rules.js) menambahkan ukuran yang lazim di sektornya, tampil di atas tab **Kriteria Graham** dan di kesimpulan:
@@ -132,6 +143,7 @@ Situs (GitHub Pages) ikut berubah sekitar 10 menit setelah PR pembatalan digabun
 | `src/engine/risk.js` | Skor risiko berbasis aturan |
 | `src/engine/screener.js`, `src/ui/screener.js` | Screener Graham semua saham IDX |
 | `src/engine/compare.js`, `src/ui/compare.js` | Perbandingan 2-4 saham + median sektor |
+| `src/engine/fair-value.js` | Harga sekarang vs harga wajar, harga beli aman, status layak beli |
 | `src/engine/quality.js` | ROE, ROIC, Piotroski F-score, kualitas laba |
 | `src/engine/sector-rules.js` | Ukuran khusus bank, asuransi, pembiayaan, properti |
 | `src/engine/price.js` | Membaca data harga otomatis |

@@ -2,6 +2,7 @@
 // tidak menambah penilaian di luar kriteria Graham dan skor risiko.
 
 import { fmt } from '../format.js';
+import { fairValueVerdict } from './fair-value.js';
 
 const STRENGTH = ['cr2', 'quick1', 'ncaCover', 'capDebt', 'coverage', 'bank'];
 const pct = (x) => `${Math.abs(x * 100).toLocaleString('id-ID', { maximumFractionDigits: 0 })}%`;
@@ -132,10 +133,12 @@ export function buildConclusion(r) {
   else if (priceVerdict) headline = `${name}: harga ${priceVerdict === 'campuran' ? 'memberi sinyal campuran' : `tergolong ${priceVerdict}`} menurut patokan Graham.`;
   else headline = `${name}: data belum cukup untuk kesimpulan Graham yang utuh.`;
 
+  const verdicts = { defensive: defensive.status, enterprising: enterprising.status, price: priceVerdict, strength: strong, quality: q ? q.piotroski.level : 'data kurang' };
   return {
     headline,
+    fairValue: fairValueVerdict(r, verdicts),
     paragraphs: { financial, valuation, defensive: defensive.text, enterprising: enterprising.text, risk, quality },
-    verdicts: { defensive: defensive.status, enterprising: enterprising.status, price: priceVerdict, strength: strong, quality: q ? q.piotroski.level : 'data kurang' },
+    verdicts,
     strengths,
     weaknesses,
     missing,
