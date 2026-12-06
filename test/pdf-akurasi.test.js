@@ -75,8 +75,28 @@ test('perusahaan rugi: status harga wajar "belum disarankan", bukan kosong', () 
 test('"keuangan kuat" butuh minimal 3 uji kekuatan yang bisa dinilai', () => {
   const data = { schemaVersion: '1.0', unit: 1, company: { name: 'Minim', sector: 'industrial' },
     periods: [{ label: 'FY2025', type: 'FY', months: 12, endDate: '2025-12-31',
-      balanceSheet: { totalCurrentAssets: 100, totalCurrentLiabilities: 0, totalLiabilities: 0, equityParent: 100 }, incomeStatement: { netIncomeParent: 10, interestExpense: 0 }, cashFlow: {} }] };
+      balanceSheet: { totalCurrentAssets: 100, totalCurrentLiabilities: 0, equityParent: 100 }, incomeStatement: { netIncomeParent: 10, interestExpense: 0 }, cashFlow: {} }] };
   const c = runAnalysis([{ name: 'x', data }]).conclusion;
   assert.equal(c.verdicts.strength, null);
   assert.doesNotMatch(c.headline, /keuangan kuat/);
+});
+
+test('perusahaan tanpa utang berbunga: uji utang dinilai, bukan "data kurang"', () => {
+  const data = { schemaVersion: '1.0', unit: 1, company: { name: 'Bebas utang', sector: 'industrial', currency: 'IDR' }, market: { price: 100 },
+    periods: [{ label: 'FY2025', type: 'FY', months: 12, endDate: '2025-12-31', sharesOutstanding: 1000,
+      balanceSheet: { cash: 300, receivables: 200, inventory: 100, totalCurrentAssets: 600, totalCurrentLiabilities: 200, totalLiabilities: 250, equityParent: 1000 },
+      incomeStatement: { revenue: 20e12, netIncomeParent: 100 }, cashFlow: {} }] };
+  const r = runAnalysis([{ name: 'x', data }]);
+  const st = (g, id) => r.checks[g].find((c) => c.id === id).status;
+  for (const [g, id] of [['graham1937', 'bank'], ['graham1937', 'ncaCover'], ['graham1937', 'capDebt'], ['defensive', 'ltDebt'], ['enterprising', 'debt110']]) assert.equal(st(g, id), 'lulus', `${g}.${id}`);
+  // Ukuran memadai memakai patokan otomatis Rp 15 triliun
+  assert.equal(st('defensive', 'size'), 'lulus');
+});
+
+test('bank: uji neraca industri "tidak berlaku", bukan "data kurang"', () => {
+  const data = { schemaVersion: '1.0', unit: 1, company: { name: 'Bank Uji', sector: 'financial' },
+    periods: [{ label: 'FY2025', type: 'FY', months: 12, endDate: '2025-12-31', sharesOutstanding: 1000,
+      balanceSheet: { totalAssets: 1000, totalLiabilities: 850, equityParent: 150 }, incomeStatement: { netIncomeParent: 20 }, cashFlow: {} }] };
+  const r = runAnalysis([{ name: 'x', data }]);
+  for (const id of ['cr2', 'quick1', 'capDebt']) assert.equal(r.checks.graham1937.find((c) => c.id === id).status, 'tidak berlaku');
 });

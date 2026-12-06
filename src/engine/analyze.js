@@ -33,7 +33,8 @@ export function derive(period, flows, sharesFallback) {
   );
   const depreciation = first(is.depreciationAmortization, cf.depreciationAmortization);
   const fixedCharges = first(is.interestExpense);
-  const debt = sumAvail(bs.shortTermDebt, bs.currentPortionLongTermDebt, bs.longTermDebt, bs.leaseLiabilities);
+  // Neraca lengkap tanpa satu pun pos utang berbunga = perusahaan tanpa utang berbunga (0), bukan "data kurang".
+  const debt = sumAvail(bs.shortTermDebt, bs.currentPortionLongTermDebt, bs.longTermDebt, bs.leaseLiabilities) ?? (num(bs.totalLiabilities) ? 0 : null);
   const prefCarrying = first(bs.preferredStockCarrying, 0);
   const prefLiq = first(bs.preferredLiquidationValue, bs.preferredStockCarrying, 0);
   const commonEquity = num(bs.equityParent) ? bs.equityParent - prefCarrying : null;
@@ -110,9 +111,13 @@ function lastContiguous(series, n) {
 
 const CHECK_FORMAT = { capDebt: 'pct', capCommon: 'pct', depreciation: 'pct', growth: 'pct', debt110: 'pct', ltDebt: 'money', size: 'money', someDiv: 'perShare' };
 
-function check(id, label, { value = null, pass = null, threshold, source, note }) {
-  return { id, label, value, format: CHECK_FORMAT[id] || 'x', status: pass === true ? 'lulus' : pass === false ? 'gagal' : 'data kurang', threshold, source, note };
+function check(id, label, { value = null, pass = null, na = false, threshold, source, note }) {
+  const status = pass === true ? 'lulus' : pass === false ? 'gagal' : na ? 'tidak berlaku' : 'data kurang';
+  return { id, label, value, format: CHECK_FORMAT[id] || 'x', status, threshold, source, note };
 }
+
+/** Patokan ukuran default (Rupiah): $100 juta tahun 1972 [II Bab 14 hlm. 306] x inflasi AS ±8 kali (CPI 1972-2026) x kurs ±Rp18.400 (Des 2026) ≈ Rp 15 triliun. */
+export const DEFAULT_MIN_REVENUE_IDR = 15e12;
 
 function pickLatest(periods) {
   const withBs = periods.filter((p) => Object.keys(p.balanceSheet).length > 0);
@@ -267,7 +272,9 @@ export function analyze(doc, opts = {}) {
   const last5 = lastContiguous(series, 5);
   const epsYears = series.filter((s) => num(s.eps));
   const cr = F.currentRatio(bs.totalCurrentAssets, bs.totalCurrentLiabilities);
-  const ltDebt = sumAvail(bs.longTermDebt);
+  const bsComplete = num(bs.totalLiabilities);
+  const zeroIfBs = (x) => (num(x) ? x : bsComplete ? 0 : null);
+  const ltDebt = zeroIfBs(sumAvail(bs.longTermDebt));
   const isFin = sector === 'financial';
   const isUtil = sector === 'utility';
 
@@ -285,7 +292,7 @@ export function analyze(doc, opts = {}) {
   );
   const qr = F.quickRatio(bs.totalCurrentAssets, bs.inventory, bs.totalCurrentLiabilities);
   g1937.push(check('quick1', 'Quick ratio sekitar 1 atau lebih', { value: qr, pass: isFin ? null : num(qr) ? qr >= 1 : null, threshold: '>= 1', source: SRC.IFS(87) }));
-  const bankDep = F.bankLoanExceedsCashAndReceivables(bs.shortTermDebt, bs.cash, bs.receivables);
+  const bankDep = F.bankLoanExceedsCashAndReceivables(zeroIfBs(bs.shortTermDebt), bs.cash, bs.receivables);
   g1937.push(
     check('bank', 'Pinjaman bank tidak melebihi kas + piutang', {
       value: bankDep == null ? null : bankDep ? 'melebihi' : 'tidak melebihi',
@@ -294,14 +301,15 @@ export function analyze(doc, opts = {}) {
       source: SRC.IFS('43-44'),
     }),
   );
-  const debtBesidesCurrent = sumAvail(bs.longTermDebt, bs.leaseLiabilities);
+  const debtBesidesCurrent = zeroIfBs(sumAvail(bs.longTermDebt, bs.leaseLiabilities));
   g1937.push(
     check('ncaCover', 'Utang jangka panjang tertutup penuh oleh modal kerja', {
       value: num(d.wc) && num(debtBesidesCurrent) ? (debtBesidesCurrent === 0 ? null : d.wc / debtBesidesCurrent) : null,
       pass: isFin ? null : num(d.wc) && num(debtBesidesCurrent) ? d.wc >= debtBesidesCurrent : null,
+      na: isFin,
       threshold: 'modal kerja >= utang jangka panjang',
       source: SRC.IFS(32),
-      note: 'Nilai = modal kerja / utang jangka panjang',
+      note: debtBesidesCurrent === 0 ? 'Tidak ada utang jangka panjang di neraca' : 'Nilai = modal kerja / utang jangka panjang',
     }),
   );
   // Coverage rata-rata multi-tahun
@@ -364,13 +372,15 @@ export function analyze(doc, opts = {}) {
 
   // Defensive (II Bab 14)
   const def = [];
-  const minRev = num(Number(a.minRevenueForSize)) ? Number(a.minRevenueForSize) : null;
+  const minRevUser = a.minRevenueForSize !== undefined && a.minRevenueForSize !== '' && num(Number(a.minRevenueForSize));
+  const minRev = minRevUser ? Number(a.minRevenueForSize) : (doc.company.currency || 'IDR') === 'IDR' ? DEFAULT_MIN_REVENUE_IDR : null;
   def.push(
     check('size', 'Ukuran memadai', {
       value: is.revenue ?? null,
       pass: minRev == null || !num(is.revenue) ? null : is.revenue >= minRev,
-      threshold: minRev == null ? 'isi minRevenueForSize (1972: penjualan >= $100 juta)' : `pendapatan >= ${minRev.toLocaleString('id-ID')}`,
+      threshold: minRev == null ? 'isi minRevenueForSize (1972: penjualan >= $100 juta)' : `pendapatan >= Rp ${(minRev / 1e12).toLocaleString('id-ID', { maximumFractionDigits: 2 })} triliun`,
       source: SRC.II(14, 306),
+      note: minRevUser ? 'Patokan isian Anda' : minRev != null ? 'Patokan otomatis: $100 juta tahun 1972, disesuaikan inflasi AS (±8 kali) dan kurs (±Rp18.400) ≈ Rp 15 triliun. Ubah di Pengaturan lanjutan.' : undefined,
     }),
   );
   if (isUtil) {
@@ -507,6 +517,44 @@ export function analyze(doc, opts = {}) {
       source: SRC.II(11, 253),
     }),
   ];
+
+  // Uji yang memang tidak berlaku untuk jenis usaha ini ditandai "tidak berlaku", bukan "data kurang".
+  const INDUSTRIAL_ONLY = new Set(['cr2', 'quick1', 'bank', 'ncaCover', 'coverage', 'capDebt', 'capCommon', 'depreciation', 'ncavPrice', 'ltDebt', 'cr15', 'debt110', 'ii7avg', 'iiWorst']);
+  const markNA = (c, why) => {
+    if (c.status !== 'data kurang') return;
+    c.status = 'tidak berlaku';
+    c.note = why;
+  };
+  for (const list of [g1937, def, ent, bondTests]) {
+    for (const c of list) {
+      if (isFin && INDUSTRIAL_ONLY.has(c.id)) markNA(c, 'Tidak berlaku untuk bank, asuransi, dan pembiayaan; lihat ukuran khusus sektor');
+    }
+  }
+  // "Data kurang" pada uji multi-tahun: sebutkan tahun yang belum ada, supaya jelas file mana yang perlu diunggah.
+  const yearsOf = (pred) => series.filter(pred).map((s) => s.year);
+  const endYear = series.length ? series[series.length - 1].year : null;
+  const explainYears = (c, n, have, what) => {
+    if (c.status !== 'data kurang' || endYear == null) return;
+    const need = Array.from({ length: n }, (_, i) => endYear - n + 1 + i);
+    const missing = need.filter((y) => !have.includes(y));
+    if (!missing.length) return;
+    c.note = `Butuh ${what} ${n} tahun berturut-turut (${need[0]}-${endYear}). Belum ada: ${missing.join(', ')}. Unggah laporan tahunan tahun itu (satu laporan tahunan memuat 2 tahun, mis. laporan ${missing[missing.length - 1]} juga berisi ${missing[missing.length - 1] - 1}).`;
+  };
+  const epsHave = yearsOf((x) => num(x.eps));
+  const covHave = yearsOf((x) => num(x.pretaxIncome) && num(x.interestExpense));
+  const byId = (list, id) => list.find((c) => c.id === id);
+  explainYears(byId(def, 'eps10'), 10, epsHave, 'laba per saham');
+  explainYears(byId(def, 'growth'), 10, epsHave, 'laba per saham');
+  explainYears(byId(ent, 'noDeficit5'), 5, epsHave, 'laba per saham');
+  const g4 = byId(ent, 'growth4');
+  if (g4.status === 'data kurang' && endYear != null && !epsHave.includes(endYear - 4)) g4.note = `Butuh laba per saham tahun ${endYear - 4} untuk dibandingkan dengan ${endYear}. Unggah laporan tahunan ${endYear - 3} (berisi ${endYear - 3} dan ${endYear - 4}).`;
+  explainYears(bondTests[0], 7, covHave, 'laba sebelum pajak dan beban bunga');
+  explainYears(bondTests[1], 7, covHave, 'laba sebelum pajak dan beban bunga');
+  const div = byId(def, 'div20');
+  if (div.status === 'data kurang') div.note = 'Riwayat dividen dari internet belum termuat untuk saham ini. Isi "Tahun dividen berturut-turut" di Pengaturan lanjutan bila Anda tahu angkanya.';
+  const dep = byId(g1937, 'depreciation');
+  if (dep.status === 'data kurang') dep.note = 'Beban penyusutan tidak ada di file yang diunggah (laporan IDX sering hanya mencantumkannya di catatan aset tetap), atau aset tetap tidak terbaca.';
+  if (crMin == null && !isFin) markNA(g1937.find((c) => c.id === 'cr2'), 'Rel kereta dan utilitas tidak wajib current ratio 2 (Graham & Meredith 1937, hlm. 34)');
 
   const risk = riskScore({ sector, latestBs: bs, flows: fl, derived: d, price, series, periods: doc.periods });
 

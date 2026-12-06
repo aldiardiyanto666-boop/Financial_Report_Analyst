@@ -20,11 +20,11 @@
 <script type="importmap">
 {
   "imports": {
-    "./src/engine/action.js": "./src/engine/action.js?v=8ba71786",
+    "./src/engine/action.js": "./src/engine/action.js?v=71f656f1",
     "./src/engine/advice.js": "./src/engine/advice.js?v=af848493",
-    "./src/engine/analyze.js": "./src/engine/analyze.js?v=ca80017c",
+    "./src/engine/analyze.js": "./src/engine/analyze.js?v=ce65b4b1",
     "./src/engine/compare.js": "./src/engine/compare.js?v=dfc68ef4",
-    "./src/engine/conclusion.js": "./src/engine/conclusion.js?v=f51e2478",
+    "./src/engine/conclusion.js": "./src/engine/conclusion.js?v=b52eeba1",
     "./src/engine/fair-value.js": "./src/engine/fair-value.js?v=05d0e867",
     "./src/engine/fields.js": "./src/engine/fields.js?v=e81e3128",
     "./src/engine/formulas.js": "./src/engine/formulas.js?v=b0611a49",
@@ -151,6 +151,10 @@
         <label>Tahun dividen berturut-turut
           <input id="divYears" type="number" min="0" step="1" inputmode="numeric" placeholder="otomatis">
           <span class="s">Kosongkan untuk memakai riwayat dividen dari internet. Isi bila Anda tahu angka yang lebih panjang (mis. dari laporan tahunan).</span>
+        </label>
+        <label>Patokan ukuran perusahaan (pendapatan, triliun Rupiah)
+          <input id="minSize" type="text" inputmode="decimal" placeholder="15">
+          <span class="s">Graham mensyaratkan perusahaan besar: penjualan minimal $100 juta (1972). Setelah inflasi dan kurs, setara ±Rp 15 triliun per tahun. Kosongkan untuk memakai 15; isi angka lebih kecil bila ingin lebih longgar.</span>
         </label>
         <label class="bank-only" hidden>CAR bank (%)
           <input id="bankCar" type="text" inputmode="decimal" placeholder="mis. 29,4">
@@ -327,7 +331,8 @@
     <ul>
       <li><span class="pill lulus">lulus</span> / ✓ : memenuhi patokan Graham.</li>
       <li><span class="pill gagal">gagal</span> / ✗ : tidak memenuhi patokan.</li>
-      <li><span class="pill na">data kurang</span> / ? : belum bisa dinilai karena datanya belum ada. Ini bukan berarti buruk; biasanya cukup dengan mengunggah laporan tahun lain.</li>
+      <li><span class="pill na">data kurang</span> / ? : belum bisa dinilai karena datanya belum ada. Ini bukan berarti buruk. Keterangan di bawah nama uji menyebutkan apa yang kurang, biasanya laporan tahunan tahun-tahun sebelumnya (uji 5, 7, dan 10 tahun).</li>
+      <li><span class="pill na">tidak berlaku</span> : uji ini tidak cocok untuk jenis usahanya, misalnya current ratio untuk bank, sehingga tidak ikut dinilai.</li>
     </ul>
 
     <h3>2. Bagian Kesimpulan</h3>
@@ -552,6 +557,6 @@
   <p>Alat bantu hitung, bukan saran investasi. Rumus dan halaman sumber dicantumkan di setiap angka. Data pasar dari Yahoo Finance dan Wikipedia (tidak resmi, tertunda ±15 menit). <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">Kode di GitHub</a>.</p>
 </footer>
 
-<script type="module" src="app.js?v=8a4a7ea4"></script>
+<script type="module" src="app.js?v=d0a2d053"></script>
 </body>
 </html>
