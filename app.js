@@ -21,6 +21,7 @@ import { pdfToLines } from './src/importers/pdf-text.js';
 import { parseStatementPages } from './src/importers/pdf-statement.js';
 import { openReview, emptyParsed } from './src/ui/review.js';
 import { saveCompanies, loadCompanies } from './src/ui/saved-files.js';
+import { initScreener } from './src/ui/screener.js';
 import { fmt, VALUATION_LABELS, CHECK_GROUPS, METHOD_LABELS } from './src/format.js';
 import { renderText } from './src/render-text.js';
 import { lineChart, columnChart, valuationChart, sparkline } from './src/ui/charts.js';
@@ -296,6 +297,7 @@ async function loadPrices() {
   state.priceError = error;
   state.universe = universe;
   renderMarket();
+  screener.refresh();
   refresh();
 }
 // Data diperbarui di server tiap ±5 menit pada jam bursa; halaman memuat ulang tiap 2 menit selama terbuka,
@@ -357,18 +359,19 @@ $('marketSort').addEventListener('click', (e) => {
 });
 $('marketList').addEventListener('click', (e) => {
   const r = e.target.closest('[data-code]');
-  if (!r) return;
-  const c = r.dataset.code;
+  if (r) pickTicker(r.dataset.code);
+});
+function pickTicker(c) {
   if (state.companies.has(c)) {
     state.active = c;
     persist();
     refresh();
     $('priceCard').scrollIntoView({ behavior: 'smooth' });
   } else {
-    $('loadMsg').textContent = `Untuk menganalisis ${c}, unggah laporan keuangannya (Excel IDX atau JSON) di langkah 1.`;
+    $('loadMsg').textContent = `Untuk menganalisis ${c}, unggah laporan keuangannya (PDF, Excel IDX, atau JSON) di langkah 1.`;
     $('dataCard').scrollIntoView({ behavior: 'smooth' });
   }
-});
+}
 
 function currentPrice() {
   const manual = $('priceManual').value;
@@ -823,20 +826,32 @@ $('clearHistory').addEventListener('click', () => {
   }
 });
 
+const screener = initScreener({
+  repo: REPO,
+  getPrices: () => state.prices,
+  getNames: () => Object.fromEntries(Object.entries(state.universe?.tickers || {}).map(([k, v]) => [k, v.name])),
+  onPick: (t) => {
+    location.hash = '';
+    pickTicker(t);
+  },
+});
+
 renderHistory();
 loadPrices();
 restoreSaved();
 
-// ---------- Halaman: Analisis / Panduan ----------
+// ---------- Halaman: Analisis / Screener / Panduan ----------
 function showPage() {
-  const page = location.hash === '#panduan' ? 'panduan' : 'analisis';
+  const page = { '#panduan': 'panduan', '#screener': 'screener' }[location.hash] || 'analisis';
   $('pageAnalisis').hidden = page !== 'analisis';
+  $('pageScreener').hidden = page !== 'screener';
   $('pagePanduan').hidden = page !== 'panduan';
+  if (page === 'screener') screener.show();
   for (const a of document.querySelectorAll('.pagenav [data-page]')) {
     if (a.dataset.page === page) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  if (page === 'panduan') window.scrollTo({ top: 0 });
+  if (page !== 'analisis') window.scrollTo({ top: 0 });
 }
 window.addEventListener('hashchange', showPage);
 showPage();
