@@ -535,6 +535,37 @@ function showErrors(list) {
   $('errors').textContent = list.join('\n');
 }
 
+// Kotak "Harga sekarang vs harga wajar" di bagian atas kesimpulan.
+function fairValueBox(f, cur) {
+  if (!f) return '';
+  const money = (x) => (x == null ? '—' : `${cur === 'IDR' ? 'Rp ' : `${cur} `}${Math.round(x).toLocaleString('id-ID')}`);
+  const pc = (x) => `${(x * 100).toLocaleString('id-ID', { maximumFractionDigits: 0 })}%`;
+  const diffTxt = f.diff == null ? '' : f.diff < 0 ? `diskon ${pc(-f.diff)}` : `lebih mahal ${pc(f.diff)}`;
+  let bar = '';
+  if (f.fairValue != null && f.price != null) {
+    const max = Math.max(f.price, f.fairValue) * 1.15;
+    const at = (x) => `${Math.min(100, (x / max) * 100).toFixed(1)}%`;
+    bar = `<div class="fv-bar" role="img" aria-label="Harga sekarang ${money(f.price)}, harga beli aman ${money(f.buyBelow)}, harga wajar ${money(f.fairValue)}">
+        <span class="fv-zone safe" style="width:${at(f.buyBelow)}"></span><span class="fv-zone mid" style="left:${at(f.buyBelow)};width:calc(${at(f.fairValue)} - ${at(f.buyBelow)})"></span>
+        <span class="fv-mark fair" style="left:${at(f.fairValue)}"><i>wajar</i></span>
+        <span class="fv-mark now" style="left:${at(f.price)}"><i>sekarang</i></span>
+      </div>
+      <div class="fv-legend"><span><i class="dot safe"></i>zona beli aman</span><span><i class="dot mid"></i>diskon tipis</span><span><i class="dot dear"></i>di atas harga wajar</span></div>`;
+  }
+  return `<div class="fv-box ${f.tone}">
+    <div class="fv-status">${esc(f.label)}</div>
+    <div class="fv-nums">
+      <div><span>Harga sekarang</span><b>${money(f.price)}</b><small>${esc(diffTxt)}</small></div>
+      <div><span>Harga wajar Graham</span><b>${money(f.fairValue)}</b><small>${f.upside != null && f.upside > 0 ? `potensi naik ${pc(f.upside)}` : ''}</small></div>
+      <div><span>Harga beli aman</span><b>${f.buyBelow == null ? '—' : `≤ ${money(f.buyBelow)}`}</b><small>diskon ⅓ dari harga wajar</small></div>
+    </div>
+    ${bar}
+    <p>${esc(f.text)}</p>
+    ${f.refs.length ? `<details class="fv-how"><summary>cara hitung</summary><p>Harga wajar = patokan Graham yang paling hati-hati (terendah):</p><ul>${f.refs.map((x) => `<li>${esc(x.label)}: <b>${money(x.value)}</b>${x.value === f.fairValue ? ' ← dipakai' : ''}</li>`).join('')}</ul><p>Harga beli aman = 2/3 harga wajar. Graham menyebut saham "bargain" bila nilainya minimal 150% dari harga, supaya ada bantalan (margin of safety) bila perkiraan meleset. Potensi kenaikan adalah jarak ke harga wajar, bukan ramalan kapan harga sampai ke sana. Sumber: ${esc(f.source)}.</p></details>` : ''}
+    <p class="fine">Hasil hitungan rumus, bukan saran investasi.</p>
+  </div>`;
+}
+
 const pillClass = (s) => (s === 'lulus' || s === 'baik' ? 'lulus' : s === 'gagal' || s === 'lemah' ? 'gagal' : 'na');
 const short = (v) => {
   const a = Math.abs(v);
@@ -556,6 +587,7 @@ function renderReport(r) {
   $('conclusion').innerHTML = `
     <div class="eyebrow">Kesimpulan · neraca ${esc(r.asOf)} · laba ${esc(METHOD_LABELS[r.basis.method])}</div>
     <h2 class="headline">${esc(c.headline)}</h2>
+    ${fairValueBox(c.fairValue, cur)}
     <div class="badges">
       ${verdictBadge('Kekuatan keuangan', strength[0], strength[1])}
       ${verdictBadge('Harga vs nilai', priceV[0], priceV[1])}

@@ -2,6 +2,7 @@
 import { runScreen, PRESETS, sectorsIn, sectorLabel } from '../engine/screener.js';
 import { loadFundamentals, NO_DATA_HINT } from './fundamentals-data.js';
 import { fmt } from '../format.js';
+import { screenFairValue, SHORT_LABEL, FAIR_STATUS } from '../engine/fair-value.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -106,11 +107,13 @@ export function initScreener(ctx) {
     }
     box.innerHTML = `${head}
       <div class="tablewrap"><table class="scr-table">
-        <thead><tr><th>Saham</th><th>Sektor</th><th class="num">Harga</th><th class="num">P/E</th><th class="num">P/B</th><th class="num">Div. yield</th><th class="num">ROE</th><th class="num">Uji lulus</th></tr></thead>
+        <thead><tr><th>Saham</th><th>Sektor</th><th class="num">Harga</th><th class="num">P/E</th><th class="num">P/B</th><th class="num">Div. yield</th><th class="num">ROE</th><th class="num" title="Harga sekarang dibanding harga wajar √(22,5 × EPS × nilai buku)">vs harga wajar</th><th class="num">Uji lulus</th></tr></thead>
         <tbody>${shown
           .map((r) => {
             const m = r.metrics;
             const open = st.open === r.ticker;
+            const fv = screenFairValue(m);
+            const fvCell = fv.diff == null ? `<span class="pill na">${esc(SHORT_LABEL[fv.status])}</span>` : `${Math.abs(fv.diff) < 0.005 ? '±' : fv.diff < 0 ? '−' : '+'}${Math.abs(fv.diff * 100).toLocaleString('id-ID', { maximumFractionDigits: 0 })}% <span class="pill ${FAIR_STATUS[fv.status].tone}">${esc(SHORT_LABEL[fv.status])}</span>`;
             return `<tr class="scr-row" data-t="${esc(r.ticker)}" aria-expanded="${open}">
               <td class="nm"><b>${esc(r.ticker)}</b> <span class="muted small">${esc(r.name || '')}</span></td>
               <td>${esc(sectorLabel(r.sector))}</td>
@@ -119,10 +122,12 @@ export function initScreener(ctx) {
               <td class="num">${fmt(m.pb, 'x')}</td>
               <td class="num">${fmt(m.dy, 'pct')}</td>
               <td class="num">${fmt(m.roe, 'pct')}</td>
+              <td class="num scr-fv">${fvCell}</td>
               <td class="num scr-score"><span class="pill ${r.failed ? 'gagal' : r.passed === r.total ? 'lulus' : 'na'}">${r.passed}/${r.total}</span></td>
             </tr>${
               open
-                ? `<tr class="detail"><td colspan="8">
+                ? `<tr class="detail"><td colspan="9">
+                ${fv.fairValue != null ? `<p class="small"><b>Harga wajar ${fmt(fv.fairValue, 'perShare')}</b>, harga beli aman ≤ ${fmt(fv.buyBelow, 'perShare')} (diskon ⅓). ${esc(FAIR_STATUS[fv.status].label)}.${fv.status === 'jebakan' ? ' Pernah rugi di tahun yang tersedia (atau rugi di tahun buku terakhir).' : ''} Untuk hitungan lengkap dengan pertumbuhan laba, buka analisis lengkap.</p>` : ''}
                 <div class="scr-tests">${r.tests.map(testPill).join('')}</div>
                 <p class="small muted">EPS ${fmt(m.eps, 'perShare')} · nilai buku/saham ${fmt(m.bvps, 'perShare')} · Graham Number ${fmt(m.grahamNumber, 'perShare')} · NCAV/saham ${fmt(m.ncavps, 'perShare')} · current ratio ${fmt(m.currentRatio, 'x')} · pertumbuhan EPS ${m.epsFrom ?? '?'}-${m.epsTo ?? '?'} ${fmt(m.epsGrowth, 'pct')} · kapitalisasi ${fmt(m.mcap, 'money')}</p>
                 <button type="button" data-analyze="${esc(r.ticker)}">Analisis lengkap ${esc(r.ticker)}</button>
