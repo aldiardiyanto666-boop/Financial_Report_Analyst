@@ -118,7 +118,7 @@ Laporan yang diunggah tetap di IndexedDB browser, tidak lewat service worker.
 
 ## Identitas tampilan
 
-Nama **Finance Advisor**, logo perisai merah bata dengan batang emas ([assets/logo.svg](assets/logo.svg)), dan palet kalem merah bata + emas lembut yang terinspirasi sampul klasik *The Intelligent Investor*. Warna diatur lewat token di awal `style.css` (`--accent`, `--gold`).
+Nama **Finance Advisor**, logo perisai hijau dengan batang naik ([assets/logo.svg](assets/logo.svg)), dan palet terang yang ringan di mata: latar abu-abu sangat muda, kartu putih, teks abu tua, satu aksen hijau zamrud (hijau = naik/lulus, merah = turun/gagal, kuning = data kurang). Ada mode gelap otomatis mengikuti pengaturan perangkat. Warna diatur lewat token di awal `style.css` (`--accent`, `--bg`, `--card`).
 
 ## Membatalkan perubahan
 

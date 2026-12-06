@@ -1,76 +1,82 @@
-/* Warna: ganti token di sini untuk menyesuaikan identitas visual (lihat README, bagian "Bahan dari Anda"). */
-/* Warna Finance Advisor: merah bata dan oker yang kalem di atas kertas krem, terinspirasi sampul klasik
-   The Intelligent Investor. Ganti token di sini untuk menyesuaikan identitas visual. */
+/* Warna Finance Advisor: terang, bersih, dan ringan di mata, gaya aplikasi investasi modern.
+   Latar abu-abu sangat muda (tidak putih menyilaukan), kartu putih, teks abu tua (bukan hitam pekat),
+   satu warna aksen hijau zamrud. Hijau = naik/lulus, merah = turun/gagal, kuning = data kurang.
+   Ganti token di sini untuk menyesuaikan identitas visual. */
 :root {
   color-scheme: light;
-  --bg: #f5f2ec;
-  --card: #fffdfa;
-  --text: #2a2421;
-  --muted: #6e655d;
-  --line: #e6dfd4;
-  --accent: #8f3b33;
-  --accent-strong: #74302a;
-  --accent-soft: #f4e9e5;
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --text: #1f2a37;
+  --muted: #677485;
+  --line: #e5e9ee;
+  --accent: #0b8a5f;
+  --accent-strong: #08704d;
+  --accent-soft: #e8f5ef;
   --accent-text: #ffffff;
-  --gold: #d6ad55;
-  --gold-soft: #f7f1e2;
-  --gold-text: #6b5220;
-  --mast-1: #6e2f29;
-  --mast-2: #8a3c34;
-  --pass: #2f6b4a;
-  --pass-bg: #e5f0e8;
-  --fail: #9a3f38;
-  --fail-bg: #f6e6e3;
-  --na: #7a6630;
-  --na-bg: #f4eedb;
-  --warn-bg: #fbf5e3;
-  --warn-line: #e3cf95;
-  --series-1: #8f3b33;
-  --series-1-soft: rgba(143, 59, 51, 0.10);
-  --series-muted: #dcbdb7;
-  --grid: #ebe5da;
-  --shadow: 0 1px 2px rgba(60, 40, 20, 0.04), 0 4px 14px rgba(60, 40, 20, 0.04);
+  --gold: #b9e3cf;
+  --gold-soft: #f1f8f5;
+  --gold-text: #08704d;
+  --mast-1: #ffffff;
+  --mast-2: #ffffff;
+  --mast-text: #1f2a37;
+  --mast-muted: #677485;
+  --pass: #0b8a5f;
+  --pass-bg: #e8f5ef;
+  --fail: #cf3f3f;
+  --fail-bg: #fdeeee;
+  --na: #9a6a00;
+  --na-bg: #fdf4de;
+  --warn-bg: #fff8e6;
+  --warn-line: #f2dca0;
+  --series-1: #0b8a5f;
+  --series-1-soft: rgba(11, 138, 95, 0.10);
+  --series-muted: #b7dfcc;
+  --grid: #edf0f3;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 10px rgba(16, 24, 40, 0.04);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #1b1816;
-    --card: #24201d;
-    --text: #efe9e2;
-    --muted: #ada398;
-    --line: #3a332e;
-    --accent: #d99187;
-    --accent-strong: #e6a69d;
-    --accent-soft: #3a2522;
-    --accent-text: #2a1411;
-    --gold: #d6ad55;
-    --gold-soft: #332b1c;
-    --gold-text: #e5c983;
-    --mast-1: #3a1f1b;
-    --mast-2: #512823;
-    --pass: #8fcfa8;
-    --pass-bg: #1d3027;
-    --fail: #e9a39b;
-    --fail-bg: #3a2320;
-    --na: #dcc98a;
-    --na-bg: #332e1d;
-    --warn-bg: #302a1b;
-    --warn-line: #5f5229;
-    --series-1: #d99187;
-    --series-1-soft: rgba(217, 145, 135, 0.14);
-    --series-muted: #5e3d38;
-    --grid: #302a26;
+    --bg: #11161c;
+    --card: #182029;
+    --text: #e4eaf0;
+    --muted: #94a2b1;
+    --line: #26313c;
+    --accent: #3cc48f;
+    --accent-strong: #5fd3a5;
+    --accent-soft: #173327;
+    --accent-text: #08261a;
+    --gold: #24533f;
+    --gold-soft: #15261f;
+    --gold-text: #7fdcb5;
+    --mast-1: #182029;
+    --mast-2: #182029;
+    --mast-text: #e4eaf0;
+    --mast-muted: #94a2b1;
+    --pass: #5fd3a5;
+    --pass-bg: #173327;
+    --fail: #f08a8a;
+    --fail-bg: #3a1f22;
+    --na: #e6c46e;
+    --na-bg: #33291a;
+    --warn-bg: #2d2617;
+    --warn-line: #5c4c22;
+    --series-1: #3cc48f;
+    --series-1-soft: rgba(60, 196, 143, 0.14);
+    --series-muted: #2c5a46;
+    --grid: #222c36;
     --shadow: none;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #1b1816; --card: #24201d; --text: #efe9e2; --muted: #ada398; --line: #3a332e;
-  --accent: #d99187; --accent-strong: #e6a69d; --accent-soft: #3a2522; --accent-text: #2a1411;
-  --gold: #d6ad55; --gold-soft: #332b1c; --gold-text: #e5c983; --mast-1: #3a1f1b; --mast-2: #512823;
-  --pass: #8fcfa8; --pass-bg: #1d3027; --fail: #e9a39b; --fail-bg: #3a2320; --na: #dcc98a; --na-bg: #332e1d;
-  --warn-bg: #302a1b; --warn-line: #5f5229; --series-1: #d99187; --series-1-soft: rgba(217, 145, 135, 0.14);
-  --series-muted: #5e3d38; --grid: #302a26; --shadow: none;
+  --bg: #11161c; --card: #182029; --text: #e4eaf0; --muted: #94a2b1; --line: #26313c;
+  --accent: #3cc48f; --accent-strong: #5fd3a5; --accent-soft: #173327; --accent-text: #08261a;
+  --gold: #24533f; --gold-soft: #15261f; --gold-text: #7fdcb5; --mast-1: #182029; --mast-2: #182029;
+  --mast-text: #e4eaf0; --mast-muted: #94a2b1;
+  --pass: #5fd3a5; --pass-bg: #173327; --fail: #f08a8a; --fail-bg: #3a1f22; --na: #e6c46e; --na-bg: #33291a;
+  --warn-bg: #2d2617; --warn-line: #5c4c22; --series-1: #3cc48f; --series-1-soft: rgba(60, 196, 143, 0.14);
+  --series-muted: #2c5a46; --grid: #222c36; --shadow: none;
 }
 
 * { box-sizing: border-box; }
@@ -86,7 +92,7 @@ h3 { font-size: 15px; margin: 22px 0 8px; }
 .sub { color: var(--muted); margin: 2px 0 0; }
 .hint, .muted { color: var(--muted); }
 .small { font-size: 13px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 16px 0; box-shadow: var(--shadow); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin: 16px 0; box-shadow: var(--shadow); }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 13px; margin-right: 6px; }
 .card.error { border-color: var(--fail); background: var(--fail-bg); white-space: pre-wrap; }
@@ -94,7 +100,7 @@ h3 { font-size: 15px; margin: 22px 0 8px; }
 code { font-size: 12.5px; background: var(--bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
 
 button, .button, .file {
-  font: inherit; font-size: 14px; cursor: pointer; border-radius: 8px; padding: 8px 14px;
+  font: inherit; font-size: 14px; cursor: pointer; border-radius: 10px; padding: 8px 16px;
   border: 1px solid var(--accent); background: var(--accent); color: var(--accent-text); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
 }
 button:hover, .button:hover { filter: brightness(1.08); }
@@ -168,10 +174,10 @@ label .s, .s { font-size: 12px; color: var(--muted); }
 .fv-zone { position: absolute; top: 0; bottom: 0; }
 .fv-zone.safe { left: 0; background: var(--pass); border-radius: 6px 0 0 6px; opacity: 0.75; }
 .fv-zone.mid { background: var(--na); opacity: 0.45; }
-.fv-mark { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; background: var(--text); border-radius: 2px; }
+.fv-mark { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; background: var(--muted); border-radius: 2px; }
 .fv-mark i { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; white-space: nowrap; padding-bottom: 2px; color: var(--muted); }
-.fv-mark.now { background: var(--accent); width: 5px; margin-left: -2.5px; }
-.fv-mark.now i { color: var(--accent); font-weight: 700; top: 100%; bottom: auto; padding: 2px 0 0; }
+.fv-mark.now { background: var(--text); width: 5px; margin-left: -2.5px; }
+.fv-mark.now i { color: var(--text); font-weight: 700; top: 100%; bottom: auto; padding: 2px 0 0; }
 .fv-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--muted); margin: 24px 0 8px; }
 .fv-legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .dot.safe { background: var(--pass); opacity: 0.75; } .dot.mid { background: var(--na); opacity: 0.45; } .dot.dear { background: var(--fail-bg); box-shadow: inset 0 0 0 1px var(--fail); }
@@ -184,7 +190,7 @@ label .s, .s { font-size: 12px; color: var(--muted); }
   .fv-nums b { font-size: 17px; text-align: right; }
   .fv-nums small { grid-column: 1 / -1; min-height: 0; }
 }
-.badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 14px; }
 .badge { border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; }
 .badge span { font-size: 12px; opacity: .85; }
 .badge b { font-size: 15px; }
@@ -269,13 +275,13 @@ footer a, .card a:not(.button) { color: var(--accent); }
 }
 
 /* Finance Advisor: kepala halaman, pantau pasar, data otomatis */
-.masthead { background: linear-gradient(135deg, var(--mast-1), var(--mast-2)); border-bottom: 3px solid var(--gold); color: #fff; }
+.masthead { background: var(--mast-1); border-bottom: 1px solid var(--line); color: var(--mast-text); }
 .masthead .top { padding-top: 22px; padding-bottom: 20px; }
-.masthead h1 { font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 700; letter-spacing: 0.01em; color: #fff; }
-.masthead .sub { color: rgba(255, 255, 255, 0.86); }
-.masthead .logo { border-radius: 0; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25)); }
-.step { background: var(--gold); color: #3b2c0a; font-weight: 700; }
-h2 { font-family: Georgia, "Times New Roman", serif; }
+.masthead h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.01em; color: var(--mast-text); }
+.masthead .sub { color: var(--mast-muted); }
+.masthead .logo { border-radius: 0; }
+.step { background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; }
+h2 { font-weight: 700; letter-spacing: -0.005em; }
 .market-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .market-tools input { flex: 1 1 220px; width: auto; }
 .market-tools .chips { margin: 0; }
@@ -318,9 +324,9 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 
 /* Navigasi halaman dan Panduan */
 .pagenav { display: flex; gap: 4px; padding-bottom: 0 !important; padding-top: 0 !important; margin-top: -6px; }
-.pagenav a { color: rgba(255, 255, 255, 0.82); text-decoration: none; padding: 8px 14px 9px; border-radius: 8px 8px 0 0; font-size: 14px; font-weight: 600; }
-.pagenav a:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-.pagenav a[aria-current="page"] { color: var(--text); background: var(--bg); }
+.pagenav a { color: var(--mast-muted); text-decoration: none; padding: 10px 14px 11px; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 600; }
+.pagenav a:hover { color: var(--mast-text); }
+.pagenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
 .guide h2 { margin-bottom: 10px; }
 .guide li { margin-bottom: 8px; line-height: 1.55; }
 .guide .steps, .guide .tips { padding-left: 22px; }
@@ -330,8 +336,8 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 .guide .fine { color: var(--muted); font-size: 13px; text-align: center; margin: 8px 0 24px; }
 
 /* Kualitas bisnis */
-.masthead .install { margin-top: 10px; background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.55); }
-.masthead .install:hover { background: rgba(255, 255, 255, 0.24); }
+.masthead .install { margin-top: 10px; background: var(--accent-soft); color: var(--accent-strong); border: 1px solid var(--gold); }
+.masthead .install:hover { background: var(--gold); }
 .sector-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
 .sector-box h3 { margin-top: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0 18px; }
