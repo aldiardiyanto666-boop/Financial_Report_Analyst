@@ -36,10 +36,12 @@ export function buildConclusion(r) {
   const sFail = strengthChecks.filter((c) => c.status === 'gagal');
   const sPass = strengthChecks.filter((c) => c.status === 'lulus');
   let financial;
-  if (isFin) financial = 'Sebagai lembaga keuangan, uji neraca Graham untuk perusahaan industri (current ratio, modal kerja, NCAV) tidak berlaku; penilaian bertumpu pada laba, P/E, P/B, dan dividen.';
+  if (isFin && r.sector) financial = `Uji neraca Graham untuk perusahaan industri tidak berlaku bagi lembaga keuangan, jadi dipakai ukuran khusus sektor. ${r.sector.summary}`;
+  else if (isFin) financial = 'Sebagai lembaga keuangan, uji neraca Graham untuk perusahaan industri (current ratio, modal kerja, NCAV) tidak berlaku; penilaian bertumpu pada laba, P/E, P/B, dan dividen.';
   else if (!sFail.length && sPass.length) financial = `Keuangan kuat menurut standar Graham: ${sPass.map((c) => c.label).join('; ')}.`;
   else if (sFail.length) financial = `Keuangan belum sekuat standar Graham: ${sFail.map((c) => `${c.label} (${fmt(c.value, c.format, cur)})`).join('; ')}.`;
   else financial = 'Kekuatan keuangan belum bisa dinilai karena data neraca kurang.';
+  if (!isFin && r.sector) financial += ` ${r.sector.summary}`;
   sPass.forEach((c) => strengths.push(c.label));
   sFail.forEach((c) => weaknesses.push(`${c.label}: ${fmt(c.value, c.format, cur)}`));
 

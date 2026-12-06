@@ -87,11 +87,15 @@ function makeGetter(st, col) {
 const neg = (v) => (v === undefined ? undefined : -v);
 const add = (...vals) => (vals.every((v) => v === undefined) ? undefined : vals.reduce((s, v) => s + (v ?? 0), 0));
 
+// Jenis usaha dari kode template taksonomi IDX, dipakai aturan analisis per sektor (src/engine/sector-rules.js).
+const SUBSECTOR_BY_PREFIX = { 2: 'property', 4: 'bank', 5: 'multifinance', 6: 'securities', 8: 'insurance' };
+
 function mapSector(info, bank) {
   if (bank) return 'financial';
   const sector = String(info.Sector || '');
   const sub = String(info.Subsector || '') + ' ' + String(info.Industry || '');
   if (/financ/i.test(sector)) return 'financial';
+  if (/insurance|asuransi/i.test(sub)) return 'financial';
   if (/retail/i.test(sub)) return 'retail';
   if (/telecom|utilit|electric|gas|water/i.test(sub)) return 'utility';
   if (/transport|toll|logistic|railroad/i.test(sub)) return 'railroad';
@@ -127,7 +131,11 @@ function incomeStatement(st, col, bank, unit) {
       g.sum('Other operating income'),
     );
     out.interestExpense = add(g.sum('Interest expenses'), g.sum(/^Sharia expenses/));
+    out.interestIncome = add(g.sum('Interest income'), g.sum(/^Sharia (income|revenue)/));
     out.operatingIncome = g.first('Total profit from operation', 'Total profit (loss) from operation');
+    // "Recovery of impairment loss of financial assets" bernilai negatif bila berupa beban.
+    const recovery = g.first('Recovery of impairment loss of financial assets');
+    if (recovery !== undefined) out.creditLossExpense = -recovery;
   } else {
     out.revenue = g.first('Sales and revenue', 'Revenue', 'Total revenue');
     out.costOfRevenue = g.first('Cost of sales and revenue', 'Cost of revenue');
@@ -150,6 +158,10 @@ function incomeStatement(st, col, bank, unit) {
     out.interestExpense = g.first('Interest and finance costs', 'Finance costs', 'Interest expenses');
     out.interestIncome = add(g.sum('Finance income'), g.sum('Interest income'));
   }
+  const premiums = g.first('Revenue from insurance premiums', 'Gross premiums written', 'Premium income');
+  if (premiums) out.insurancePremiums = premiums;
+  const claims = g.first('Claim expenses', 'Claims expenses', 'Gross claims');
+  if (claims) out.insuranceClaims = Math.abs(claims);
   out.depreciationAmortization = g.first('Depreciation and amortisation expenses', 'Depreciation and amortization expenses');
   out.pretaxIncome = g.first('Total profit (loss) before tax');
   out.incomeTax = neg(g.first('Tax benefit (expenses)'));
@@ -191,6 +203,19 @@ function balanceSheet(st, col, bank) {
     );
     out.longTermDebt = add(g.sum(/^Long[- ]term (?!.*lease)(?!.*post-employment).*(loans|bonds payable|borrowings|notes|sukuk)/i));
     out.leaseLiabilities = add(g.sum(/^Current maturities of (finance )?lease liabilities/), g.sum(/^Long[- ]term (finance )?lease liabilities/));
+  }
+  if (bank) {
+    const LOANS = /^(Loans|Murabahah receivables|Istishna receivables|Ijarah receivables|Mudharabah financing|Musyarakah financing) (third|related) parties$/;
+    out.grossLoans = g.sum(LOANS);
+    out.loanLossAllowance = g.sum(/^Allowance for impairment losses for (loans|murabahah|istishna|ijarah|mudharabah|musyarakah)/);
+    out.customerDeposits = add(
+      g.sum(/^(Current accounts|Savings|Time deposits|Wadiah demand deposits|Wadiah saving deposits) (third|related) parties$/),
+      g.sum(/^Mudharabah (current account|saving deposits|time deposits) (third|related) parties$/),
+      g.sum('Sharia deposits'),
+    );
+  } else {
+    out.realEstateAssets = add(g.sum(/real estate assets$/i), g.sum(/^(Current |Non-current )?land for development/i), g.sum(/^(Current |Non-current )?land bank/i));
+    if (!out.realEstateAssets) delete out.realEstateAssets;
   }
   out.netFixedAssets = g.first('Property, plant, and equipment', 'Property and equipment');
   out.intangibleAssets = add(g.sum('Goodwill'), g.sum('Intangible assets other than goodwill'));
@@ -312,6 +337,7 @@ export function idxSheetsToDocument(sheets, opts = {}) {
       ticker,
       exchange: 'IDX',
       sector: mapSector(info, bank),
+      ...(SUBSECTOR_BY_PREFIX[prefix] ? { subsector: SUBSECTOR_BY_PREFIX[prefix] } : {}),
       currency: /IDR|Rupiah/i.test(String(info['Description of presentation currency'] || 'IDR')) ? 'IDR' : 'USD',
       fiscalYearEndMonth: Number(priorYearEnd.slice(5, 7)) || 12,
     },

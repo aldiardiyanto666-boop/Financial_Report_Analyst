@@ -38,6 +38,11 @@ export const PDF_FIELDS = [
   { section: 'bs', group: 'balanceSheet', key: 'equityParent', re: /^(jumlah )?ekuitas yang (dapat )?diatribusikan kepada (para )?pemilik|^(total )?equity attributable to (the )?(equity )?(owners|holders) of the (parent|company)/ },
   { section: 'bs', group: 'balanceSheet', key: 'minorityInterest', re: /^kepentingan non[- ]?pengendali|^non[- ]?controlling interests?/ },
   { section: 'bs', group: 'balanceSheet', key: 'totalEquity', re: /^(jumlah|total) ekuitas$|^(jumlah|total) ekuitas (?!yang|dan)|^total equity(?! and| attributable)/ },
+  // Neraca, khusus sektor (only = subsektor yang memakainya; hanya ditampilkan di tabel periksa untuk subsektor itu)
+  { section: 'bs', group: 'balanceSheet', key: 'grossLoans', only: ['bank', 'multifinance'], mode: 'sum', untilKey: 'totalAssets', re: /^(kredit|pinjaman|pembiayaan) yang diberikan(?!.*(neto|bersih|cadangan))|^piutang pembiayaan konsumen(?!.*(neto|bersih))|^loans( to customers| receivables?)?$|^consumer financing receivables?$/ },
+  { section: 'bs', group: 'balanceSheet', key: 'loanLossAllowance', only: ['bank', 'multifinance'], untilKey: 'totalAssets', abs: true, re: /^cadangan kerugian penurunan nilai(?!.*(aset non|surat))|^allowance for (impairment|expected credit) losses?/ },
+  { section: 'bs', group: 'balanceSheet', key: 'customerDeposits', only: ['bank'], mode: 'sum', afterKey: 'totalAssets', re: /^(giro|tabungan|deposito berjangka|simpanan nasabah|dana syirkah temporer)(?! (pada|dari) bank)|^(current accounts|savings(?! from banks)|time deposits|deposits from customers)(?! (with|at|from) (other )?banks)/ },
+  { section: 'bs', group: 'balanceSheet', key: 'realEstateAssets', only: ['property'], mode: 'sum', untilKey: 'totalAssets', re: /^(aset real estat|persediaan (real estat|properti)|tanah (yang belum dikembangkan|untuk (pengembangan|dikembangkan)))|^(real estate (assets|inventor(y|ies))|land (for|held for) development)/ },
   // Laba rugi
   { section: 'is', group: 'incomeStatement', key: 'revenue', re: /^(penjualan|pendapatan)( dan pendapatan usaha| usaha)?( (neto|bersih))?$|^(jumlah )?pendapatan( usaha)?( (neto|bersih))?$|^(net )?(revenues?|sales)$|^total revenues?$|^pendapatan bunga$|^interest income$/ },
   { section: 'is', group: 'incomeStatement', key: 'costOfRevenue', abs: true, re: /^beban pokok (penjualan|pendapatan)|^cost of (goods sold|revenues?|sales)/ },
@@ -49,11 +54,27 @@ export const PDF_FIELDS = [
   { section: 'is', group: 'incomeStatement', key: 'netIncome', re: /^laba (\(rugi\) )?(bersih )?(tahun|periode) berjalan$|^laba (\(rugi\) )?bersih$|^(net )?(profit|income) (\(loss\) )?for the (year|period)$|^net income$/ },
   { section: 'is', group: 'incomeStatement', key: 'netIncomeParent', re: /^pemilik entitas induk|^(equity )?(owners|holders) of the (parent|company)/ },
   { section: 'is', group: 'incomeStatement', key: 'eps', eps: true, re: /laba (\(rugi\) )?(bersih )?per saham|^(basic )?earnings (\(loss\) )?per share/ },
+  { section: 'is', group: 'incomeStatement', key: 'creditLossExpense', only: ['bank', 'multifinance'], abs: true, re: /^(beban|pembentukan|\(pembentukan\)) (kerugian|cadangan( kerugian)?) penurunan nilai|^(beban )?kerugian kredit ekspektasian|^(provision for |allowance for )?(impairment|expected credit) losses?( on financial assets)?$/ },
+  { section: 'is', group: 'incomeStatement', key: 'insurancePremiums', only: ['insurance'], re: /^pendapatan premi( neto| bersih)?$|^premi (neto|bersih)$|^(net )?premiums? (income|earned|revenue)$/ },
+  { section: 'is', group: 'incomeStatement', key: 'insuranceClaims', only: ['insurance'], abs: true, re: /^(jumlah )?(beban )?klaim( dan manfaat)?( neto| bersih)?$|^(net )?claims?( and benefits)?( expenses?)?$/ },
   // Arus kas
   { section: 'cf', group: 'cashFlow', key: 'operatingCashFlow', re: /^(arus )?kas (neto|bersih) (yang )?(diperoleh dari|digunakan untuk|dihasilkan dari|dari|untuk) aktivitas operasi|^net cash (flows? )?(provided by|from|generated from|used in) operating activities/ },
   { section: 'cf', group: 'cashFlow', key: 'capitalExpenditure', abs: true, afterKey: 'operatingCashFlow', re: /^(perolehan|pembelian|penambahan|pembayaran untuk (perolehan|pembelian)) aset tetap|^(acquisitions?|purchases?|additions?) (of|to) (fixed assets|property)/ },
   { section: 'cf', group: 'cashFlow', key: 'dividendsPaid', abs: true, afterKey: 'operatingCashFlow', re: /^(pembayaran )?dividen( kas| tunai)?( yang)?( dibayar(kan)?)?( kepada pemegang saham)?( entitas induk)?$|^(cash )?dividends? paid|^payments? of (cash )?dividends?/ },
 ];
+
+/** Subsektor dari nama emiten dan pos yang terbaca (bank, asuransi, pembiayaan, properti). */
+function detectSubsectorFromPdf(name, sector, found) {
+  if (sector === 'financial') {
+    if (/\bbank\b/i.test(name) || found.customerDeposits) return 'bank';
+    if (/\b(asuransi|insurance|reasuransi)\b/i.test(name) || found.insurancePremiums) return 'insurance';
+    if (/\b(pembiayaan|multifinance|finance)\b/i.test(name)) return 'multifinance';
+    if (/\bsekuritas\b/i.test(name)) return 'securities';
+    return null;
+  }
+  if (/\b(properti|property|realty|land|estate|development)\b/i.test(name) || found.realEstateAssets) return 'property';
+  return null;
+}
 
 const DATE_ID = new RegExp(`\\b(\\d{1,2})\\s+(${MONTH_RE})\\.?\\s+(\\d{4})\\b`, 'gi');
 const DATE_EN = new RegExp(`\\b(${MONTH_RE})\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})\\b`, 'gi');
@@ -286,7 +307,8 @@ export function parseStatementPages(pages, opts = {}) {
   const nameMatch = allFront.match(/\bPT\.?\s+([A-Z][A-Za-z0-9&.,'\- ]{2,80}?)\s+Tbk\b/);
   const tickerMatch = String(opts.fileName || '').match(/(?:^|[^A-Za-z])([A-Z]{4})(?=[^A-Za-z]|$)/);
   const name = nameMatch ? `PT ${nameMatch[1].trim()} Tbk` : '';
-  const sector = /\b(bank|asuransi|insurance|pembiayaan|multifinance|sekuritas)\b/i.test(name) || !found.totalCurrentAssets ? 'financial' : 'industrial';
+  const sector = /\b(bank|asuransi|insurance|pembiayaan|multifinance|finance|sekuritas)\b/i.test(name) || !found.totalCurrentAssets ? 'financial' : 'industrial';
+  const subsector = detectSubsectorFromPdf(name, sector, found);
 
   const fields = PDF_FIELDS.map((f) => {
     const r = found[f.key];
@@ -296,7 +318,7 @@ export function parseStatementPages(pages, opts = {}) {
   if (got < 6) warnings.push(`Hanya ${got} pos yang terbaca. Tata letak PDF ini mungkin tidak biasa; periksa dan lengkapi angkanya, atau pakai opsi AI.`);
   return {
     fields,
-    meta: { name, ticker: tickerMatch ? tickerMatch[1] : '', unit, currency: detectCurrency(headText), endDate, priorEndDate, months, sector, locale, statementPage: anchorPage },
+    meta: { name, ticker: tickerMatch ? tickerMatch[1] : '', unit, currency: detectCurrency(headText), endDate, priorEndDate, months, sector, ...(subsector ? { subsector } : {}), locale, statementPage: anchorPage },
     warnings,
   };
 }
@@ -333,6 +355,7 @@ export function pdfFieldsToDocument({ fields, meta }, opts = {}) {
       ticker: meta.ticker,
       exchange: 'IDX',
       sector: meta.sector,
+      ...(meta.subsector ? { subsector: meta.subsector } : {}),
       currency: meta.currency,
       fiscalYearEndMonth: meta.months === 12 && meta.endDate ? Number(meta.endDate.slice(5, 7)) : 12,
     },
