@@ -155,6 +155,7 @@ Situs (GitHub Pages) ikut berubah sekitar 10 menit setelah PR pembatalan digabun
 | `src/ui/review.js` | Tabel periksa angka PDF / isian manual |
 | `vendor/pdfjs/` | pdf.js 4.10.38 (Mozilla, Apache-2.0), dimuat hanya saat ada PDF |
 | `src/ui/charts.js` | Grafik SVG |
+| `src/ui/responsive-tables.js` | Tabel lebar menjadi kartu bertumpuk di layar HP |
 | `scripts/update-prices.js`, `.github/workflows/prices.yml` | Pengambil data pasar terjadwal (semua saham IDX) |
 | `src/engine/history.js` | Ringkasan untuk riwayat analisis |
 | `src/cli.js` | Perintah terminal |

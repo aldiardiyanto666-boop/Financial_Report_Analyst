@@ -343,8 +343,9 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 .q-val small { font-size: 12px; font-weight: 500; color: var(--muted); }
 
 /* Screener */
-.scr-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; margin: 12px 0; align-items: end; }
+.scr-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px 12px; margin: 12px 0; align-items: end; }
 .scr-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.scr-checks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .scr-filters label.check { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 13px; }
 .scr-filters label.check input { width: auto; margin: 0; }
 .scr-filters input[type="number"], .scr-filters select { width: 100%; }
@@ -372,3 +373,61 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 .pagenav::-webkit-scrollbar { display: none; }
 .pagenav a { white-space: nowrap; }
 @media (max-width: 480px) { .pagenav a { padding: 8px 10px 9px; font-size: 13.5px; } }
+
+/* ---------- Ukuran layar ---------- */
+/* Tabel Bandingkan: kolom pertama menempel saat digeser, kolom saham tidak terlalu sempit. */
+.cmp-table th, .cmp-table td { min-width: 104px; }
+.cmp-table th:first-child, .cmp-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); min-width: 128px; max-width: 160px; }
+.cmp-table thead th { vertical-align: bottom; }
+
+/* Desktop lebar: manfaatkan ruang untuk tabel Screener dan Bandingkan. */
+@media (min-width: 1400px) {
+  .top, main, footer { max-width: 1200px; }
+}
+
+@media (max-width: 640px) {
+  /* Tab hasil analisis: tiga per baris, semuanya terlihat tanpa digeser. */
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; overflow: visible; }
+  .tabs button { padding: 9px 4px; font-size: 13.5px; white-space: normal; line-height: 1.25; }
+
+  /* Tabel lebar menjadi kartu: label kolom di kiri, nilai di kanan. */
+  table.stack thead { display: none; }
+  table.stack, table.stack tbody, table.stack tr { display: block; width: 100%; }
+  table.stack tr { border-top: 1px solid var(--line); padding: 8px 0; }
+  table.stack td { display: grid; grid-template-columns: minmax(92px, 36%) 1fr; gap: 10px; border: 0; padding: 3px 0; white-space: normal; }
+  table.stack td::before { content: attr(data-label); color: var(--muted); font-size: 12px; text-align: left; font-weight: 400; }
+  table.stack td > * { grid-column: 2; }
+  table.stack td > .pill { justify-self: start; }
+  table.stack td[data-label=""] { grid-template-columns: 1fr; }
+  table.stack td[data-label=""] > * { grid-column: 1; }
+  table.stack td[data-label=""]::before { content: none; }
+  table.stack td[colspan] { display: block; }
+  table.stack td.num { text-align: right; }
+  table.stack td.src { display: grid; }
+
+  /* Screener: nama di atas, angka dalam kisi tiga kolom. */
+  .scr-table.stack tr.scr-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; padding: 10px 0; }
+  .scr-table.stack tr.scr-row td { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; }
+  .scr-table.stack tr.scr-row td::before { font-size: 11px; }
+  .scr-table.stack td.nm, .scr-table.stack td.sec { grid-column: 1 / -1; }
+  .scr-table.stack td.nm::before, .scr-table.stack td.sec::before { content: none; }
+  .scr-table.stack td.sec { color: var(--muted); font-size: 12.5px; margin-top: -4px; }
+  .scr-table.stack tr.scr-row td.scr-fv { grid-column: 1 / 3; order: 9; display: block; }
+  .scr-table.stack td.scr-fv::before { display: block; margin-bottom: 1px; }
+  .scr-table.stack td.scr-score { order: 10; }
+  .scr-table td.nm { min-width: 0; }
+
+  .guide .pill, .card .pill { white-space: normal; }
+
+  /* Isian manual / periksa PDF: data emiten dua kolom, kolom angka tidak terlalu lebar. */
+  .rv-meta { grid-template-columns: 1fr 1fr; }
+  .rv-meta label:nth-child(2), .rv-meta label:nth-child(3) { grid-column: 1 / -1; }
+  .rv-table table { table-layout: fixed; }
+  .rv-table th:first-child, .rv-table td:first-child { width: 36%; }
+  .rv-table th, .rv-table td { padding: 6px 4px; }
+  .rv-table input { min-width: 0; width: 100%; padding: 5px 6px; }
+}
+/* Tablet: harga dan asumsi dua kolom agar tidak sesak. */
+@media (min-width: 561px) and (max-width: 900px) {
+  .price-grid { grid-template-columns: 1fr 1fr; }
+}

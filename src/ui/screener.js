@@ -116,7 +116,7 @@ export function initScreener(ctx) {
             const fvCell = fv.diff == null ? `<span class="pill na">${esc(SHORT_LABEL[fv.status])}</span>` : `${Math.abs(fv.diff) < 0.005 ? '±' : fv.diff < 0 ? '−' : '+'}${Math.abs(fv.diff * 100).toLocaleString('id-ID', { maximumFractionDigits: 0 })}% <span class="pill ${FAIR_STATUS[fv.status].tone}">${esc(SHORT_LABEL[fv.status])}</span>`;
             return `<tr class="scr-row" data-t="${esc(r.ticker)}" aria-expanded="${open}">
               <td class="nm"><b>${esc(r.ticker)}</b> <span class="muted small">${esc(r.name || '')}</span></td>
-              <td>${esc(sectorLabel(r.sector))}</td>
+              <td class="sec">${esc(sectorLabel(r.sector))}</td>
               <td class="num">${fmt(m.price, 'perShare')}</td>
               <td class="num">${fmt(m.pe, 'x')}</td>
               <td class="num">${fmt(m.pb, 'x')}</td>

@@ -23,6 +23,7 @@ import { openReview, emptyParsed } from './src/ui/review.js';
 import { saveCompanies, loadCompanies } from './src/ui/saved-files.js';
 import { initScreener } from './src/ui/screener.js';
 import { initCompare } from './src/ui/compare.js';
+import { watchTables } from './src/ui/responsive-tables.js';
 import { fmt, VALUATION_LABELS, CHECK_GROUPS, METHOD_LABELS } from './src/format.js';
 import { renderText } from './src/render-text.js';
 import { lineChart, columnChart, valuationChart, sparkline } from './src/ui/charts.js';
@@ -912,6 +913,7 @@ const compare = initCompare({
   },
 });
 
+watchTables();
 renderHistory();
 loadPrices();
 restoreSaved();
