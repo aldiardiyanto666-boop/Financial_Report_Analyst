@@ -338,6 +338,16 @@ button.link.small { font-size: 12.5px; align-self: flex-start; }
 /* Kualitas bisnis */
 .masthead .install { margin-top: 10px; background: var(--accent-soft); color: var(--accent-strong); border: 1px solid var(--gold); }
 .masthead .install:hover { background: var(--gold); }
+.brand-text { flex: 1; min-width: 0; }
+.theme-switch { display: inline-flex; flex: none; align-self: flex-start; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.theme-switch button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.theme-switch button:hover { color: var(--text); }
+.theme-switch button[aria-checked="true"] { background: var(--card); color: var(--accent-strong); font-weight: 600; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12); }
+@media (max-width: 640px) {
+  .brand { flex-wrap: wrap; }
+  .theme-switch { order: 3; width: 100%; }
+  .theme-switch button { flex: 1; }
+}
 .sector-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
 .sector-box h3 { margin-top: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0 18px; }

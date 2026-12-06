@@ -5,14 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Finance Advisor</title>
   <meta name="description" content="Analisis laporan keuangan emiten IDX dengan rumus Benjamin Graham. Semua perhitungan berjalan di browser Anda.">
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/logo.svg?v=2cdbf501" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#0b8a5f">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=c2690835">
+  <meta name="theme-color" content="#f4f6f8">
+  <script>
+    // Tema pilihan pengguna (Otomatis / Terang / Gelap), dipasang sebelum halaman tampil agar tidak berkedip.
+    try { const t = localStorage.getItem('fa.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Finance Advisor">
-  <link rel="stylesheet" href="style.css?v=c0f978a9">
+  <link rel="stylesheet" href="style.css?v=048ffc4d">
 <script type="importmap">
 {
   "imports": {
@@ -54,11 +58,16 @@
 <body>
 <header class="masthead">
   <div class="top brand">
-    <img src="assets/logo.svg" alt="" class="logo" width="52" height="52">
-    <div>
+    <img src="assets/logo.svg?v=2cdbf501" alt="" class="logo" width="52" height="52">
+    <div class="brand-text">
       <h1>Finance Advisor</h1>
       <p class="sub">Analisis saham IDX dengan rumus Benjamin Graham. Laporan yang Anda unggah diproses di browser dan tidak dikirim ke mana pun.</p>
       <button type="button" class="ghost small install" id="installApp" hidden>Pasang aplikasi</button>
+    </div>
+    <div class="theme-switch" role="radiogroup" aria-label="Tema tampilan">
+      <button type="button" role="radio" data-theme-choice="auto" title="Ikuti pengaturan perangkat">Otomatis</button>
+      <button type="button" role="radio" data-theme-choice="light" title="Tema terang">☀ Terang</button>
+      <button type="button" role="radio" data-theme-choice="dark" title="Tema gelap">☾ Gelap</button>
     </div>
   </div>
   <nav class="pagenav top" aria-label="Halaman">
@@ -374,6 +383,6 @@
   <p>Alat bantu hitung, bukan saran investasi. Rumus dan halaman sumber dicantumkan di setiap angka. Data pasar dari Yahoo Finance dan Wikipedia (tidak resmi, tertunda ±15 menit). <a href="https://github.com/aldiardiyanto666-boop/Financial_Report_Analyst">Kode di GitHub</a>.</p>
 </footer>
 
-<script type="module" src="app.js?v=02b07457"></script>
+<script type="module" src="app.js?v=5fed213e"></script>
 </body>
 </html>

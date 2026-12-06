@@ -2,9 +2,11 @@
 // - Halaman (index.html): ambil dari jaringan dulu; bila offline, pakai salinan terakhir.
 // - File ber-penanda versi (app.js?v=…, style.css?v=…, modul src/…?v=…): isinya tidak pernah berubah untuk
 //   penanda yang sama (lihat scripts/cache-bust.js), jadi diambil dari cache dulu.
+// - File lain tanpa penanda versi (manifest, ikon): jaringan dulu, cache bila offline, agar perubahan logo langsung terlihat.
+// - pdf.js (vendor/): cache dulu, karena besar dan tidak pernah berubah.
 // - Data harga/fundamental (raw.githubusercontent.com): jaringan dulu, cache bila offline.
 // Laporan yang diunggah tidak lewat sini; disimpan di IndexedDB browser (src/ui/saved-files.js).
-const SHELL = 'fa-shell-v2';
+const SHELL = 'fa-shell-v3';
 const DATA = 'fa-data-v1';
 const STATIC = ['./', 'manifest.webmanifest', 'assets/logo.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png'];
 
@@ -78,12 +80,21 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       (async () => {
         const cache = await caches.open(SHELL);
-        const hit = await cache.match(req);
-        if (hit) return hit;
-        const res = await fetch(req);
-        // Simpan file ber-versi dan aset statis (ikon, pdf.js) untuk dipakai offline.
-        if (res.ok && (url.searchParams.has('v') || url.pathname.includes('/assets/') || url.pathname.includes('/vendor/'))) e.waitUntil(cache.put(req, res.clone()));
-        return res;
+        const fixed = url.searchParams.has('v') || url.pathname.includes('/vendor/');
+        if (fixed) {
+          const hit = await cache.match(req);
+          if (hit) return hit;
+          const res = await fetch(req);
+          if (res.ok) e.waitUntil(cache.put(req, res.clone()));
+          return res;
+        }
+        try {
+          const res = await fetch(req, { cache: 'no-cache' });
+          if (res.ok && (url.pathname.includes('/assets/') || url.pathname.endsWith('.webmanifest'))) e.waitUntil(cache.put(req, res.clone()));
+          return res;
+        } catch {
+          return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+        }
       })(),
     );
     return;
